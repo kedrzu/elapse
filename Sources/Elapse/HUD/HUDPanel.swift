@@ -1,0 +1,199 @@
+import AppKit
+
+@MainActor
+protocol HUDPanelDelegate: AnyObject {
+    func hudPanelDidBeginDrag(_ panel: HUDPanel, at point: NSPoint)
+    func hudPanelDidDrag(_ panel: HUDPanel, to point: NSPoint)
+    func hudPanelDidEndDrag(_ panel: HUDPanel)
+    func hudPanelDidRightClick(_ panel: HUDPanel, with event: NSEvent)
+}
+
+/// The floating pill.
+///
+/// Never becomes key, never becomes main, never activates the app. It sits at
+/// status-bar level, joins every Space including other apps' fullscreen Spaces,
+/// and stays put through Mission Control.
+@MainActor
+final class HUDPanel: NSPanel {
+
+    weak var hudDelegate: (any HUDPanelDelegate)?
+
+    override var canBecomeKey: Bool { false }
+    override var canBecomeMain: Bool { false }
+    override var acceptsFirstResponder: Bool { false }
+
+    init(contentView content: NSView) {
+        super.init(contentRect: NSRect(origin: .zero, size: content.fittingSize),
+                   styleMask: [.borderless, .nonactivatingPanel],
+                   backing: .buffered,
+                   defer: false)
+
+        isFloatingPanel = true
+        becomesKeyOnlyIfNeeded = true
+        worksWhenModal = true
+        // Essential: we are never the active application, so the default
+        // hide-on-deactivate behaviour would make the HUD invisible forever.
+        hidesOnDeactivate = false
+        // NSPanel defaults to true; we only ever orderOut.
+        isReleasedWhenClosed = false
+        isOpaque = false
+        backgroundColor = .clear
+        hasShadow = true
+        animationBehavior = .none
+        // Pinned to the dark appearance rather than following the system.
+        //
+        // The pill floats over arbitrary content: a white editor at 10:00 and a
+        // black terminal at 10:01. Following the system appearance means that in
+        // Light mode `labelColor` is near-black while the glass samples whatever
+        // is behind it — over a dark-themed window that is dark text on a dark
+        // backing, which is unreadable. White on a dark translucent capsule is
+        // legible over effectively any background, which is why every OSD on
+        // every platform looks like this.
+        appearance = NSAppearance(named: .darkAqua)
+        ignoresMouseEvents = true
+        isMovableByWindowBackground = false
+        // Keep the pill out of screen recordings and screenshots.
+        sharingType = .none
+
+        // Level 25. `.floating` (3) sits *below* the Dock (20) and menu bar
+        // (24); `.popUpMenu` (101) would draw over open menus; `.screenSaver`
+        // (1000) would draw over notification banners and Control Center and
+        // read as a bug.
+        level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.statusWindow)))
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+
+        let host = HUDHostView(frame: NSRect(origin: .zero, size: content.fittingSize))
+        host.panel = self
+        host.embed(content)
+        self.contentView = host
+    }
+
+    /// `orderFront(_:)` is deferred until the app next activates — which for an
+    /// accessory app that never activates means never. This is the single most
+    /// common way a HUD like this silently fails to appear.
+    func present() {
+        orderFrontRegardless()
+    }
+
+    var glassHost: HUDHostView? { contentView as? HUDHostView }
+}
+
+/// Hosts the glass and forwards the mouse sequence to the controller.
+///
+/// The drag is handled by hand rather than with `isMovableByWindowBackground`:
+/// AppKit's own documentation directs apps that want snapping or pinning to
+/// take over the mouseDown/mouseDragged/mouseUp sequence themselves.
+@MainActor
+final class HUDHostView: NSView {
+
+    weak var panel: HUDPanel?
+    private var dragOrigin: NSPoint?
+    private var didDrag = false
+
+    private var glass: NSView?
+    private(set) var content: NSView?
+
+    override var isOpaque: Bool { false }
+    override var acceptsFirstResponder: Bool { false }
+
+    func embed(_ view: NSView) {
+        glass?.removeFromSuperview()
+        content = view
+        let radius = HUDHostView.cornerRadius(for: bounds.size)
+
+        let container: NSView
+        if Settings.shared.reduceEffects || NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
+            // Reduce-transparency users get a solid capsule. This is also the
+            // low-power path if Liquid Glass ever measures badly.
+            let plain = NSView(frame: bounds)
+            plain.wantsLayer = true
+            plain.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+            plain.layer?.cornerRadius = radius
+            plain.layer?.cornerCurve = .continuous
+            plain.layer?.borderWidth = 0.5
+            plain.layer?.borderColor = NSColor.separatorColor.cgColor
+            view.frame = plain.bounds
+            view.autoresizingMask = [.width, .height]
+            plain.addSubview(view)
+            container = plain
+        } else {
+            let effect = NSGlassEffectView(frame: bounds)
+            // `.regular`, not `.clear`: clear glass leans on the content behind
+            // it for contrast, and we float over a white editor at 10:00 and a
+            // black terminal at 10:01. Regular carries its own legibility.
+            effect.style = .regular
+            effect.cornerRadius = radius
+            // No tint, ever. A colour turns a readout into a status indicator,
+            // a status indicator implies states, and states imply good and bad.
+            effect.tintColor = nil
+            // The header is explicit that only `contentView` is guaranteed to
+            // sit inside the glass; arbitrary subviews have undefined z-order.
+            effect.contentView = view
+            container = effect
+        }
+
+        container.frame = bounds
+        container.autoresizingMask = [.width, .height]
+        addSubview(container)
+        glass = container
+    }
+
+    func refreshMaterial() {
+        guard let content else { return }
+        embed(content)
+    }
+
+    /// A capsule while the pill is a single line, a rounded rect once the two
+    /// numbers are stacked — a half-height radius on a tall pill reads as a
+    /// lozenge, not as macOS.
+    static func cornerRadius(for size: NSSize) -> CGFloat {
+        min(size.height / 2, size.width / 2, 24)
+    }
+
+    override func layout() {
+        super.layout()
+        glass?.frame = bounds
+        let radius = HUDHostView.cornerRadius(for: bounds.size)
+        if let glass = glass as? NSGlassEffectView {
+            glass.cornerRadius = radius
+        } else {
+            glass?.layer?.cornerRadius = radius
+        }
+    }
+
+    // MARK: Mouse
+
+    override func mouseDown(with event: NSEvent) {
+        guard let panel else { return }
+        didDrag = false
+        dragOrigin = NSEvent.mouseLocation
+        panel.hudDelegate?.hudPanelDidBeginDrag(panel, at: NSEvent.mouseLocation)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let panel, let start = dragOrigin else { return }
+        let now = NSEvent.mouseLocation
+        if !didDrag {
+            // A three-point threshold, so a press that turns out to be a click
+            // never nudges the pill.
+            guard hypot(now.x - start.x, now.y - start.y) > 3 else { return }
+            didDrag = true
+        }
+        panel.hudDelegate?.hudPanelDidDrag(panel, to: now)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard let panel else { return }
+        dragOrigin = nil
+        // A click that was not a drag does nothing, deliberately. Any click
+        // action would force the user to build a mental model of the HUD, which
+        // is exactly what this app promises they will never have to do.
+        if didDrag { panel.hudDelegate?.hudPanelDidEndDrag(panel) }
+        didDrag = false
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        guard let panel else { return }
+        panel.hudDelegate?.hudPanelDidRightClick(panel, with: event)
+    }
+}

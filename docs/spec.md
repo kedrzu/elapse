@@ -1,4 +1,4 @@
-# Dwell — specyfikacja produktowa
+# Elapse — specyfikacja produktowa
 
 Dokument źródłowy: ustalenia z 2026-09-17. README jest streszczeniem; tutaj żyje uzasadnienie decyzji.
 
@@ -131,3 +131,47 @@ non-work: Lightroom, Photos, Chess, Steam
 
 Przeglądarka wymagałaby klasyfikacji domen. Do rozważenia dopiero, gdyby okazało się wyjątkowo proste —
 użytkownik uznał to za funkcję poboczną wobec głównego celu.
+
+---
+
+## 10. Zmiany podjęte przy implementacji (2026-09-17)
+
+Specyfikacja powyżej opisuje zamysł produktowy i zostaje w mocy. Poniżej to, co zmieniło się
+w trakcie budowania — wraz z uzasadnieniem, bo to jest wartość tego dokumentu.
+
+**Etap prototypu w Hammerspoon odpada.** Budujemy od razu natywną aplikację. Powód: `NSGlassEffectView`
+i swobodne przeciąganie panelu nie mają odpowiednika w `hs.canvas`, więc prototyp odpowiadałby na
+pytania, których i tak nie zadajemy.
+
+**HUD pokazuje dwie liczby, pionowo.** Bieżąca sesja u góry, dzisiejsza suma pod spodem. Rozróżniają
+się bez żadnej etykiety — stopniem pisma, grubością, kolorem i formatem (`:` kontra `h`).
+
+**HUD jest przeciągalny.** To kolidowało z wymogiem click-through, bo okno łapiące mysz nie przepuszcza
+kliknięć. Rozwiązanie: panel jest przezroczysty dla kliknięć, dopóki kursor na nim **nie spocznie przez
+180 ms**. Kursor przejeżdżający po HUD nigdy go nie aktywuje, a gdyby przełączenie spóźniło się o klatkę,
+kliknięcie przelatuje do okna pod spodem — czyli tam, gdzie użytkownik celował. Bezpieczny kierunek awarii.
+
+**Róg + offset z konfiguracji zastąpione swobodną pozycją.** Zapisywaną jako `(UUID monitora, róg,
+offset)`, nie jako punkt bezwzględny — punkt nie przeżywa zmiany rozdzielczości ani przepięcia monitora.
+
+**Pigułka jest zawsze ciemna**, niezależnie od trybu systemu. Podążanie za wyglądem systemu dawało
+w Light mode ciemny tekst na szkle próbkującym ciemne okno pod spodem — nieczytelne. Zweryfikowane
+na żywo, nie wydedukowane.
+
+**Sekundy znikają po godzinie.** `52:13` → `1h04`. Tykająca cyfra sekund przyciąga wzrok peryferyjny
+najmocniej wtedy, gdy sesja jest najdłuższa i najbardziej zależy nam na spokoju.
+
+**Doba zaczyna się o 4:00**, nie o północy — inaczej sesja po północy traci sumę dzienną w środku pracy.
+
+**Uśpienie ekranu liczy się natychmiast jako przerwa.** Zwykła logika idle złapałaby to i tak w ciągu
+5 minut; jawna obsługa czyni poprawnymi także te pierwsze 5 minut, w kierunku zachowawczym.
+
+**Menu bar jednak istnieje** — jako furtka do ustawień, nigdy jako nośnik czasu. Zasada „menu bar nie
+niesie informacji” zostaje nienaruszona. Dochodzą dwie inne drogi: prawy klik na HUD i ponowne
+uruchomienie aplikacji (reopen otwiera ustawienia).
+
+**Dwa strażniki obecności, których specyfikacja nie przewidywała, a które okazały się obowiązkowe:**
+ekran blokady (wpisanie hasła to input HID, więc zerowałoby bezczynność) oraz przełączenie użytkownika
+(licznik idle jest systemowy, więc pisanie drugiej osoby dopisywałoby się do naszego czasu).
+
+**Bundle identifier: `dev.kedrzu.Elapse`.**

@@ -1,25 +1,26 @@
-# Dwell
+# Elapse
 
 Pasywny monitor ciągłego siedzenia przy Macu. Liczy, jak długo pracujesz **bez porządnej przerwy**,
-i po przekroczeniu progu pokazuje mały, półprzezroczysty HUD w rogu ekranu:
+i po przekroczeniu progu pokazuje małą, półprzezroczystą pigułkę w rogu ekranu:
 
 ```
-╭─────────╮
-│  47:18  │
-╰─────────╯
+╭──────────╮
+│  47:18   │   ← bieżąca sesja
+│   4h12   │   ← dzisiaj łącznie
+╰──────────╯
 ```
 
 Licznik dalej rośnie. Nic nie miga, nic nie blokuje ekranu, nic nie trzeba kliknąć.
 
 ## Zasada naczelna
 
-**Zero ręcznej obsługi w normalnym użyciu.** Kryterium sukcesu: da się używać Dwell przez cały dzień
+**Zero ręcznej obsługi w normalnym użyciu.** Kryterium sukcesu: da się używać Elapse przez cały dzień
 i nie wykonać ani jednej świadomej czynności w jego interfejsie.
 
 Nie ma: Start/Stop, projektów, tagów, timesheetów, potwierdzania przerw, „Skip break”, okien modalnych,
-wymuszonego countdownu. Menu bar nie jest nośnikiem informacji (bywa ukryty na dużym monitorze).
+wymuszonego countdownu.
 
-## Czym Dwell **nie** jest
+## Czym Elapse **nie** jest
 
 - nie jest Pomodoro (sztywne cykle nie znoszą nieregularnego trybu pracy),
 - nie jest time trackerem (nie interesuje go, **nad czym** pracujesz),
@@ -29,8 +30,8 @@ Jedyny cel: **przywrócenie świadomości upływu czasu**, kiedy zaczynasz siedz
 
 ## Model aktywności
 
-Źródłem prawdy jest systemowy idle time macOS (czas od ostatniego inputu) — bez event tapów,
-bez logowania klawiszy.
+Źródłem prawdy jest systemowy idle time macOS (`CGEventSourceSecondsSinceLastEventType` ze stanem
+`hidSystemState`) — bez event tapów, bez logowania klawiszy, **bez jakichkolwiek uprawnień TCC**.
 
 | Idle | Stan | Efekt |
 |------|------|-------|
@@ -42,50 +43,147 @@ bez logowania klawiszy.
 Rozdzielenie 2/5 min jest celowe: dwie minuty czytania dokumentu to nie przerwa, pięć minut ciszy to
 sensowne przybliżenie odejścia od biurka.
 
-Czas liczony jest z różnicy timestampów (`delta = now - lastTick`), nie przez `+1` na tick — timery
-i tak bywają throttlowane, a Mac bywa uśpiony.
+Czas liczony jest z różnicy timestampów, nie przez `+1` na tick. Naiwna reguła („jeśli idle poniżej
+progu, dodaj deltę”) zawyża czas przy każdym spóźnionym ticku: tick po 600 sekundach dopisałby
+600 sekund „pracy” za 600 sekund nieobecności. Elapse niesie moment ostatniego inputu z obu końców
+okna i rekonstruuje, co się naprawdę wydarzyło — ten sam tick zalicza dokładnie 120 sekund karencji.
+
+Zegar jest monotoniczny (`CLOCK_MONOTONIC_RAW`, który **liczy podczas snu systemu**), więc korekty NTP,
+zmiany strefy czasowej i DST nie mogą zaburzyć liczników.
+
+### Kiedy Elapse przestaje liczyć
+
+Poza zwykłą bezczynnością sesję kończy każde zdarzenie, które dowodzi nieobecności: sen systemu, sen
+ekranu, zablokowany ekran i przełączenie na innego użytkownika. To nie są dodatki — licznik idle jest
+**systemowy**, więc bez strażnika konsoli pisanie drugiej osoby dopisywałoby się do Twojego czasu,
+a wpisanie hasła na ekranie blokady zerowałoby bezczynność.
 
 ## HUD
 
-- widoczny dopiero po przekroczeniu progu (domyślnie 45 min),
-- always-on-top, click-through, nigdy nie przejmuje focusu,
-- mały, półprzezroczysty, typograficzny, macOS-native, bez alarmowych kolorów,
-- róg ekranu do wyboru + offset,
-- docelowo także nad aplikacjami fullscreen.
+- widoczny dopiero po progu (domyślnie 45 min), plus bardzo cichy „szept” od 40. minuty,
+- always-on-top (poziom status bara), obecny na wszystkich Spaces, nie przejmuje focusu,
+- **domyślnie przezroczysty dla kliknięć**; zatrzymaj na nim kursor na 180 ms, a da się go chwycić
+  i przeciągnąć. Kursor tylko przejeżdżający po HUD nigdy go nie aktywuje, więc kliknięcie „po drodze”
+  nigdy nie ginie,
+- przeciąganie przyciąga się do krawędzi i osi ekranu; pozycja zapisywana jest jako
+  `(UUID monitora, róg, offset)`, więc przeżywa zmianę rozdzielczości, ukrycie Docka i przepięcie kabla,
+- prawy klik otwiera małe menu (ukryj do następnej sesji, resetuj sesję, resetuj pozycję, ustawienia, wyjście),
+- zbudowany na `NSGlassEffectView` (Liquid Glass, macOS 26+); przy włączonym „Reduce Transparency”
+  albo ustawieniu „Reduce effects” zamienia się w litą pigułkę.
 
-Możliwa progresja intensywności (po MVP): 40–45 min bardzo subtelny → 45–60 normalny →
-60–75 mocniejszy → >75 krótka, delikatna animacja.
+Pigułka jest przypięta do ciemnego wyglądu niezależnie od trybu systemu. Powód: unosi się nad dowolną
+treścią — białym edytorem o 10:00 i czarnym terminalem o 10:01. Podążanie za wyglądem systemu daje
+w Light mode ciemny tekst na ciemno próbkowanym szkle, czyli nieczytelne. Biel na ciemnej szklanej
+pigułce czyta się nad praktycznie każdym tłem.
 
-## Konfiguracja (MVP)
+### Format czasu
+
+Sesja tyka co sekundę do `59:59`, potem przechodzi na `1h04` odświeżane co minutę. To nie jest
+oszczędność — tykająca cyfra sekund przyciąga wzrok peryferyjny właśnie wtedy, gdy sesja jest najdłuższa.
+Powstaje przy okazji spójna gramatyka: **dwukropek znaczy, że sekundy żyją; `h` znaczy godziny**.
+To samo `h` jest w sumie dziennej, więc jeden znak niesie cały system jednostek i żadna liczba nie
+potrzebuje etykiety.
+
+Cyfry są tabelaryczne, a każde pole układane w slocie o szerokości najszerszej wartości tego samego
+kształtu — pigułka nie może zmienić szerokości, gdy liczby się przewijają.
+
+## Konfiguracja
 
 | Ustawienie | Domyślnie |
 |------------|-----------|
 | Pokaż HUD po | 45 min |
 | Wstrzymaj licznik po idle | 2 min |
 | Reset sesji po idle | 5 min |
-| Róg HUD | prawy górny |
-| Opacity | 70% |
-| Start przy logowaniu | tak |
+| Początek doby | 4:00 |
+| Rozmiar tekstu | 26 pt |
+| Sekundy | tak, do godziny |
+| Suma dzienna | tak |
+| Ikona w menu barze | tak |
+| Start przy logowaniu | do włączenia ręcznie |
 
-Opcjonalnie: rozmiar fontu, offset od rogu, sekundy on/off, dzisiejsza suma on/off.
+Doba zaczyna się o 4:00, a nie o północy — inaczej sesja trwająca po północy miałaby wyzerowaną sumę
+dzienną w środku pracy.
 
-## Dane
+### Jak dostać się do ustawień
 
-MVP nie potrzebuje statystyk. Lokalnie (i wyłącznie lokalnie) można trzymać:
-`todayActiveTime`, `longestContinuousSession`, `numberOfBreaks`.
+Trzy drogi, bo apka nie ma ikony w Docku, a menu bar bywa ukryty:
 
-**Prywatność**: żadnego keyloggingu, żadnych treści, żadnych screenshotów, żadnej aktywności
-per-aplikacja w MVP. Zero chmury, zero backendu, zero kont.
+1. **ikona w menu barze** — statyczna, **nigdy nie pokazuje licznika**; jest wyłącznie uchwytem,
+2. **prawy klik na HUD** — dostępny tylko wtedy, gdy HUD jest widoczny,
+3. **ponowne uruchomienie aplikacji** — Spotlight → „Elapse” wysyła reopen do działającego procesu,
+   który otwiera ustawienia. Czyli: *żeby skonfigurować Elapse, otwórz Elapse*.
 
-## Plan implementacji
+## Dane i prywatność
 
-1. **v0 — prototyp w Hammerspoon**: `hs.host.idleTime()` + `hs.canvas`, stałe na górze skryptu.
-   Szybka pętla zwrotna, sprawdzenie czy model aktywności i progi są dobrze dobrane.
-2. **v1 — natywna aplikacja Swift/AppKit** (jeśli prototyp się obroni): accessory app bez ikony w Docku,
-   borderless `NSPanel` (`canBecomeKey = false`, `ignoresMouseEvents = true`), poprawna obsługa
-   Spaces/fullscreen, autostart, bardzo niski CPU.
+Wszystko lokalnie: `~/Library/Application Support/Elapse/state.json` (liczniki) i UserDefaults
+(ustawienia, pozycja HUD). Zero chmury, zero backendu, zero kont, zero kodu sieciowego w binarce.
 
-## Poza zakresem v1
+Żadnego keyloggingu, żadnych treści, żadnych screenshotów, żadnej aktywności per-aplikacja.
 
-Klasyfikacja „work / personal” wg aplikacji na pierwszym planie (i domen w przeglądarce) — funkcja
-poboczna. Najważniejsze jest zapobieganie zasiedzeniu się.
+Stan zapisywany jest atomowo: co 60 s w trakcie pracy, natychmiast przy przejściach stanu
+i synchronicznie przed snem, wyłączeniem i zamknięciem. Po restarcie sesja jest przywracana **tylko**
+gdy zgadza się UUID sesji bootowania, przerwa mieści się poniżej progu i bieżący odczyt idle to
+potwierdza — to jedyne miejsce, gdzie zegar ścienny karmi licznik, i jest potrójnie sprawdzone.
+
+## Znane ograniczenia
+
+- **Drgania Bluetooth.** Mysz BT na miękkim podłożu albo trackpad przyciśnięty notebookiem emituje
+  mikroruchy, które resetują licznik bezczynności. Bez event tapa (a ten wymagałby uprawnienia Input
+  Monitoring) nie da się ich odfiltrować. Zablokowanie ekranu przed odejściem obchodzi problem.
+- **Przechwycony ekran.** Aplikacje wołające `CGDisplayCapture` (część gier i odtwarzaczy), wygaszacz,
+  okno logowania i Screen Sharing rysują się nad HUD-em. Żadne publiczne API tego nie zmienia — i słusznie.
+- **`caffeinate`** nie dotyka licznika bezczynności, ale blokuje sen, więc pod nim działa wyłącznie
+  zwykła logika idle.
+
+## Budowanie
+
+Wymaga macOS 26+, Xcode 26+ i [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```sh
+# jednorazowo, jeśli xcodebuild odmawia z powodu licencji
+sudo DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -license accept
+
+make gen        # wygeneruj Elapse.xcodeproj z project.yml (projekt nie jest w gicie)
+make test       # testy jednostkowe
+make run        # uruchom wersję Debug z ELAPSE_FAST=1
+make install    # zbuduj Release i zainstaluj do /Applications
+```
+
+`Makefile` sam ustawia `DEVELOPER_DIR`, więc nie trzeba przestawiać `xcode-select` i psuć reszty toolingu.
+
+### `ELAPSE_FAST=1`
+
+Dzieli wszystkie progi przez 60: 45 min → 45 s, 2 min → 2 s, 5 min → 5 s. Pełny cykl
+`ACTIVE → SHORT_IDLE → REAL_BREAK → nowa sesja` da się przejść ręcznie w minutę zamiast w godzinę.
+
+### Ikona
+
+```sh
+make icon            # renderuje ikonę do katalogu assetów + warstwy SVG
+make icon-concepts   # arkusz porównawczy odrzuconych i rozważanych koncepcji
+```
+
+Geometria żyje w `Tools/RenderAppIcon.swift` i jest jedynym źródłem prawdy — skrypt generuje z niej
+zarówno PNG-i do `Assets.xcassets`, jak i warstwy SVG w `Design/IconLayers/`, więc raster i wektor nie
+mogą się rozjechać.
+
+Docelowo ikona ma przejść przez **Icon Composer** (`/Applications/Xcode.app/Contents/Applications/`),
+który z warstw SVG syntezuje warianty light/dark/clear/tinted — czego płaski katalog assetów nie potrafi.
+Schemat `icon.json` jest nieudokumentowany, więc zamiast go zgadywać: wrzuć warstwy do Icon Composera
+raz, zapisz i zacommituj wynikowy `icon.json` jako źródło prawdy.
+
+## Architektura
+
+`Sources/Elapse/Core/` importuje **wyłącznie Foundation** — bez AppKit, bez CoreGraphics. Cały dostęp
+do systemu idzie przez cztery wstrzykiwane protokoły (`MonotonicClock`, `IdleTimeSource`,
+`SessionStateSource`, `WallClock`), co pozwala testować silnik jako czystą arytmetykę.
+
+```
+Sources/Elapse/
+  App/          bootstrap, delegat, korzeń kompozycji
+  Core/         arytmetyka kredytu, maszyna stanów, harmonogram tików, granica doby
+  Persistence/  stan na dysku, odtwarzanie po restarcie, ustawienia
+  System/       źródło idle, stan sesji, notyfikacje systemowe, autostart
+  HUD/          panel, rysowanie, formatowanie czasu, kotwiczenie pozycji
+  UI/           menu bar, okno ustawień
+```

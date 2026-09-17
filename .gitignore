@@ -2,3 +2,7 @@
 *.swp
 build/
 DerivedData/
+Elapse.xcodeproj/
+.build/
+*.xcuserdatad
+Tools/out/

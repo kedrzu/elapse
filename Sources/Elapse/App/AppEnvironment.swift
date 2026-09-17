@@ -1,0 +1,139 @@
+import AppKit
+import Foundation
+
+/// The composition root. Everything is constructed here and nowhere else, which
+/// is what lets `Core` stay free of AppKit and testable with fakes.
+@MainActor
+final class AppEnvironment {
+
+    let settings: Settings
+    let store: StateStore
+    let engine: ActivityEngine
+    let hud: HUDController
+    let menuBar = MenuBarController()
+    private let assertion = ActivityAssertion()
+    private var scheduler: TickScheduler!
+    private var observer: SystemEventObserver!
+    private var settingsWindow: SettingsWindowController?
+
+    private let idleSource: any IdleTimeSource = HIDIdleTimeSource()
+    private let wallClock: any WallClock = SystemWallClock()
+
+    init(settings: Settings = .shared, store: StateStore = StateStore()) {
+        self.settings = settings
+        self.store = store
+
+        let clock = SystemMonotonicClock()
+        let thresholds = settings.thresholds
+        let day = DayBoundary(dayStartHour: thresholds.dayStartHour, wallClock: wallClock)
+        let idle = idleSource.idleSeconds()
+
+        let restored = StateRecovery.restore(store.load(),
+                                             now: wallClock.now(),
+                                             idleSeconds: idle,
+                                             currentBoot: BootIdentity.current,
+                                             thresholds: thresholds,
+                                             day: day)
+
+        engine = ActivityEngine(clock: clock,
+                                idleSource: idleSource,
+                                sessionState: CGSessionStateSource(),
+                                wallClock: wallClock,
+                                thresholds: thresholds,
+                                restoring: restored)
+
+        hud = HUDController(settings: settings)
+
+        scheduler = TickScheduler(
+            interval: { [engine] in engine.suggestedInterval },
+            onTick: { [weak self] in self?.tick() })
+
+        observer = SystemEventObserver(engine: engine,
+                                       scheduler: scheduler,
+                                       onFlushNeeded: { [weak self] in self?.flush() })
+
+        wire()
+    }
+
+    // MARK: Wiring
+
+    private func wire() {
+        engine.onChange = { [weak self] snapshot in
+            guard let self else { return }
+            hud.apply(snapshot, formatter: settings.timeFormatter)
+            // Hold off App Nap only while there is something to count. An
+            // accessory app with no visible windows is a prime napping
+            // candidate, and napping would delay the HUD appearing.
+            assertion.setHeld(snapshot.state == .active)
+        }
+
+        engine.onSignificantChange = { [weak self] in
+            guard let self else { return }
+            store.markSignificant { [weak self] in self?.persistentState() ?? PersistentState() }
+        }
+
+        hud.onRequestSettings = { [weak self] in self?.showSettings() }
+        hud.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
+        hud.onRequestQuit = { NSApp.terminate(nil) }
+
+        menuBar.onRequestSettings = { [weak self] in self?.showSettings() }
+        menuBar.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
+        menuBar.onRequestQuit = { NSApp.terminate(nil) }
+    }
+
+    func start() {
+        menuBar.setVisible(settings.showMenuBarItem)
+        observer.start()
+        scheduler.start()
+
+        if !settings.hasLaunchedBefore {
+            // One deliberate interaction, at install time, never again.
+            settings.hasLaunchedBefore = true
+            showSettings()
+        }
+    }
+
+    func stop() {
+        scheduler.stop()
+        observer.stop()
+        flush()
+    }
+
+    private func tick() {
+        engine.tick()
+        store.markDirty { [weak self] in self?.persistentState() ?? PersistentState() }
+    }
+
+    // MARK: Persistence
+
+    private func persistentState() -> PersistentState {
+        let now = wallClock.now()
+        return PersistentState(counters: engine.currentCounters,
+                               lastInputWall: now.addingTimeInterval(-idleSource.idleSeconds()),
+                               snapshotWall: now,
+                               bootSessionUUID: BootIdentity.current)
+    }
+
+    func flush() {
+        store.flush(persistentState())
+    }
+
+    // MARK: Settings
+
+    func showSettings() {
+        if settingsWindow == nil {
+            let controller = SettingsWindowController(settings: settings)
+            controller.onSettingsChanged = { [weak self] in self?.settingsChanged() }
+            controller.onResetPosition = { [weak self] in self?.hud.resetPosition() }
+            settingsWindow = controller
+        }
+        settingsWindow?.present()
+    }
+
+    private func settingsChanged() {
+        engine.thresholds = settings.thresholds
+        menuBar.setVisible(settings.showMenuBarItem)
+        hud.refreshMaterial()
+        hud.apply(engine.snapshot, formatter: settings.timeFormatter)
+    }
+}

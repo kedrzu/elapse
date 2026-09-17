@@ -1,0 +1,101 @@
+import Foundation
+@testable import Elapse
+
+/// A monotonic clock that only moves when a test says so.
+final class TestClock: MonotonicClock, @unchecked Sendable {
+    private var seconds: Double
+    init(_ start: Double = 0) { seconds = start }
+    func nowSeconds() -> Double { seconds }
+    func advance(_ delta: Double) { seconds += delta }
+    func set(_ value: Double) { seconds = value }
+}
+
+final class FakeIdleSource: IdleTimeSource, @unchecked Sendable {
+    var idle: TimeInterval
+    init(_ idle: TimeInterval = 0) { self.idle = idle }
+    func idleSeconds() -> TimeInterval { idle }
+}
+
+final class FakeSessionState: SessionStateSource, @unchecked Sendable {
+    var locked = false
+    var onConsole = true
+    var isScreenLocked: Bool { locked }
+    var isOnConsole: Bool { onConsole }
+}
+
+final class FixedWallClock: WallClock, @unchecked Sendable {
+    var date: Date
+    var zone: TimeZone
+    init(_ date: Date, timeZone: TimeZone = TimeZone(identifier: "Europe/Warsaw")!) {
+        self.date = date
+        self.zone = timeZone
+    }
+    func now() -> Date { date }
+    var timeZone: TimeZone { zone }
+}
+
+extension Date {
+    /// Builds a local date in the fixed test timezone.
+    static func local(_ y: Int, _ mo: Int, _ d: Int, _ h: Int, _ mi: Int, _ s: Int = 0,
+                      zone: String = "Europe/Warsaw") -> Date {
+        var c = DateComponents()
+        c.year = y; c.month = mo; c.day = d; c.hour = h; c.minute = mi; c.second = s
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: zone)!
+        return cal.date(from: c)!
+    }
+}
+
+/// Everything a test needs to drive the engine, wired together.
+@MainActor
+struct Harness {
+    let clock: TestClock
+    let idle: FakeIdleSource
+    let session: FakeSessionState
+    let wall: FixedWallClock
+    let engine: ActivityEngine
+
+    init(thresholds: Thresholds = .default,
+         wall date: Date = .local(2026, 9, 17, 10, 0),
+         restoring: Counters? = nil) {
+        let clock = TestClock(1000)
+        let idle = FakeIdleSource(0)
+        let session = FakeSessionState()
+        let wall = FixedWallClock(date)
+        self.clock = clock
+        self.idle = idle
+        self.session = session
+        self.wall = wall
+        engine = ActivityEngine(clock: clock, idleSource: idle, sessionState: session,
+                                wallClock: wall, thresholds: thresholds, restoring: restoring)
+    }
+
+    /// Moves both clocks forward and ticks. `idleAfter` is what the HID counter
+    /// reads at the new instant.
+    func step(_ delta: Double, idleAfter: TimeInterval) {
+        clock.advance(delta)
+        wall.date = wall.date.addingTimeInterval(delta)
+        idle.idle = idleAfter
+        engine.tick()
+    }
+
+    /// Continuous typing for `seconds`, in chunks short enough that every second
+    /// is credited.
+    func work(_ seconds: Double, chunk: Double = 60) {
+        var remaining = seconds
+        while remaining > 0 {
+            let slice = min(chunk, remaining)
+            step(slice, idleAfter: 0)
+            remaining -= slice
+        }
+    }
+
+    /// Moves time forward without ticking, the way a sleeping machine does.
+    func skip(_ seconds: Double) {
+        clock.advance(seconds)
+        wall.date = wall.date.addingTimeInterval(seconds)
+    }
+
+    var counters: Counters { engine.currentCounters }
+    var snapshot: EngineSnapshot { engine.snapshot }
+}

@@ -1,0 +1,68 @@
+name: Elapse
+
+options:
+  bundleIdPrefix: dev.kedrzu
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: 36227N57ZP
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "Apple Development"
+    ENABLE_HARDENED_RUNTIME: NO
+    ENABLE_APP_SANDBOX: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    DEAD_CODE_STRIPPING: YES
+    GCC_WARN_INHIBIT_ALL_WARNINGS: NO
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+
+targets:
+  Elapse:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/Elapse
+        excludes:
+          - "Resources/Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kedrzu.Elapse
+        PRODUCT_NAME: Elapse
+        INFOPLIST_FILE: Sources/Elapse/Resources/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES
+
+  ElapseTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/ElapseTests
+    dependencies:
+      - target: Elapse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.kedrzu.ElapseTests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Elapse:
+    build:
+      targets:
+        Elapse: all
+        ElapseTests: [test]
+    run:
+      config: Debug
+      environmentVariables:
+        ELAPSE_FAST: "1"
+    test:
+      config: Debug
+      targets:
+        - ElapseTests
