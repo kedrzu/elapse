@@ -21,7 +21,7 @@ final class Settings {
             Key.showSeconds: true,
             Key.showTodayTotal: true,
             Key.showBreakTimer: true,
-            Key.fontSize: 26.0,
+            Key.fontSize: 20.0,
             Key.reduceEffects: false,
             Key.showMenuBarItem: true,
             Key.showMenuBarTime: true,

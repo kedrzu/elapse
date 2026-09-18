@@ -91,10 +91,10 @@ final class HUDHostView: NSView {
     private var didDrag = false
 
     private var glass: NSView?
-    /// Carries the state colour. Separate from the glass on purpose — see
-    /// `setTint(_:animated:)`.
-    private var tintWrapper: NSView?
-    private var tint: NSColor?
+    /// Holds the content inside the material. The glass only guarantees z-order
+    /// for its `contentView`, so this wrapper is the one place the numbers can
+    /// sit and be certain of landing on top of it.
+    private var wrapper: NSView?
     private(set) var content: NSView?
 
     override var isOpaque: Bool { false }
@@ -103,21 +103,16 @@ final class HUDHostView: NSView {
     func embed(_ view: NSView) {
         glass?.removeFromSuperview()
         content = view
-        let radius = HUDHostView.cornerRadius(for: bounds.size)
+        let radius = cornerRadius
 
-        // The state colour goes *inside* the material rather than on it. The
-        // glass only guarantees z-order for its `contentView`, so this is the
-        // one place a tint can sit and still be behind the numbers — and a
-        // layer's `backgroundColor` is animatable, which `tintColor` is not.
         let wrapper = NSView(frame: bounds)
         wrapper.wantsLayer = true
         wrapper.layer?.cornerRadius = radius
         wrapper.layer?.cornerCurve = .continuous
-        wrapper.layer?.backgroundColor = (tint ?? .clear).cgColor
         view.frame = wrapper.bounds
         view.autoresizingMask = [.width, .height]
         wrapper.addSubview(view)
-        tintWrapper = wrapper
+        self.wrapper = wrapper
 
         let container: NSView
         if Settings.shared.reduceEffects || NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
@@ -128,8 +123,9 @@ final class HUDHostView: NSView {
             plain.layer?.backgroundColor = HUDPalette.plainBackground.cgColor
             plain.layer?.cornerRadius = radius
             plain.layer?.cornerCurve = .continuous
-            plain.layer?.borderWidth = HUDPalette.plainBorderWidth
-            plain.layer?.borderColor = HUDPalette.plainBorder.cgColor
+            // No border here: `HUDContentView` strokes the pill's edge itself,
+            // and it does so on both material paths, so the panel keeps one
+            // outline rather than two that disagree by half a point.
             wrapper.autoresizingMask = [.width, .height]
             plain.addSubview(wrapper)
             container = plain
@@ -140,11 +136,11 @@ final class HUDHostView: NSView {
             // black terminal at 10:01. Regular carries its own legibility.
             effect.style = .regular
             effect.cornerRadius = radius
-            // `tintColor` stays nil even now that the pill carries colour: it is
-            // not in the animatable set, so a tier change would snap rather than
-            // ramp — and an instant colour change across the largest coloured
-            // area on screen is the motion attractor this whole product avoids.
-            // The wrapper's layer does the same job and can be animated.
+            // The glass stays the same neutral dark in every state. The state's
+            // colour lives on the status tile, its glyph and the one number it
+            // belongs to — colouring the largest surface on screen as well made
+            // the pill read as a muddy grey smear over a light backdrop instead
+            // of raising its voice.
             effect.tintColor = nil
             // The header is explicit that only `contentView` is guaranteed to
             // sit inside the glass; arbitrary subviews have undefined z-order.
@@ -158,51 +154,29 @@ final class HUDHostView: NSView {
         glass = container
     }
 
-    /// Colours the pill for the state it is in.
-    ///
-    /// The principle this replaces — "no tint, ever, because a colour turns a
-    /// readout into a status indicator" — was re-examined for the break state
-    /// and deliberately set aside: a break genuinely *is* a different state, and
-    /// telling it apart from a running session at a glance is the whole point.
-    /// The limits it leaves behind still hold: at or below 0.12 alpha, never on
-    /// the tier the pill arrives at, and always on a ramp.
-    func setTint(_ color: NSColor?, animated: Bool) {
-        tint = color
-        guard let layer = tintWrapper?.layer else { return }
-        let target = (color ?? .clear).cgColor
-        if animated, let from = layer.backgroundColor, from != target {
-            let ramp = CABasicAnimation(keyPath: "backgroundColor")
-            ramp.fromValue = from
-            ramp.toValue = target
-            ramp.duration = 0.6
-            ramp.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            layer.add(ramp, forKey: "tint")
-        }
-        layer.backgroundColor = target
-    }
-
     func refreshMaterial() {
         guard let content else { return }
         embed(content)
     }
 
-    /// A capsule while the pill is a single line, a rounded rect once the two
-    /// numbers are stacked — a half-height radius on a tall pill reads as a
-    /// lozenge, not as macOS.
-    static func cornerRadius(for size: NSSize) -> CGFloat {
-        min(size.height / 2, size.width / 2, 24)
+    /// Deferred to `HUDContentView`, which derives it from the same scale as
+    /// everything else it draws. Three copies of a rounded-rect radius is how a
+    /// clip ends up a point off the outline it is supposed to follow.
+    private var cornerRadius: CGFloat {
+        HUDContentView.cornerRadius(scale: (content as? HUDContentView)?.model.scale ?? 20,
+                                    size: bounds.size)
     }
 
     override func layout() {
         super.layout()
         glass?.frame = bounds
-        let radius = HUDHostView.cornerRadius(for: bounds.size)
+        let radius = cornerRadius
         if let glass = glass as? NSGlassEffectView {
             glass.cornerRadius = radius
         } else {
             glass?.layer?.cornerRadius = radius
         }
-        tintWrapper?.layer?.cornerRadius = radius
+        wrapper?.layer?.cornerRadius = radius
     }
 
     // MARK: Mouse

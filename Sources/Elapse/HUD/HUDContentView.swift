@@ -1,6 +1,6 @@
 import AppKit
 
-/// The pill's contents: a stack of rows, each a glyph and a number, drawn by hand.
+/// The pill's contents: a status tile and a row of labelled numbers, drawn by hand.
 ///
 /// One custom view with one `draw(_:)` rather than a stack of `NSTextField`s or
 /// a SwiftUI hosting view. Setting a text field's `stringValue` invalidates its
@@ -8,7 +8,7 @@ import AppKit
 /// body and runs a diff. Both are trivial once — but this runs every second for
 /// twelve hours a day, and drawing a few strings costs neither.
 ///
-/// The glyphs are held to the same standard: an SF Symbol is rasterised once per
+/// The glyph is held to the same standard: an SF Symbol is rasterised once per
 /// (name, size, weight, colour) and cached. Tinting one on every frame would
 /// quietly undo the entire reason this class draws by hand.
 @MainActor
@@ -16,46 +16,49 @@ final class HUDContentView: NSView {
 
     // MARK: Model
 
-    struct Row: Equatable {
-        /// SF Symbol name. `nil` draws a text-only row; a name that does not
-        /// resolve degrades to the same thing rather than crashing.
-        var symbol: String?
-        var text: String
-        /// A word set after the number in a smaller, dimmer face — "today",
-        /// "break". This, and not the digits, is what stops a readout looking
-        /// like machine output.
-        var caption: String?
-        var fontSize: CGFloat
-        var weight: NSFont.Weight
-        var tone: RowTone
-        /// Draws the row on a rounded backing of its own.
-        var chip: Bool = false
-        /// What VoiceOver reads for this row.
+    /// One labelled number. The label is not decoration — it is what lets three
+    /// numbers sit side by side without the reader having to work out which is
+    /// which from their format alone.
+    struct Column: Equatable {
+        var label: String
+        var value: String
+        /// The live number this pill exists to show. Exactly one column is
+        /// primary; it is larger, it wears the state's colour, and it is the one
+        /// anchored to a fixed point on screen.
+        var isPrimary: Bool
+        /// What VoiceOver reads for this column.
         var accessibility: String
     }
 
     struct Model: Equatable {
-        var rows: [Row] = []
-        /// A hairline drawn under this row index.
-        var separatorAfter: Int?
+        /// Lucide icon name for the status tile. `nil` drops the tile; a name
+        /// that does not resolve degrades to an empty tile rather than crashing.
+        var symbol: String?
+        var columns: [Column] = []
+        var accent: HUDAccent = .calm
         /// What every metric scales from — `Settings.fontSize`.
-        var scale: CGFloat = 26
-        /// What the glass behind the rows is coloured with, if anything.
-        var tint: NSColor?
+        var scale: CGFloat = 20
+        /// Tile on the trailing edge and columns running right to left, for a
+        /// pill anchored to the screen's right edge. See `layout`.
+        var mirrored: Bool = false
 
         /// Whether the *shape* differs, as opposed to only the colours. A change
-        /// of tone or glyph redraws; a change of length resizes the window,
+        /// of accent or glyph redraws; a change of width resizes the window,
         /// which is far more expensive and much more visible.
+        ///
+        /// Mirroring is deliberately absent: it rearranges the pill without
+        /// changing its size, so the window must stay exactly where it is.
         func metricsDiffer(from other: Model) -> Bool {
-            if scale != other.scale || separatorAfter != other.separatorAfter { return true }
-            if rows.count != other.rows.count { return true }
-            return zip(rows, other.rows).contains { a, b in
-                a.text.count != b.text.count
-                    || a.caption?.count != b.caption?.count
-                    || a.fontSize != b.fontSize
-                    || a.weight != b.weight
-                    || (a.symbol == nil) != (b.symbol == nil)
-                    || a.chip != b.chip
+            if scale != other.scale { return true }
+            if (symbol == nil) != (other.symbol == nil) { return true }
+            if columns.count != other.columns.count { return true }
+            return zip(columns, other.columns).contains { a, b in
+                a.label != b.label
+                    || a.isPrimary != b.isPrimary
+                    // Not the value, its shape: `52:13` and `48:00` occupy the
+                    // same slot, so a ticking clock must not resize anything.
+                    || TimeFormatter.widthTemplate(for: a.value)
+                        != TimeFormatter.widthTemplate(for: b.value)
             }
         }
     }
@@ -101,65 +104,115 @@ final class HUDContentView: NSView {
 
     /// Every measurement in the pill, derived from one number so the whole thing
     /// scales with one setting.
+    ///
+    /// The ratios come from the `Kierunek C2` sheet in `design.pen`, read at its
+    /// drawn size of 20: a 65pt band, a 40pt tile, a 20pt counter. Keeping them
+    /// as ratios rather than constants is what lets the size slider run from 12
+    /// to 28 without a second set of numbers.
     struct Metrics {
-        let horizontalPadding, verticalPadding: CGFloat
-        let lineGap, glyphGap, captionGap: CGFloat
-        let separatorGap, separatorInset: CGFloat
-        let chipPaddingX, chipPaddingY: CGFloat
-        let hairline: CGFloat
+        let scale: CGFloat
+        /// Asymmetric on purpose: the tile brings its own visual weight to its
+        /// side, so the text side needs more air to balance it.
+        let padTile, padContent, padTop, padBottom: CGFloat
+        let tileSide, tileRadius, iconSide: CGFloat
+        /// One gap between every pair of elements — tile, column, rule, column.
+        let gap: CGFloat
+        /// Between a column's label and its number.
+        let stackGap: CGFloat
+        let ruleWidth, ruleHeight: CGFloat
+        let cornerRadius, strokeWidth: CGFloat
+        let primaryValueSize, secondaryValueSize, labelSize: CGFloat
+        let valueTracking, labelTracking: CGFloat
 
-        init(scale: CGFloat, hairline: CGFloat) {
-            horizontalPadding = (scale * 0.78).rounded()
-            verticalPadding = (scale * 0.40).rounded()
-            lineGap = (scale * 0.10).rounded()
-            glyphGap = (scale * 0.22).rounded()
-            captionGap = (scale * 0.16).rounded()
-            separatorGap = (scale * 0.20).rounded()
-            separatorInset = (scale * 0.30).rounded()
-            chipPaddingX = (scale * 0.26).rounded()
-            chipPaddingY = (scale * 0.10).rounded()
-            self.hairline = hairline
+        init(scale: CGFloat) {
+            self.scale = scale
+            padTile = scale * 0.70
+            padContent = scale * 0.90
+            padTop = scale * 0.60
+            padBottom = scale * 0.65
+            tileSide = scale * 2.00
+            tileRadius = scale * 0.60
+            iconSide = scale * 1.25
+            gap = scale * 0.70
+            stackGap = scale * 0.25
+            ruleWidth = 1
+            ruleHeight = scale * 1.50
+            cornerRadius = scale * 0.70
+            strokeWidth = 1
+            primaryValueSize = scale
+            secondaryValueSize = scale * 0.65
+            labelSize = scale * 0.425
+            valueTracking = scale * -0.025
+            labelTracking = scale * 0.045
         }
+
+        /// The band is exactly as tall as the tile plus its padding, in every
+        /// state. A HUD whose height moves makes the eye re-find the number on
+        /// every transition, which is the single loudest thing a passive readout
+        /// can do.
+        var height: CGFloat { (padTop + tileSide + padBottom).rounded() }
+
+        func valueFont(primary: Bool) -> NSFont {
+            HUDFonts.value(size: primary ? primaryValueSize : secondaryValueSize,
+                           weight: primary ? .medium : .regular)
+        }
+
+        var labelFont: NSFont { HUDFonts.label(size: labelSize) }
     }
 
-    struct RowFrame: Equatable {
-        var glyph: NSRect?
+    struct ColumnFrame: Equatable {
+        /// Left edge of the column box, whichever edge its text is aligned to.
+        var x: CGFloat
+        var width: CGFloat
         /// Lower-left of the line fragment, which is where `draw(at:)` wants it.
-        var textOrigin: NSPoint
-        var captionOrigin: NSPoint?
-        var chip: NSRect?
+        var labelOrigin: NSPoint
+        var valueOrigin: NSPoint
     }
 
     struct Layout: Equatable {
         var size: NSSize
-        var frames: [RowFrame]
-        var separator: NSRect?
+        /// `.zero` when the model carries no symbol.
+        var tile: NSRect
+        var icon: NSRect
+        var columns: [ColumnFrame]
+        var rules: [NSRect]
+        var cornerRadius: CGFloat
+        var strokeWidth: CGFloat
     }
 
-    static func font(for row: Row) -> NSFont {
-        // Tabular figures are non-negotiable: a ticking clock whose digits
-        // change width is unusable in peripheral vision.
-        .monospacedDigitSystemFont(ofSize: row.fontSize, weight: row.weight)
+    // MARK: Text
+
+    /// One builder for measuring and for drawing, because a pill whose measured
+    /// width disagrees with its drawn width is the one bug this whole file is
+    /// arranged to prevent.
+    ///
+    /// Tracking is applied to every character but the last: `kern` after the
+    /// final glyph is trailing air that widens the measured box and pushes
+    /// right-aligned text off its anchor.
+    static func attributed(_ text: String, font: NSFont,
+                           tracking: CGFloat, color: NSColor) -> NSAttributedString {
+        let string = NSMutableAttributedString(
+            string: text, attributes: [.font: font, .foregroundColor: color])
+        let length = (text as NSString).length
+        if tracking != 0, length > 1 {
+            string.addAttribute(.kern, value: tracking, range: NSRange(location: 0, length: length - 1))
+        }
+        return string
     }
 
-    static func captionFont(for row: Row) -> NSFont {
-        .systemFont(ofSize: max(9, (row.fontSize * 0.48).rounded()), weight: .medium)
-    }
-
-    private static func glyphSide(_ font: NSFont) -> CGFloat { (font.pointSize * 0.86).rounded() }
-
-    private static func lineHeight(_ font: NSFont) -> CGFloat { font.ascender - font.descender }
-
-    private static func width(_ text: String, _ font: NSFont) -> CGFloat {
-        NSAttributedString(string: text, attributes: [.font: font]).size().width
+    private static func width(_ text: String, font: NSFont, tracking: CGFloat) -> CGFloat {
+        guard !text.isEmpty else { return 0 }
+        return attributed(text, font: font, tracking: tracking, color: .white).size().width
     }
 
     /// The width of the slot a value is laid out in: as wide as the widest value
-    /// of the same shape. With tabular figures that slot cannot change width as
-    /// the digits roll over, so the pill never breathes.
-    private static func slotWidth(_ text: String, _ font: NSFont) -> CGFloat {
-        width(TimeFormatter.widthTemplate(for: text), font)
+    /// of the same shape. With a monospaced face that slot cannot change width
+    /// as the digits roll over, so the pill never breathes.
+    private static func slotWidth(_ text: String, font: NSFont, tracking: CGFloat) -> CGFloat {
+        width(TimeFormatter.widthTemplate(for: text), font: font, tracking: tracking)
     }
+
+    // MARK: Layout
 
     /// Every frame in the pill, as a pure function of the model.
     ///
@@ -167,109 +220,151 @@ final class HUDContentView: NSView {
     /// them: the one failure mode of a hand-drawn view is a size that disagrees
     /// with what gets drawn into it, and two copies of this arithmetic is how
     /// that happens. It is also the only part of this class a test can reach.
-    static func layout(_ model: Model, hairline: CGFloat = 0.5) -> Layout {
-        let m = Metrics(scale: model.scale, hairline: hairline)
-        let fonts = model.rows.map { font(for: $0) }
+    ///
+    /// Two properties this has to hold, and which the tests pin down:
+    ///
+    /// * **The height never moves.** It comes from the tile, not the content.
+    /// * **The primary number never moves.** Its distance from the anchored edge
+    ///   of the window is the padding, the tile and one gap — none of which
+    ///   depend on how many context columns happen to be present. Mirroring is
+    ///   what extends that to a pill living in a right-hand corner: the window
+    ///   is pinned by its right edge there, so the tile goes to the right edge
+    ///   and the columns read inward from it.
+    static func layout(_ model: Model) -> Layout {
+        let m = Metrics(scale: model.scale)
+        let labelFont = m.labelFont
+        let valueFonts = model.columns.map { m.valueFont(primary: $0.isPrimary) }
 
-        // One fixed glyph column for the whole pill, so swapping an hourglass
-        // for a walking figure — glyphs of quite different advance — cannot
-        // change the width of the window.
-        let glyphColumn: CGFloat = zip(model.rows, fonts)
-            .filter { $0.0.symbol != nil }
-            .map { glyphSide($0.1) + m.glyphGap }
-            .max() ?? 0
-
-        // Pass one: how wide is the widest row, and how tall is each.
-        var groupWidths: [CGFloat] = []
-        var rowHeights: [CGFloat] = []
-        var widest: CGFloat = 0
-        for (row, font) in zip(model.rows, fonts) {
-            var group = glyphColumn + slotWidth(row.text, font)
-            if let caption = row.caption {
-                group += m.captionGap + width(caption, captionFont(for: row))
-            }
-            groupWidths.append(group)
-            rowHeights.append(lineHeight(font) + (row.chip ? m.chipPaddingY * 2 : 0))
-            widest = max(widest, group + (row.chip ? m.chipPaddingX * 2 : 0))
+        // Widths first. A column is as wide as the wider of its two lines.
+        let columnWidths: [CGFloat] = zip(model.columns, valueFonts).map { column, font in
+            max(width(column.label, font: labelFont, tracking: m.labelTracking),
+                slotWidth(column.value, font: font, tracking: m.valueTracking))
         }
 
-        var height = m.verticalPadding * 2 + rowHeights.reduce(0, +)
-        for index in model.rows.indices.dropLast() {
-            height += model.separatorAfter == index ? m.separatorGap * 2 + m.hairline : m.lineGap
-        }
+        let hasTile = model.symbol != nil
+        let ruleCount = max(0, model.columns.count - 1)
+        var content = columnWidths.reduce(0, +)
+            + CGFloat(ruleCount) * (m.ruleWidth + m.gap * 2)
+        if hasTile { content += m.tileSide + m.gap }
 
-        let size = NSSize(width: (widest + m.horizontalPadding * 2).rounded(), height: height.rounded())
+        // The tile's side of the pill gets the tighter padding, and that
+        // asymmetry mirrors along with everything else.
+        let leadPad = model.mirrored ? m.padContent : m.padTile
+        let trailPad = model.mirrored ? m.padTile : m.padContent
+        let size = NSSize(width: (leadPad + content + trailPad).rounded(), height: m.height)
 
-        // Pass two: place everything, top down, in a bottom-left coordinate space.
-        var frames: [RowFrame] = []
-        var separator: NSRect?
-        var top = size.height - m.verticalPadding
+        // Both lines of every column sit on two shared baselines, so the row
+        // reads as one sentence rather than three cards that happen to be
+        // adjacent. Everything centres on the padded content box, not on the
+        // panel: the vertical padding is deliberately uneven — 12 over, 13
+        // under — because an optically centred band needs slightly more room
+        // below it than above.
+        let valueCap = valueFonts.map(\.capHeight).max() ?? 0
+        let labelCap = labelFont.capHeight
+        let centreY = m.padBottom + (m.height - m.padTop - m.padBottom) / 2
+        let blockHeight = labelCap + m.stackGap + valueCap
+        let valueBaseline = centreY - blockHeight / 2
+        let labelBaseline = valueBaseline + valueCap + m.stackGap
 
-        for (index, row) in model.rows.enumerated() {
-            let font = fonts[index]
-            let bottom = top - rowHeights[index]
-            // The group is centred as a whole, so the composition reads centred
-            // while each value still sits in its own unchanging slot.
-            let groupX = ((size.width - groupWidths[index]) / 2).rounded()
-            let textBottom = bottom + (row.chip ? m.chipPaddingY : 0)
-
-            var glyph: NSRect?
-            if row.symbol != nil {
-                let side = glyphSide(font)
-                let baseline = textBottom - font.descender
-                // Cap-height centring, not line-box centring: the descender
-                // would pull the box down and leave the glyph floating high.
-                glyph = NSRect(x: groupX, y: baseline + font.capHeight / 2 - side / 2,
-                               width: side, height: side)
+        // Visual order, left to right. Mirroring reverses the columns and moves
+        // the tile to the far side; nothing else in this function knows about it.
+        enum Slot { case tile, column(Int), rule }
+        var slots: [Slot] = []
+        let indices = Array(model.columns.indices)
+        if model.mirrored {
+            for index in indices.reversed() {
+                slots.append(.column(index))
+                if index > 0 { slots.append(.rule) }
             }
-
-            let slotX = groupX + glyphColumn
-            let slot = slotWidth(row.text, font)
-            let textX = slotX + ((slot - width(row.text, font)) / 2)
-
-            var captionOrigin: NSPoint?
-            if row.caption != nil {
-                let caption = captionFont(for: row)
-                // Sat on the number's baseline, not centred on its box, so the
-                // word looks written alongside the digits rather than beside them.
-                let baseline = textBottom - font.descender
-                captionOrigin = NSPoint(x: slotX + slot + m.captionGap, y: baseline + caption.descender)
-            }
-
-            frames.append(RowFrame(
-                glyph: glyph,
-                textOrigin: NSPoint(x: textX, y: textBottom),
-                captionOrigin: captionOrigin,
-                chip: row.chip ? NSRect(x: groupX - m.chipPaddingX, y: bottom,
-                                        width: groupWidths[index] + m.chipPaddingX * 2,
-                                        height: rowHeights[index]) : nil))
-
-            if index < model.rows.count - 1 {
-                if model.separatorAfter == index {
-                    let inset = m.horizontalPadding + m.separatorInset
-                    separator = NSRect(x: inset, y: bottom - m.separatorGap - m.hairline,
-                                       width: max(0, size.width - inset * 2), height: m.hairline)
-                    top = bottom - m.separatorGap * 2 - m.hairline
-                } else {
-                    top = bottom - m.lineGap
-                }
+            if hasTile { slots.append(.tile) }
+        } else {
+            if hasTile { slots.append(.tile) }
+            for index in indices {
+                if index > 0 { slots.append(.rule) }
+                slots.append(.column(index))
             }
         }
 
-        return Layout(size: size, frames: frames, separator: separator)
+        var tile = NSRect.zero
+        var icon = NSRect.zero
+        var columns = [ColumnFrame?](repeating: nil, count: model.columns.count)
+        var rules: [NSRect] = []
+
+        // Walked from the edge the window is pinned by, so that edge's spacing
+        // is exact and the rounding slack in the total width lands on the far
+        // side. Anchoring the primary number is the whole point of mirroring,
+        // and accumulating from the wrong end would leave it drifting by a
+        // fraction of a point every time a column came or went.
+        let order = model.mirrored ? Array(slots.reversed()) : slots
+        var cursor = model.mirrored ? size.width - trailPad : leadPad
+
+        func take(_ span: CGFloat) -> CGFloat {
+            if model.mirrored {
+                cursor -= span
+                return cursor
+            }
+            let start = cursor
+            cursor += span
+            return start
+        }
+
+        for (position, slot) in order.enumerated() {
+            if position > 0 { cursor += model.mirrored ? -m.gap : m.gap }
+            switch slot {
+            case .tile:
+                tile = NSRect(x: take(m.tileSide), y: centreY - m.tileSide / 2,
+                              width: m.tileSide, height: m.tileSide)
+                icon = NSRect(x: tile.midX - m.iconSide / 2, y: tile.midY - m.iconSide / 2,
+                              width: m.iconSide, height: m.iconSide)
+            case .rule:
+                rules.append(NSRect(x: take(m.ruleWidth), y: centreY - m.ruleHeight / 2,
+                                    width: m.ruleWidth, height: m.ruleHeight))
+            case .column(let index):
+                let column = model.columns[index]
+                let font = valueFonts[index]
+                let boxWidth = columnWidths[index]
+                let box = take(boxWidth)
+
+                // Aligned to the edge the window is anchored by, so the edge of
+                // the number that matters is the one that cannot drift.
+                let labelWidth = width(column.label, font: labelFont, tracking: m.labelTracking)
+                let valueWidth = width(column.value, font: font, tracking: m.valueTracking)
+
+                columns[index] = ColumnFrame(
+                    x: box,
+                    width: boxWidth,
+                    labelOrigin: NSPoint(x: model.mirrored ? box + boxWidth - labelWidth : box,
+                                         y: labelBaseline + labelFont.descender),
+                    valueOrigin: NSPoint(x: model.mirrored ? box + boxWidth - valueWidth : box,
+                                         y: valueBaseline + font.descender))
+            }
+        }
+
+        // Rules come out back to front when the walk does.
+        if model.mirrored { rules.reverse() }
+
+        return Layout(size: size,
+                      tile: tile,
+                      icon: icon,
+                      columns: columns.compactMap { $0 },
+                      rules: rules,
+                      cornerRadius: min(m.cornerRadius, size.height / 2, size.width / 2),
+                      strokeWidth: m.strokeWidth)
+    }
+
+    /// The pill's corner radius, for the window host and the preview tool. One
+    /// definition, because three copies of it is how a rounded rect ends up
+    /// clipping a differently rounded rect.
+    static func cornerRadius(scale: CGFloat, size: NSSize) -> CGFloat {
+        min(Metrics(scale: scale).cornerRadius, size.height / 2, size.width / 2)
     }
 
     private var cachedLayout: Layout?
-    private var cachedHairline: CGFloat = 0.5
-
-    private var hairline: CGFloat { 1 / (window?.backingScaleFactor ?? 2) }
 
     private func currentLayout() -> Layout {
-        let scale = hairline
-        if let cachedLayout, cachedHairline == scale { return cachedLayout }
-        let fresh = HUDContentView.layout(model, hairline: scale)
+        if let cachedLayout { return cachedLayout }
+        let fresh = HUDContentView.layout(model)
         cachedLayout = fresh
-        cachedHairline = scale
         return fresh
     }
 
@@ -285,38 +380,54 @@ final class HUDContentView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let layout = currentLayout()
+        let m = Metrics(scale: model.scale)
+        let accent = HUDPalette.accent(model.accent)
 
-        if let rect = layout.separator {
-            HUDPalette.separator.setFill()
-            rect.fill()
+        // The pill's own edge. Glass has no boundary of its own over a white
+        // editor, and without this line the panel dissolves into it.
+        let edge = NSBezierPath(
+            roundedRect: bounds.insetBy(dx: layout.strokeWidth / 2, dy: layout.strokeWidth / 2),
+            xRadius: max(0, layout.cornerRadius - layout.strokeWidth / 2),
+            yRadius: max(0, layout.cornerRadius - layout.strokeWidth / 2))
+        edge.lineWidth = layout.strokeWidth
+        HUDPalette.panelStroke.setStroke()
+        edge.stroke()
+
+        if let name = model.symbol, !layout.tile.isEmpty {
+            HUDPalette.tileBackground(model.accent).setFill()
+            NSBezierPath(roundedRect: backingAlignedRect(layout.tile, options: .alignAllEdgesNearest),
+                         xRadius: m.tileRadius, yRadius: m.tileRadius).fill()
+
+            if let image = symbol(name, side: m.iconSide, color: accent) {
+                // Lucide draws every glyph on the same 24pt square, so the
+                // icon box *is* the glyph's box — no fitting, no optical
+                // second-guessing, and a wide mark like `pause` cannot end up
+                // towering over a tall one like `hourglass`.
+                //
+                // Half a point of offset makes a 25pt glyph visibly soft on a
+                // 2x display, and this is a mark the user stares at for hours.
+                image.draw(in: backingAlignedRect(layout.icon, options: .alignAllEdgesNearest))
+            }
         }
 
-        for (row, frame) in zip(model.rows, layout.frames) {
-            let color = HUDPalette.text(for: row.tone)
-            let font = HUDContentView.font(for: row)
+        HUDPalette.rule.setFill()
+        for rule in layout.rules {
+            backingAlignedRect(rule, options: .alignAllEdgesNearest).fill()
+        }
 
-            if let chip = frame.chip {
-                HUDPalette.chipBackground.setFill()
-                NSBezierPath(roundedRect: chip,
-                             xRadius: chip.height / 2, yRadius: chip.height / 2).fill()
-            }
+        let labelFont = m.labelFont
+        for (column, frame) in zip(model.columns, layout.columns) {
+            let labelColor = column.isPrimary
+                ? HUDPalette.primaryLabel(model.accent) : HUDPalette.secondaryLabel
+            let valueColor = column.isPrimary ? accent : HUDPalette.secondaryValue
 
-            if let name = row.symbol, let rect = frame.glyph,
-               let image = symbol(name, font: font, color: color) {
-                // Half a point of offset makes a 26pt symbol visibly soft on a
-                // 2x display, and this is a glyph the user stares at for hours.
-                image.draw(in: backingAlignedRect(rect, options: .alignAllEdgesNearest))
-            }
+            HUDContentView.attributed(column.label, font: labelFont,
+                                      tracking: m.labelTracking, color: labelColor)
+                .draw(at: frame.labelOrigin)
 
-            NSAttributedString(string: row.text, attributes: [.font: font, .foregroundColor: color])
-                .draw(at: frame.textOrigin)
-
-            if let caption = row.caption, let origin = frame.captionOrigin {
-                NSAttributedString(string: caption, attributes: [
-                    .font: HUDContentView.captionFont(for: row),
-                    .foregroundColor: color.withAlphaComponent(color.alphaComponent * 0.7),
-                ]).draw(at: origin)
-            }
+            HUDContentView.attributed(column.value, font: m.valueFont(primary: column.isPrimary),
+                                      tracking: m.valueTracking, color: valueColor)
+                .draw(at: frame.valueOrigin)
         }
     }
 
@@ -324,34 +435,24 @@ final class HUDContentView: NSView {
 
     private struct SymbolKey: Hashable {
         let name: String
-        let points: CGFloat
-        let weight: CGFloat
+        let side: CGFloat
         let color: NSColor
     }
 
     private var symbolCache: [SymbolKey: NSImage] = [:]
 
-    private func symbol(_ name: String, font: NSFont, color: NSColor) -> NSImage? {
-        let key = SymbolKey(name: name, points: font.pointSize,
-                            weight: NSFontDescriptor.SymbolicTraits.symbolWeight(of: font),
-                            color: color)
+    private func symbol(_ name: String, side: CGFloat, color: NSColor) -> NSImage? {
+        let key = SymbolKey(name: name, side: side, color: color)
         if let hit = symbolCache[key] { return hit }
+        guard let vector = HUDIcons.vector(name) else { return nil }
 
-        // `pointSize:weight:scale:` matched to the row's own font rather than a
-        // text style: text styles track the system font size, which this pill
-        // deliberately does not — it scales from one setting. 0.86 of the point
-        // size lands the glyph's cap height on the digits' cap height.
-        let config = NSImage.SymbolConfiguration(pointSize: font.pointSize * 0.86,
-                                                 weight: .medium, scale: .medium)
-        guard let base = NSImage(systemSymbolName: name, accessibilityDescription: nil),
-              let mask = base.withSymbolConfiguration(config) else { return nil }
-
-        // Baked once per (name, size, weight, colour). A template `NSImage`
-        // tints itself only inside an `NSImageView` or a button cell; drawn by
-        // hand it comes out black, and re-tinting it sixty times a minute is
-        // exactly the cost this class exists to refuse.
-        let tinted = NSImage(size: mask.size, flipped: false) { rect in
-            mask.draw(in: rect)
+        // Baked once per (name, size, colour), at the size it will be drawn:
+        // the source is vector, so this is a clean rasterisation rather than a
+        // scaled bitmap, and re-tinting it sixty times a minute is exactly the
+        // cost this class exists to refuse.
+        let box = NSSize(width: side, height: side)
+        let tinted = NSImage(size: box, flipped: false) { rect in
+            vector.draw(in: rect)
             color.set()
             rect.fill(using: .sourceAtop)
             return true
@@ -370,14 +471,6 @@ final class HUDContentView: NSView {
     override func accessibilityLabel() -> String? { "Elapse" }
 
     override func accessibilityValue() -> Any? {
-        model.rows.map(\.accessibility).joined(separator: ", ")
-    }
-}
-
-private extension NSFontDescriptor.SymbolicTraits {
-    /// The weight axis as a plain number, for use as a cache key.
-    static func symbolWeight(of font: NSFont) -> CGFloat {
-        let traits = font.fontDescriptor.object(forKey: .traits) as? [NSFontDescriptor.TraitKey: Any]
-        return traits?[.weight] as? CGFloat ?? 0
+        model.columns.map(\.accessibility).joined(separator: ", ")
     }
 }

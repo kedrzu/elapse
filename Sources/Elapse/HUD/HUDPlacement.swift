@@ -2,21 +2,41 @@ import AppKit
 import CoreGraphics
 import Foundation
 
-/// Where the HUD sits, stored as an anchor rather than an absolute point.
+/// Where the HUD sits, stored as an anchor rather than a point.
 ///
 /// An absolute point does not survive a resolution change, the Dock being
-/// hidden, a notch, or a display being unplugged and plugged back in. A corner
+/// hidden, a notch, or a display being unplugged and plugged back in. An anchor
 /// plus a signed offset survives all of them.
+///
+/// The two axes are independent, and the horizontal one has three states rather
+/// than two. That third state is the whole reason this is not simply a corner:
+/// the pill changes width when a context column comes or goes, and it has to
+/// grow in whichever direction leaves the user's chosen position undisturbed.
+/// Against the left edge that means growing right; against the right edge,
+/// growing left; and parked in the middle of the screen it means growing
+/// **both ways at once**, so a HUD the user centred by hand stays centred
+/// instead of sliding off the midline every time a break starts.
+///
+/// The screen is split into thirds to decide which of the three a dropped pill
+/// belongs to — near enough to an edge is an edge, and everything else is the
+/// middle.
 struct HUDPlacement: Codable, Equatable, Sendable {
 
-    enum Corner: String, Codable, Sendable, CaseIterable {
-        case topLeft, topRight, bottomLeft, bottomRight
+    enum Horizontal: String, Codable, Sendable, CaseIterable {
+        case leading, centre, trailing
+    }
+
+    enum Vertical: String, Codable, Sendable, CaseIterable {
+        case top, bottom
     }
 
     /// `CGDisplayCreateUUIDFromDisplayID`, which is stable across reboots and
     /// reconnections — unlike `CGDirectDisplayID`.
     var displayUUID: String
-    var corner: Corner
+    var horizontal: Horizontal
+    var vertical: Vertical
+    /// Signed offset from the anchor: from the leading edge, from the trailing
+    /// edge, or from the screen's midline, depending on `horizontal`.
     var dx: Double
     var dy: Double
 
@@ -24,10 +44,19 @@ struct HUDPlacement: Codable, Equatable, Sendable {
 
     static func `default`(for screen: NSScreen?) -> HUDPlacement {
         HUDPlacement(displayUUID: HUDPlacement.uuid(of: screen) ?? "",
-                     corner: .topRight,
+                     horizontal: .trailing,
+                     vertical: .top,
                      dx: -Double(defaultInset),
                      dy: -Double(defaultInset))
     }
+
+    /// Which way the pill's contents should read.
+    ///
+    /// Only a trailing anchor flips them. A leading anchor already pins the
+    /// edge the tile sits against, and a centred pill pins neither edge — there
+    /// is nothing for a mirrored arrangement to buy, and flipping it as the
+    /// user dragged past the midline would be motion for its own sake.
+    var mirrored: Bool { horizontal == .trailing }
 
     // MARK: Screens
 
@@ -48,36 +77,57 @@ struct HUDPlacement: Codable, Equatable, Sendable {
 
     func frame(for size: NSSize) -> NSRect {
         guard let screen else { return NSRect(origin: .zero, size: size) }
-        let visible = screen.visibleFrame
-        var origin = NSPoint.zero
-        switch corner {
-        case .topLeft:
-            origin = NSPoint(x: visible.minX + dx, y: visible.maxY + dy - size.height)
-        case .topRight:
-            origin = NSPoint(x: visible.maxX + dx - size.width, y: visible.maxY + dy - size.height)
-        case .bottomLeft:
-            origin = NSPoint(x: visible.minX + dx, y: visible.minY + dy)
-        case .bottomRight:
-            origin = NSPoint(x: visible.maxX + dx - size.width, y: visible.minY + dy)
-        }
-        return HUDPlacement.clamp(NSRect(origin: origin, size: size), to: visible)
+        return frame(for: size, in: screen.visibleFrame)
     }
 
-    /// Derives an anchor from a frame the user dragged to, choosing whichever
-    /// corner the HUD's centre is nearest.
+    /// The arithmetic on its own, so it can be reasoned about — and tested —
+    /// without a display attached.
+    func frame(for size: NSSize, in visible: NSRect) -> NSRect {
+        let x: CGFloat
+        switch horizontal {
+        case .leading:  x = visible.minX + dx
+        case .centre:   x = visible.midX + dx - size.width / 2
+        case .trailing: x = visible.maxX + dx - size.width
+        }
+        let y: CGFloat
+        switch vertical {
+        case .bottom: y = visible.minY + dy
+        case .top:    y = visible.maxY + dy - size.height
+        }
+        return HUDPlacement.clamp(NSRect(x: x, y: y, width: size.width, height: size.height),
+                                  to: visible)
+    }
+
+    /// Derives an anchor from a frame the user dragged to.
     static func from(frame: NSRect, on screen: NSScreen) -> HUDPlacement {
-        let visible = screen.visibleFrame
+        var placement = from(frame: frame, in: screen.visibleFrame)
+        placement.displayUUID = uuid(of: screen) ?? ""
+        return placement
+    }
+
+    static func from(frame: NSRect, in visible: NSRect) -> HUDPlacement {
         let centre = NSPoint(x: frame.midX, y: frame.midY)
-        let left = centre.x - visible.minX < visible.maxX - centre.x
-        let bottom = centre.y - visible.minY < visible.maxY - centre.y
+        let third = visible.width / 3
 
-        let corner: Corner = left ? (bottom ? .bottomLeft : .topLeft)
-                                  : (bottom ? .bottomRight : .topRight)
-        let dx: CGFloat = left ? frame.minX - visible.minX : frame.maxX - visible.maxX
-        let dy: CGFloat = bottom ? frame.minY - visible.minY : frame.maxY - visible.maxY
+        let horizontal: Horizontal
+        let dx: CGFloat
+        if centre.x < visible.minX + third {
+            horizontal = .leading
+            dx = frame.minX - visible.minX
+        } else if centre.x > visible.maxX - third {
+            horizontal = .trailing
+            dx = frame.maxX - visible.maxX
+        } else {
+            horizontal = .centre
+            dx = frame.midX - visible.midX
+        }
 
-        return HUDPlacement(displayUUID: uuid(of: screen) ?? "",
-                            corner: corner, dx: Double(dx), dy: Double(dy))
+        let vertical: Vertical = centre.y - visible.minY < visible.maxY - centre.y ? .bottom : .top
+        let dy: CGFloat = vertical == .bottom ? frame.minY - visible.minY
+                                              : frame.maxY - visible.maxY
+
+        return HUDPlacement(displayUUID: "", horizontal: horizontal, vertical: vertical,
+                            dx: Double(dx), dy: Double(dy))
     }
 
     static func clamp(_ frame: NSRect, to bounds: NSRect) -> NSRect {
@@ -95,7 +145,10 @@ struct HUDPlacement: Codable, Equatable, Sendable {
     /// the drop, so the HUD feels physically sticky instead of jumping once the
     /// mouse is released. Each axis snaps independently.
     static func snap(_ frame: NSRect, on screen: NSScreen, radius: CGFloat = 14) -> NSRect {
-        let visible = screen.visibleFrame
+        snap(frame, in: screen.visibleFrame, radius: radius)
+    }
+
+    static func snap(_ frame: NSRect, in visible: NSRect, radius: CGFloat = 14) -> NSRect {
         var f = frame
 
         let xTargets: [CGFloat] = [visible.minX + defaultInset,
@@ -114,5 +167,45 @@ struct HUDPlacement: Codable, Equatable, Sendable {
             f.origin.y = y
         }
         return clamp(f, to: visible)
+    }
+
+    // MARK: Persistence
+
+    /// Reads the shape this struct had when it stored one of four corners.
+    ///
+    /// Decoding used to fail on a schema change, and a failed decode throws the
+    /// user's HUD back to the default corner. The offsets mean exactly the same
+    /// thing either way, so there is no reason to make anyone re-park it.
+    private enum LegacyKeys: String, CodingKey { case corner }
+
+    init(displayUUID: String, horizontal: Horizontal, vertical: Vertical,
+         dx: Double, dy: Double) {
+        self.displayUUID = displayUUID
+        self.horizontal = horizontal
+        self.vertical = vertical
+        self.dx = dx
+        self.dy = dy
+    }
+
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        displayUUID = try container.decode(String.self, forKey: .displayUUID)
+        dx = try container.decode(Double.self, forKey: .dx)
+        dy = try container.decode(Double.self, forKey: .dy)
+
+        if let horizontal = try container.decodeIfPresent(Horizontal.self, forKey: .horizontal),
+           let vertical = try container.decodeIfPresent(Vertical.self, forKey: .vertical) {
+            self.horizontal = horizontal
+            self.vertical = vertical
+            return
+        }
+
+        let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+        switch try legacy.decodeIfPresent(String.self, forKey: .corner) {
+        case "topLeft":     (horizontal, vertical) = (.leading, .top)
+        case "bottomLeft":  (horizontal, vertical) = (.leading, .bottom)
+        case "bottomRight": (horizontal, vertical) = (.trailing, .bottom)
+        default:            (horizontal, vertical) = (.trailing, .top)
+        }
     }
 }

@@ -87,19 +87,40 @@ final class HUDController: NSObject, HUDPanelDelegate {
         // Nothing is rebuilt on the way out. The pill takes most of a second
         // to fade, and swapping its contents mid-fade is a visible flicker at
         // the one moment nothing should be drawing the eye.
-        if let model = HUDModel(scale: CGFloat(settings.fontSize),
-                                showsTodayTotal: settings.showTodayTotal)
-            .build(snapshot, presentation: target, formatter: formatter) {
+        if let model = builder.build(snapshot, presentation: target, formatter: formatter) {
             render(model)
         }
 
         setPresentation(target)
     }
 
+    /// The composition, wired to the two settings and the corner it lives in.
+    private var builder: HUDModel {
+        HUDModel(scale: CGFloat(settings.fontSize),
+                 showsTodayTotal: settings.showTodayTotal,
+                 mirrored: isMirrored)
+    }
+
+    /// A pill anchored to the right edge is pinned by that edge, so its
+    /// contents run the other way: tile against the edge, columns reading
+    /// inward. See `HUDPlacement.mirrored`.
+    private var isMirrored: Bool { placement.mirrored }
+
     private func render(_ model: HUDContentView.Model) {
-        let tintChanged = model.tint != content.model.tint
         if content.update(model) { resizeToFit(animated: isVisible) }
-        if tintChanged { panel.glassHost?.setTint(model.tint, animated: isVisible) }
+    }
+
+    /// Flips the pill after a drag carried it across the screen's centre line.
+    ///
+    /// The model on screen is re-used rather than rebuilt from a snapshot: the
+    /// engine has said nothing new, only the corner changed, and mirroring
+    /// cannot change the pill's size — so this redraws in place and the window
+    /// stays exactly where the user let go of it.
+    private func remirror() {
+        var model = content.model
+        guard model.mirrored != isMirrored else { return }
+        model.mirrored = isMirrored
+        render(model)
     }
 
     // MARK: Visibility
@@ -296,8 +317,8 @@ final class HUDController: NSObject, HUDPanelDelegate {
         let size = content.fittingSize
         let frame = placement.frame(for: size)
         guard frame != panel.frame else { return }
-        // Anchored at the stored corner, so the pill grows inward, away from the
-        // screen edge, and never appears to walk.
+        // Grown from the stored anchor, so the edge — or the midline — the user
+        // parked the pill against is the one thing a resize cannot move.
         if animated {
             NSAnimationContext.runAnimationGroup { ctx in
                 ctx.duration = 0.35
@@ -311,7 +332,7 @@ final class HUDController: NSObject, HUDPanelDelegate {
 
     /// A display was added, removed or reconfigured. Re-resolve the anchor; if
     /// the stored screen is gone, `HUDPlacement.screen` falls back to the main
-    /// one while keeping the same corner and offsets.
+    /// one while keeping the same anchor and offsets.
     private func reanchor() {
         panel.setFrame(placement.frame(for: panel.frame.size), display: true)
     }
@@ -319,6 +340,7 @@ final class HUDController: NSObject, HUDPanelDelegate {
     func resetPosition() {
         placement = .default(for: NSScreen.main)
         settings.placement = placement
+        remirror()
         reanchor()
     }
 
@@ -352,6 +374,7 @@ final class HUDController: NSObject, HUDPanelDelegate {
                 ?? NSScreen.main else { return }
         placement = HUDPlacement.from(frame: panel.frame, on: screen)
         settings.placement = placement
+        remirror()
     }
 
     func hudPanelDidRightClick(_ panel: HUDPanel, with event: NSEvent) {

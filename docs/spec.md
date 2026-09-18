@@ -294,3 +294,86 @@ a `keepSecondsPastHour` zniknęło jako ustawienie, bo jego stan „wyłączony"
 Gramatyka się przy tym zaostrzyła i wyszła na tym lepiej: **to, co żyje, jest zegarem (same dwukropki);
 to, co stoi, nosi jednostki (`4h 07m`)**. Pasek menu pozostaje przy minutach niezależnie od ustawienia
 sekund — tam argument z §10 nadal obowiązuje w całości.
+
+---
+
+## 11. Przebudowa HUD na mikro-panel (2026-09-18)
+
+Pigułka została przeprojektowana na kanwie `design.pen` (kierunek **C2 — Mikro-panel z ikoną
+statusu**, węzeł `VIds0`). Ramka „Diagnoza i wspólne zasady" w tym samym pliku wypisuje, co
+w poprzednim układzie nie działało; poniżej to, co z tego wynikło dla kodu. Trzy decyzje z §10
+zostają odwrócone i to jest właśnie treść tego rozdziału.
+
+**HUD jest poziomy, nie pionowy — odwrócenie „HUD pokazuje dwie liczby, pionowo" z §10.**
+Kwadratowy kafel ze stanem po lewej, obok kolumny `ETYKIETA / liczba` rozdzielone pionowymi
+włosowymi kreskami. Powód jest geometryczny: w pionie widget miał raz jedną linię, raz dwie,
+raz trzy, więc jego wysokość skakała przy każdym przejściu i oko musiało od nowa szukać liczby
+głównej. Teraz wysokość bierze się z kafla (12 + 40 + 13 = 65 pt) i jest **identyczna we
+wszystkich stanach** — pilnuje tego test `heightIsConstant`.
+
+**Punkt zaczepienia okna ma w poziomie trzy stany, nie dwa — `HUDPlacement.Corner` znika.**
+Szerokość pigułki zmienia się, gdy dochodzi albo znika kolumna kontekstu, więc okno musi rosnąć
+w tę stronę, która zostawia w spokoju to, co użytkownik faktycznie ustawił. Przy lewej krawędzi
+rośnie w prawo, przy prawej w lewo, a **zaparkowane na środku ekranu rośnie w obie strony naraz**
+— inaczej HUD ładnie wycentrowany na monitorze zjeżdżałby z osi przy każdym wejściu w przerwę.
+O przydział decyduje podział ekranu na trzy części: środek pigułki w skrajnej trzeciej to
+krawędź, wszystko pomiędzy to środek. Oś pionowa została dwustanowa, bo tam nic nie zmienia
+wysokości. Stary zapis czterech rogów dalej się dekoduje — offsety znaczą to samo, a nieudane
+dekodowanie odrzucałoby użytkownikowi HUD do rogu domyślnego.
+
+**Liczba główna ma stały punkt zaczepienia.** Jej odległość od krawędzi, którą przypięte jest
+okno, to padding + kafel + odstęp — nic, co zależy od liczby kolumn. Przy lewej krawędzi
+wystarczyło liczyć od lewej. Przy prawej układ jest **lustrzany**: kafel przy tej krawędzi,
+kolumny czytane do środka, tekst w kolumnie dosunięty do prawej. `HUDContentView.layout` chodzi
+po elementach od strony kotwicy, żeby luz z zaokrąglenia szerokości okna lądował po przeciwnej
+stronie, a nie pod liczbą. Pigułka wycentrowana nie jest lustrzana i nie ma tam czego kotwiczyć
+— przypięta jest oś okna, nie krawędź, a odbijanie układu przy przeciąganiu przez środek ekranu
+byłoby ruchem dla samego ruchu. Lustro nie zmienia rozmiaru, więc `metricsDiffer` świadomie go
+nie widzi: przeciągnięcie pigułki przez oś przerysowuje ją w miejscu.
+
+**Tint szkła znika — odwrócenie „kolor i ikony wchodzą do pigułki" z §10.** Tamta decyzja
+zostaje w połowie: kolor nadal rozróżnia stany, ale nie barwi już szkła. Diagnoza z `design.pen`
+jest bezlitosna i słuszna — bursztyn na cyfrach, tle i ikonie naraz zlewał się nad jasnym
+edytorem w brudnoszarą plamę zamiast krzyczeć. Zasada, która to zastępuje: **kolor stanu tylko
+na kaflu, jego ikonie i liczbie głównej; szkło zostaje neutralnie ciemne zawsze.** Eskalację
+niesie ciepło barwy (biel → `#F2C275` → `#FF8A55`, dalej nigdy w czerwień) plus krycie tła kafla
+(0.10 → 0.12 → 0.14). Razem z tintem odpadła rampa `+1 pt` i `.bold` na wyższych tierach: to były
+zmiany kształtu, a kształt ma stać.
+
+**Suma dzienna traci własne pudełko.** Chip był zaokrąglonym tłem wewnątrz zaokrąglonego tła —
+dwa promienie i dwa wypełnienia na dwustu punktach szerokości. Teraz to po prostu kolejna kolumna,
+oddzielona kreską i cichszym krojem. Razem z chipem odpadł glif kalendarza, który przy „4h 07m"
+nie wnosił żadnej informacji ponad etykietę `DZIŚ`.
+
+**Ikony są z Lucide, nie z SF Symbols.** Pierwsze podejście brało najbliższe nazwy systemowe
+(`hourglass`, `pause`, `shoeprints.fill`) i to był błąd: SF Symbols mieszają warianty konturowe
+z wypełnionymi i są dostrajane optycznie do wag Apple, więc trzy glify w tym samym kaflu wyszły
+trzema różnymi rodzajami rysunku. Lucide to jedna siatka 24 pt, jeden kontur 2 pt i zaokrąglone
+końce — dokładnie ta „jedna rodzina ikon i jedna waga", której żąda ramka diagnozy. SVG-e leżą
+w `Resources/Icons`, `NSImage` czyta je natywnie jako wektor, więc suwak rozmiaru nic nie kosztuje.
+Klepsydra zamiast monitora z arkusza: monitor mówi „patrzysz w ekran", klepsydra mówi „czas leci",
+a odlicza go liczba tuż obok. `design.pen` został zsynchronizowany, żeby arkusz i kod się nie
+rozjechały.
+
+**JetBrains Mono zamiast `monospacedDigitSystemFont`.** Tamten wariant SF trzyma cyfry tabularne,
+ale litery zostawia proporcjonalne, więc `4h 07m` siedziało w innym rytmie niż `1:04:37` obok.
+W czytniku zbudowanym z samych kolumn liczb to jest cała gra. Dwa kroje (Regular 400, Medium 500)
+w `Resources/Fonts`, licencja OFL obok nich, rejestracja przez `CTFontManagerRegisterFontsForURL`
+zamiast `ATSApplicationFontsPath` — bo `make hud-preview` kompiluje te źródła do narzędzia
+bez bundla i ma iść tą samą drogą. Brak pliku kosztuje krój (fallback na SF Mono), nie HUD.
+
+**Etykiety są po polsku i zlokalizowane od pierwszego dnia.** `PRACA`, `PRZERWA`, `PAUZA`, `DZIŚ`
+— wszystkie rzeczowniki, wszystkie wersalikami, wszystkie nazywają odcinek czasu. Poprzednio
+„today", „sat" i „paused" pojawiały się raz za liczbą, raz pod nią, za każdym razem w innym
+rozmiarze. Idą przez `String(localized:defaultValue:)`, więc build bez katalogu — podgląd, test —
+i tak rysuje prawdziwe słowa. Okno Ustawień zostaje na razie po angielsku; to osobna robota.
+
+**`Settings.fontSize` domyślnie 20, suwak 12…28.** Znaczenie się nie zmienia — to rozmiar licznika
+sesji — ale w nowej kompozycji licznik ma 20 pt i cała reszta jest jego proporcją, więc przy 20
+HUD wychodzi 1:1 z arkuszem. `register(defaults:)` nie zapisuje, więc kto nie ruszał suwaka,
+dostaje nową wartość bez migracji.
+
+**Promień rogu ma jedną definicję.** Był liczony w trzech miejscach (`HUDHostView`, chip w
+`draw(_:)`, kopia w `RenderHUDPreview`). Teraz wylicza go `HUDContentView.cornerRadius(scale:size:)`
+z tej samej skali co wszystko inne, a okno i podgląd o niego pytają. Obrys pigułki rysuje sam
+`HUDContentView` — dzięki temu jest identyczny na szkle i na ścieżce reduce-transparency.

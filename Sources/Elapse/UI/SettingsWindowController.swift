@@ -70,13 +70,14 @@ private struct SettingsView: View {
                 Toggle("Show today's total", isOn: $settings.showTodayTotal)
                 Toggle("Show break timer", isOn: $settings.showBreakTimer)
                     .help("Counts your break while you are away. It appears once the session counter freezes, so a long spell of reading brings it up too.")
-                Slider(value: $settings.fontSize, in: 14...34, step: 1) {
+                Slider(value: $settings.fontSize, in: 12...28, step: 1) {
                     Text("Text size")
                 } minimumValueLabel: {
-                    Text("14").font(.caption)
+                    Text("12").font(.caption)
                 } maximumValueLabel: {
-                    Text("34").font(.caption)
+                    Text("28").font(.caption)
                 }
+                .help("The size of the session counter. Everything else in the HUD \u{2014} the status tile, the labels, the daily total \u{2014} is a ratio of it.")
                 Toggle("Reduce effects", isOn: $settings.reduceEffects)
                     .help("Replaces the glass with a plain capsule. Also the lower-power option.")
                 Button("Reset HUD position", action: onResetPosition)

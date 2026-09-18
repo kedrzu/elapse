@@ -85,16 +85,38 @@ liczy się dalej** — wtedy po prostu pracujesz na drugim ekranie.
 
 ## HUD
 
+Poziomy mikro-panel: kwadratowy kafel ze stanem, obok kolumny `ETYKIETA / liczba` rozdzielone
+pionowymi włosowymi kreskami.
+
+```
+┌─────────────────────────────────────┐
+│  ⧖   PRACA     │  DZIŚ              │
+│      45:00     │  4h 07m            │
+└─────────────────────────────────────┘
+```
+
 - widoczny dopiero po progu (domyślnie 45 min) i od razu kompletny — nic przed progiem,
-- **licznik przerwy**: gdy licznik sesji zamarza (cisza ≥ `IDLE_PAUSE`), pigułka przełącza się na czas
-  przerwy — inna ikona, inny kolor, słowo obok liczby. Po przekroczeniu `REAL_BREAK` kolor dochodzi do
-  pełni, a pod spodem zostaje przerwana sesja. Po powrocie podsumowanie wisi jeszcze osiem sekund,
+- **wysokość jest stała we wszystkich stanach** (65 pt przy domyślnym rozmiarze), a szerokość rośnie
+  w tę stronę, która nie rusza tego, co ustawiłeś: przy lewej krawędzi w prawo, przy prawej w lewo,
+  a na środku ekranu w obie strony naraz — wycentrowana pigułka zostaje wycentrowana. O przydział
+  decyduje podział ekranu na trzy części,
+- przy prawej krawędzi układ jest **lustrzany** (kafel przy krawędzi, kolumny czytane do środka),
+  więc liczba główna nie drgnie, gdy obok dojdzie albo zniknie kolumna,
+- **licznik przerwy**: gdy licznik sesji zamarza (cisza ≥ `IDLE_PAUSE`), kolumna główna przełącza się
+  na czas przerwy — inna ikona, inny kolor, inna etykieta — a przerwana sesja zostaje obok jako
+  kolumna `PRACA`. Po przekroczeniu `REAL_BREAK` kolor dochodzi do pełni. Po powrocie podsumowanie
+  wisi jeszcze osiem sekund,
+- **kolor stanu siedzi tylko na kaflu, jego ikonie i liczbie głównej**; szkło zostaje neutralnie
+  ciemne w każdym stanie. Eskalacja to ocieplenie barwy (biel → bursztyn → pomarańcz), nigdy czerwień;
+  przerwa wychodzi z tej rampy w chłodny błękit, pauza to wygaszenie do szarości,
+- ikony z [Lucide](https://lucide.dev) (jedna siatka, jeden kontur), liczby w JetBrains Mono,
 - always-on-top (poziom status bara), obecny na wszystkich Spaces, nie przejmuje focusu,
 - **domyślnie przezroczysty dla kliknięć**; zatrzymaj na nim kursor na 180 ms, a da się go chwycić
   i przeciągnąć. Kursor tylko przejeżdżający po HUD nigdy go nie aktywuje, więc kliknięcie „po drodze”
   nigdy nie ginie,
 - przeciąganie przyciąga się do krawędzi i osi ekranu; pozycja zapisywana jest jako
-  `(UUID monitora, róg, offset)`, więc przeżywa zmianę rozdzielczości, ukrycie Docka i przepięcie kabla,
+  `(UUID monitora, zaczepienie w poziomie, zaczepienie w pionie, offset)`, więc przeżywa zmianę
+  rozdzielczości, ukrycie Docka i przepięcie kabla,
 - prawy klik otwiera małe menu (ukryj do następnej sesji, resetuj sesję, resetuj pozycję, ustawienia, wyjście),
 - zbudowany na `NSGlassEffectView` (Liquid Glass, macOS 26+); przy włączonym „Reduce Transparency”
   albo ustawieniu „Reduce effects” zamienia się w litą pigułkę.
@@ -111,19 +133,19 @@ Dwie gramatyki, i różnica między nimi jest sensem całego formatu.
 **Licznik, który żyje, jest zegarem**: `52:13`, po godzinie `1:22:05`. Dwukropki do samego końca,
 sekundy zawsze tykają — godziny to jedno pole więcej, a nie zmiana notacji. Dotyczy to tak samo sesji,
 jak i przerwy: obie liczby stoją jedna nad drugą, a druga gramatyka czytałaby się jak inny rodzaj
-wielkości. Rozróżnia je kolor i ikona, nie interpunkcja.
+wielkości. Rozróżnia je kolor, ikona i etykieta, nie interpunkcja.
 
-**Liczba, która stoi, nosi jednostki**: suma dnia to `4h 07m` w osobnej plakietce z własnym tłem
-i podpisem `today`. Nic w niej nie tyka i litery to mówią. Wcześniej było `4h07`, co czyta się jak
-numer seryjny, a nie długość czasu.
+**Liczba, która stoi, nosi jednostki**: suma dnia to `4h 07m` w kolumnie pod etykietą `DZIŚ`,
+cichszym krojem i bez własnego tła. Nic w niej nie tyka i litery to mówią. Wcześniej było `4h07`,
+co czyta się jak numer seryjny, a nie długość czasu.
 
 Wyłączenie „Show seconds" odbiera zegarowi ostatnie pole, nie jego kształt: `52m`, `1:04`. Pasek menu
 zostaje przy minutach niezależnie od tego ustawienia — to jedyny pasek ekranu, do którego oko wraca
 przez cały dzień, a cyfra zmieniająca się tam co sekundę to dokładnie ten pociąg za wzrokiem, którego
 ta aplikacja ma nie wywierać.
 
-Cyfry są tabelaryczne, a każde pole układane w slocie o szerokości najszerszej wartości tego samego
-kształtu — pigułka nie może zmienić szerokości, gdy liczby się przewijają.
+Liczby są w JetBrains Mono, a każde pole układane w slocie o szerokości najszerszej wartości tego
+samego kształtu — pigułka nie może zmienić szerokości, gdy cyfry się przewijają.
 
 ## Konfiguracja
 
@@ -134,7 +156,7 @@ kształtu — pigułka nie może zmienić szerokości, gdy liczby się przewijaj
 | Pokaż licznik przerwy | włączony |
 | Reset sesji po idle | 5 min |
 | Początek doby | 4:00 |
-| Rozmiar tekstu | 26 pt |
+| Rozmiar tekstu | 20 pt (zakres 12–28; skaluje całą kompozycję) |
 | Sekundy | tak |
 | Suma dzienna | tak |
 | Ikona w menu barze | tak |

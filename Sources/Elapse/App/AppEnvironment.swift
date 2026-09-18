@@ -23,6 +23,12 @@ final class AppEnvironment {
         self.settings = settings
         self.store = store
 
+        // Before anything asks for a font. The HUD falls back to SF Mono if the
+        // bundled faces are missing, so a failed registration costs a typeface
+        // rather than the app — but it would cost it silently, and the pill is
+        // the one surface where that would go unnoticed for a week.
+        HUDFonts.registerBundled()
+
         let clock = SystemMonotonicClock()
         let thresholds = settings.thresholds
         let day = DayBoundary(dayStartHour: thresholds.dayStartHour, wallClock: wallClock)

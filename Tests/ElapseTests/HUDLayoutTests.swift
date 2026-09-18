@@ -6,140 +6,258 @@ import Testing
 /// gets drawn into it. `HUDContentView.layout` is the shared arithmetic that
 /// makes those two agree, so it is what these tests hold still — no AppKit view
 /// harness, no snapshots, just the numbers both callers read.
+///
+/// Most of these assert one of the two promises the horizontal pill makes: its
+/// height never changes, and neither does the position of the number it exists
+/// to show. Everything else in the composition is allowed to move.
 @Suite("HUD layout")
 @MainActor
 struct HUDLayoutTests {
 
-    private func row(_ text: String,
-                     symbol: String? = "hourglass",
-                     caption: String? = nil,
-                     size: CGFloat = 26,
-                     chip: Bool = false) -> HUDContentView.Row {
-        HUDContentView.Row(symbol: symbol, text: text, caption: caption,
-                           fontSize: size, weight: .semibold, tone: .session(.normal),
-                           chip: chip, accessibility: text)
+    private let scale: CGFloat = 20
+
+    // MARK: Building real states
+
+    /// The seven states the pill actually has, built through the real
+    /// `HUDModel` rather than hand-assembled — a layout invariant that only
+    /// holds for columns a test invented is not an invariant.
+    private func built(_ presentation: HUDPresentation,
+                       session: TimeInterval = 0,
+                       today: TimeInterval = 14820,
+                       breakSeconds: TimeInterval = 0,
+                       before: TimeInterval = 0,
+                       mirrored: Bool = false) -> HUDContentView.Model {
+        var snapshot = EngineSnapshot()
+        snapshot.continuousWorkSeconds = session
+        snapshot.todayActiveSeconds = today
+        snapshot.breakSeconds = breakSeconds
+        snapshot.sessionBeforeBreak = before
+
+        let builder = HUDModel(scale: scale, showsTodayTotal: true, mirrored: mirrored)
+        return builder.build(snapshot, presentation: presentation, formatter: TimeFormatter())!
     }
 
-    @Test("A single row sits inside the size it asked for")
-    func oneRowFits() {
-        let model = HUDContentView.Model(rows: [row("52:13")], scale: 26)
-        let layout = HUDContentView.layout(model)
-        let frame = layout.frames[0]
-
-        #expect(layout.frames.count == 1)
-        #expect(layout.separator == nil)
-        #expect(frame.glyph != nil)
-        #expect(frame.glyph!.minX > 0)
-        #expect(frame.textOrigin.x > frame.glyph!.maxX)
-        #expect(frame.textOrigin.y > 0)
-        #expect(frame.textOrigin.x < layout.size.width)
+    private func everyState(mirrored: Bool = false) -> [HUDContentView.Model] {
+        [built(.session(.normal), session: 2700, mirrored: mirrored),
+         built(.session(.elevated), session: 3877, mirrored: mirrored),
+         built(.session(.insistent), session: 4920, mirrored: mirrored),
+         built(.onBreak(.paused), breakSeconds: 150, before: 3133, mirrored: mirrored),
+         built(.onBreak(.away), breakSeconds: 754, before: 3133, mirrored: mirrored),
+         built(.onBreak(.away), breakSeconds: 4500, before: 4059, mirrored: mirrored),
+         built(.session(.normal), session: 2700, today: 0, mirrored: mirrored)]
     }
 
-    /// The whole reason the glyph gets a column of its own. `pause.circle.fill`
-    /// and `figure.walk` have quite different advances, and without a fixed
-    /// column the pill would change width when the break state changes.
-    @Test("Swapping the glyph cannot move the text or resize the pill")
-    func glyphColumnIsFixed() {
-        let a = HUDContentView.layout(
-            HUDContentView.Model(rows: [row("12:34", symbol: "hourglass")], scale: 26))
-        let b = HUDContentView.layout(
-            HUDContentView.Model(rows: [row("12:34", symbol: "figure.walk")], scale: 26))
+    private func column(_ label: String, _ value: String,
+                        primary: Bool = false) -> HUDContentView.Column {
+        HUDContentView.Column(label: label, value: value,
+                              isPrimary: primary, accessibility: "\(label) \(value)")
+    }
+
+    private func model(_ columns: [HUDContentView.Column],
+                       symbol: String? = "hourglass",
+                       mirrored: Bool = false) -> HUDContentView.Model {
+        HUDContentView.Model(symbol: symbol, columns: columns,
+                             accent: .calm, scale: scale, mirrored: mirrored)
+    }
+
+    // MARK: The two promises
+
+    /// A HUD whose height moves makes the eye re-find the number on every
+    /// transition, which is the loudest thing a passive readout can do. The
+    /// height comes from the tile, so nothing in the content can touch it.
+    @Test("Every state is exactly as tall as every other")
+    func heightIsConstant() throws {
+        let heights = (everyState() + everyState(mirrored: true))
+            .map { HUDContentView.layout($0).size.height }
+        let first = try #require(heights.first)
+        #expect(heights.allSatisfy { $0 == first })
+        // Padding plus the tile, and nothing else: 12 + 40 + 13 at scale 20.
+        #expect(first == 65)
+    }
+
+    /// The primary number is the one fixed point of the whole design. Its
+    /// distance from the leading edge is padding, tile and one gap — none of
+    /// which know how many context columns happen to be present.
+    @Test("The primary number never moves, whatever else appears beside it")
+    func primaryValueIsAnchored() throws {
+        let origins = everyState().map { HUDContentView.layout($0).columns[0].valueOrigin.x }
+        let first = try #require(origins.first)
+        #expect(origins.allSatisfy { $0 == first })
+        #expect(first == 68)   // 14 leading pad + 40 tile + 14 gap
+    }
+
+    /// Mirroring extends that promise to a pill in a right-hand corner, where
+    /// the window is pinned by its trailing edge. The tile moves to that edge
+    /// and the columns read inward from it, so the number's distance from the
+    /// pinned edge is the constant instead.
+    @Test("Mirrored, the primary number is anchored to the trailing edge")
+    func mirroredAnchorsToTheTrailingEdge() throws {
+        let layouts = everyState(mirrored: true).map { HUDContentView.layout($0) }
+        let insets = layouts.map { $0.size.width - ($0.columns[0].x + $0.columns[0].width) }
+        let first = try #require(insets.first)
+        #expect(insets.allSatisfy { $0 == first })
+        #expect(first == 68)
+
+        // And the tile really is against that edge, not the other one.
+        for layout in layouts {
+            #expect(layout.size.width - layout.tile.maxX == 14)
+        }
+    }
+
+    /// Mirroring rearranges the pill without resizing it, so the window must
+    /// not move when a drag carries the HUD across the screen's centre line.
+    @Test("Mirroring costs no width")
+    func mirroringDoesNotResize() {
+        for (plain, flipped) in zip(everyState(), everyState(mirrored: true)) {
+            #expect(HUDContentView.layout(plain).size == HUDContentView.layout(flipped).size)
+            #expect(!plain.metricsDiffer(from: flipped))
+        }
+    }
+
+    // MARK: Composition
+
+    /// The vertical padding is deliberately uneven — 12 over the tile, 13
+    /// under — so the band reads as optically centred rather than measured.
+    /// That makes the panel's own midpoint the wrong thing to check against.
+    @Test("The tile is square, scaled, and sits on the design's padding")
+    func tileIsSquare() {
+        let layout = HUDContentView.layout(model([column("PRACA", "45:00", primary: true)]))
+        #expect(layout.tile.width == scale * 2)
+        #expect(layout.tile.height == scale * 2)
+        #expect(layout.tile.minY == 13)
+        #expect(layout.size.height - layout.tile.maxY == 12)
+        #expect(layout.icon.width == scale * 1.25)
+        #expect(layout.tile.contains(layout.icon))
+    }
+
+    @Test("A rule sits between each pair of columns and nowhere else")
+    func rulesSitBetweenColumns() {
+        let layout = HUDContentView.layout(model([
+            column("PRZERWA", "12:34", primary: true),
+            column("PRACA", "52:13"),
+            column("DZIŚ", "4h 07m"),
+        ]))
+
+        #expect(layout.rules.count == 2)
+        for (index, rule) in layout.rules.enumerated() {
+            let left = layout.columns[index]
+            let right = layout.columns[index + 1]
+            #expect(rule.minX >= left.x + left.width)
+            #expect(rule.maxX <= right.x)
+            #expect(rule.midY == layout.tile.midY)
+            #expect(rule.height < layout.tile.height)
+            #expect(rule.maxY < layout.size.height)
+        }
+    }
+
+    @Test("A single column brings no rule with it")
+    func oneColumnHasNoRule() {
+        let layout = HUDContentView.layout(model([column("PRACA", "45:00", primary: true)]))
+        #expect(layout.rules.isEmpty)
+        #expect(layout.columns.count == 1)
+        #expect(layout.columns[0].x > layout.tile.maxX)
+    }
+
+    @Test("Dropping the tile drops its width too")
+    func tilelessIsNarrower() {
+        let columns = [column("PRACA", "45:00", primary: true)]
+        let withTile = HUDContentView.layout(model(columns))
+        let without = HUDContentView.layout(model(columns, symbol: nil))
+        #expect(without.size.width < withTile.size.width)
+        #expect(without.tile == .zero)
+    }
+
+    /// With a monospaced face the slot cannot change width as the digits roll
+    /// over, so a ticking clock never resizes the window.
+    @Test("Values of the same shape occupy the same slot")
+    func slotAbsorbsDigits() {
+        let a = HUDContentView.layout(model([column("PRACA", "11:11", primary: true)]))
+        let b = HUDContentView.layout(model([column("PRACA", "48:00", primary: true)]))
+        let longer = HUDContentView.layout(model([column("PRACA", "1:02:13", primary: true)]))
 
         #expect(a.size == b.size)
-        #expect(a.frames[0].textOrigin == b.frames[0].textOrigin)
+        #expect(longer.size.width > a.size.width)
     }
 
-    /// Tabular figures plus the width template: every value of the same shape
-    /// measures the same, so a ticking clock never makes the window breathe.
-    @Test("Same-shaped values produce the same size")
-    func sameShapeSameSize() {
-        let narrow = HUDContentView.layout(HUDContentView.Model(rows: [row("11:11")], scale: 26))
-        let wide = HUDContentView.layout(HUDContentView.Model(rows: [row("48:00")], scale: 26))
-        #expect(narrow.size == wide.size)
-
-        let longer = HUDContentView.layout(HUDContentView.Model(rows: [row("1:02:13")], scale: 26))
-        #expect(longer.size.width > narrow.size.width)
-    }
-
-    @Test("A caption widens the row it is on")
-    func captionsCost() {
-        let bare = HUDContentView.layout(HUDContentView.Model(rows: [row("47m")], scale: 26))
-        let worded = HUDContentView.layout(
-            HUDContentView.Model(rows: [row("47m", caption: "today")], scale: 26))
-
-        #expect(worded.size.width > bare.size.width)
-        #expect(worded.frames[0].captionOrigin != nil)
-        #expect(worded.frames[0].captionOrigin!.x > worded.frames[0].textOrigin.x)
-    }
-
-    @Test("Rows stack downwards and the separator lands between them")
-    func rowsStack() {
-        let model = HUDContentView.Model(
-            rows: [row("52:13"), row("4h 07m", caption: "today", size: 16, chip: true)],
-            separatorAfter: 0, scale: 26)
-        let layout = HUDContentView.layout(model)
-
-        #expect(layout.frames.count == 2)
-        // Bottom-left origin, so a later row sits lower.
-        #expect(layout.frames[1].textOrigin.y < layout.frames[0].textOrigin.y)
-        #expect(layout.separator != nil)
-        let rule = layout.separator!
-        #expect(rule.maxY < layout.frames[0].textOrigin.y)
-        #expect(rule.minY > layout.frames[1].textOrigin.y)
-        #expect(rule.minX > 0)
-        #expect(rule.maxX < layout.size.width)
-    }
-
-    @Test("A chip wraps its own row and nothing else")
-    func chipsWrapTheirRow() {
-        let model = HUDContentView.Model(
-            rows: [row("52:13"), row("4h 07m", caption: "today", size: 16, chip: true)],
-            separatorAfter: 0, scale: 26)
-        let layout = HUDContentView.layout(model)
-
-        #expect(layout.frames[0].chip == nil)
-        let chip = try! #require(layout.frames[1].chip)
-        #expect(chip.minX < layout.frames[1].textOrigin.x)
-        #expect(chip.maxX > layout.frames[1].textOrigin.x)
-        #expect(chip.height > 0)
-        #expect(chip.minX > 0 && chip.maxX < layout.size.width)
-    }
-
-    @Test("Everything scales from the one setting")
+    @Test("One setting scales the whole composition")
     func scaleDrivesEverything() {
-        let small = HUDContentView.layout(HUDContentView.Model(rows: [row("52:13", size: 14)], scale: 14))
-        let large = HUDContentView.layout(HUDContentView.Model(rows: [row("52:13", size: 34)], scale: 34))
+        let columns = [column("PRACA", "45:00", primary: true), column("DZIŚ", "4h 07m")]
+        let small = HUDContentView.layout(
+            HUDContentView.Model(symbol: "hourglass", columns: columns, scale: 12))
+        let large = HUDContentView.layout(
+            HUDContentView.Model(symbol: "hourglass", columns: columns, scale: 28))
 
-        #expect(large.size.width > small.size.width)
-        #expect(large.size.height > small.size.height)
+        #expect(small.size.width < large.size.width)
+        #expect(small.size.height < large.size.height)
+        #expect(small.cornerRadius < large.cornerRadius)
+        #expect(small.tile.width < large.tile.width)
     }
 
-    /// A model is only worth resizing the window for when its *shape* changed.
-    /// A tier step recolours; a digit rolling over does not even do that.
-    @Test("Only a change of shape counts as a resize")
+    // MARK: Resize gate
+
+    /// A resize animates a window; a redraw does not. Everything that changes
+    /// once a second has to fall on the cheap side of this line.
+    @Test("Only a change of shape resizes the window")
     func metricsDiffer() {
-        let base = HUDContentView.Model(rows: [row("52:13")], scale: 26)
+        let base = model([column("PRACA", "52:13", primary: true), column("DZIŚ", "4h 07m")])
 
         var recoloured = base
-        recoloured.rows[0].tone = .onBreak(.away)
-        recoloured.tint = .red
-        #expect(!recoloured.metricsDiffer(from: base))
+        recoloured.accent = .insistent
         #expect(recoloured != base)
+        #expect(!recoloured.metricsDiffer(from: base))
 
         var reglyphed = base
-        reglyphed.rows[0].symbol = "figure.walk"
+        reglyphed.symbol = "footprints"
         #expect(!reglyphed.metricsDiffer(from: base))
 
-        var sameShape = base
-        sameShape.rows[0].text = "48:00"
-        #expect(!sameShape.metricsDiffer(from: base))
+        var ticked = base
+        ticked.columns[0].value = "48:00"
+        #expect(!ticked.metricsDiffer(from: base))
 
-        var longer = base
-        longer.rows[0].text = "1:02:13"
-        #expect(longer.metricsDiffer(from: base))
+        var pastAnHour = base
+        pastAnHour.columns[0].value = "1:02:13"
+        #expect(pastAnHour.metricsDiffer(from: base))
 
-        var dropped = base
-        dropped.rows[0].symbol = nil
-        #expect(dropped.metricsDiffer(from: base))
+        var relabelled = base
+        relabelled.columns[0].label = "PRZERWA"
+        #expect(relabelled.metricsDiffer(from: base))
+
+        var extra = base
+        extra.columns.append(column("PRACA", "52:13"))
+        #expect(extra.metricsDiffer(from: base))
+
+        var tileless = base
+        tileless.symbol = nil
+        #expect(tileless.metricsDiffer(from: base))
+
+        var bigger = base
+        bigger.scale = 28
+        #expect(bigger.metricsDiffer(from: base))
+    }
+
+    // MARK: Contents
+
+    /// The grammar the redesign exists to impose: one primary column, always
+    /// first, and every column labelled.
+    @Test("Every state has exactly one labelled primary column, and it leads")
+    func exactlyOnePrimaryColumn() {
+        for model in everyState() {
+            #expect(model.columns.filter(\.isPrimary).count == 1)
+            #expect(model.columns.first?.isPrimary == true)
+            #expect(model.columns.allSatisfy { !$0.label.isEmpty && !$0.value.isEmpty })
+            #expect(model.symbol != nil)
+        }
+    }
+
+    @Test("A break keeps the session it interrupted, and the daily total can be turned off")
+    func columnSets() {
+        #expect(built(.session(.normal), session: 2700).columns.map(\.label)
+            == [HUDStrings.work, HUDStrings.today])
+        #expect(built(.onBreak(.away), breakSeconds: 754, before: 3133).columns.map(\.label)
+            == [HUDStrings.restBreak, HUDStrings.work, HUDStrings.today])
+        #expect(built(.onBreak(.paused), breakSeconds: 150, before: 3133).columns.first?.label
+            == HUDStrings.paused)
+        #expect(built(.session(.normal), session: 2700, today: 0).columns.map(\.label)
+            == [HUDStrings.work])
     }
 }
