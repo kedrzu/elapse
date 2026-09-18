@@ -83,10 +83,19 @@ enum StateRecovery {
 
         guard sameBoot, gapIsSane, stillHere else {
             // A reboot, a long absence or a clock that moved: the daily totals
-            // stand, the session does not.
+            // stand, the session does not. Rolled back to the last input, as the
+            // running engine does — the grace it was still counting when the
+            // snapshot was taken turned out not to be work.
             if counters.continuousWorkSeconds > 0 {
+                // Where crediting stopped: an absence in progress froze it then,
+                // otherwise it ran to the snapshot.
+                let stop = stored.awaySinceWall ?? stored.snapshotWall
+                let grace = min(thresholds.pause,
+                                max(0, stop.timeIntervalSince(stored.lastInputWall)),
+                                counters.continuousWorkSeconds)
                 counters.longestSessionToday = max(counters.longestSessionToday,
-                                                   counters.continuousWorkSeconds)
+                                                   counters.continuousWorkSeconds - grace)
+                counters.todayActiveSeconds = max(0, counters.todayActiveSeconds - grace)
             }
             counters.continuousWorkSeconds = 0
             return counters
@@ -122,10 +131,16 @@ enum StateRecovery {
             // running engine books those.
             if now.timeIntervalSince(awaySince) >= thresholds.realBreak {
                 counters.continuousWorkSeconds += credit
-                counters.longestSessionToday = max(counters.longestSessionToday,
-                                                   counters.continuousWorkSeconds)
-                counters.continuousWorkSeconds = 0
                 counters.todayActiveSeconds += credit
+                // The counter froze when the absence began, so only the grace
+                // credited up to *that* instant comes back off.
+                let grace = min(thresholds.pause,
+                                max(0, awaySince.timeIntervalSince(stored.lastInputWall)),
+                                counters.continuousWorkSeconds)
+                counters.longestSessionToday = max(counters.longestSessionToday,
+                                                   counters.continuousWorkSeconds - grace)
+                counters.continuousWorkSeconds = 0
+                counters.todayActiveSeconds = max(0, counters.todayActiveSeconds - grace)
                 return counters
             }
         } else {

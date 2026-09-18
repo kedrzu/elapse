@@ -33,6 +33,7 @@ natywnej). Bez event tapa rejestrującego zdarzenia.
 idle < IDLE_PAUSE_THRESHOLD        → ACTIVE       continuousWorkTime rośnie
 IDLE_PAUSE ≤ idle < REAL_BREAK     → SHORT_IDLE   licznik stoi, sesja trwa
 idle ≥ REAL_BREAK_THRESHOLD        → REAL_BREAK   continuousWorkTime = 0, HUD znika
+                                                  sesja zapisana skrócona do ostatniego inputu
 pierwszy input po REAL_BREAK       → nowa sesja od zera, automatycznie
 ```
 
@@ -44,6 +45,12 @@ Progi konfigurowalne. Domyślnie 120 s i 300 s.
 
 **Dlaczego dwa progi**: 2 minuty bez klawiatury to często czytanie dokumentu — uznanie tego za przerwę
 psułoby pomiar. 5+ minut ciszy to sensowne przybliżenie odejścia od komputera.
+
+**Karencja jest cofana przy uznaniu przerwy.** Dopóki sesja żyje, `IDLE_PAUSE` liczy się jako praca.
+Gdy cisza przekroczy `REAL_BREAK_THRESHOLD`, okazuje się, że tych dwóch minut jednak nie było — więc
+`longestSessionToday` i `todayActiveSeconds` dostają czas do ostatniego realnego inputu. Cofane jest
+tylko to, co faktycznie zostało zaliczone: nieobecność zamraża licznik w swojej własnej chwili, więc
+oddaje `min(IDLE_PAUSE, absentSince − lastInput)`, nie pełne dwie minuty. Szczegóły w §10.
 
 **Liczenie czasu**: `delta = now - lastTick`, doliczane tylko w stanie `ACTIVE`. Nigdy `+1` na tick —
 timer bywa throttlowany, a system uśpiony.
@@ -65,8 +72,10 @@ Wymagania: always-on-top, mały, półprzezroczysty, bez ramki lub z bardzo lekk
 nie przejmuje focusu, zero wymaganej interakcji, nie zasłania istotnej części interfejsu, w miarę
 możliwości widoczny nad fullscreenem. Pozycja: prawy górny lub prawy dolny róg + offset.
 
-Progresja intensywności (po MVP): 40–45 min bardzo subtelny → 45–60 normalny →
-60–75 większa opacity / mocniejszy font → >75 dodatkowo krótka, delikatna animacja.
+Progresja intensywności: poniżej progu **cisza** → na progu pełna pigułka (czas sesji i suma dnia
+naraz) → +15 min mocniejszy font → +30 min dodatkowo krótki, delikatny „oddech". Nic przed progiem:
+pigułka pojawiająca się wcześniej, wyszarzona i bez połowy treści, czyta się jak usterka, a wydaje
+tę jedną chwilę uwagi, o którą ta aplikacja może poprosić, na liczbę, o którą nikt jeszcze nie pytał.
 
 **Zakazane**: fullscreen overlay, okna modalne, wymuszony countdown przerwy, „Skip break”,
 blokowanie inputu, konieczność kliknięcia czegokolwiek, uzależnienie od menu baru — pasek bywa
@@ -123,7 +132,7 @@ Opcjonalnie: font size, corner offset, show seconds, show today's total.
 | 09:22 | `52:00` — praca trwa, użytkownik nic nie klika |
 | 09:25 | odejście od komputera |
 | 09:27 | po 2 min idle licznik przestaje rosnąć (sesja wciąż żyje) |
-| 09:30 | 5 min idle — reset licznika, HUD znika |
+| 09:30 | 5 min idle — reset licznika, HUD znika; do statystyk trafia sesja **55:00** (do 09:25), nie 57:00 |
 | 09:34 | powrót; pierwszy input startuje nową sesję od zera |
 
 ## 9. Poza zakresem v1
@@ -175,6 +184,17 @@ przesiąść się na inne krzesło, kasowało sesję. Nieobecność podlega wię
 cisza na klawiaturze — z jedną różnicą: karencja `IDLE_PAUSE` się nie rozciąga, bo dwie minuty
 łaskawości są dla kogoś, kto czyta przy biurku, a nie dla zamkniętego laptopa.
 
+**Karencja jest łaskawością dla trwającej sesji, nie premią do jej zapisanej długości.** Pierwotnie
+`IDLE_PAUSE` zostawało w liczniku na zawsze: odejście od biurka po 20 minutach pracy zapisywało sesję
+22-minutową, bo nikt tych dwóch minut nie odejmował. Przy uznaniu przerwy sesja jest więc cofana do
+ostatniego realnego inputu — w `longestSessionToday` i w sumie dziennej. Konsekwencja do przyjęcia:
+suma dzienna na HUD potrafi w tej jednej chwili cofnąć się o do dwóch minut.
+
+Odejmowane jest to, co naprawdę zostało zaliczone, a nie ryczałt. Przy ciszy na klawiaturze wychodzi
+pełne `IDLE_PAUSE`, bo licznik zdążył je policzyć. Przy nieobecności licznik zamarł w chwili zdarzenia,
+więc oddaje `min(IDLE_PAUSE, absentSince − lastInput)`: pokrywa zamknięta 40 sekund po ostatnim
+kliknięciu oddaje 40 sekund. Ryczałt ukradłby tam minutę realnej pracy.
+
 **Nieobecność kończy pierwszy input, nie notyfikacja wybudzenia.** `willSleep`/`didWake` i
 `screensDidSleep`/`screensDidWake` nie mają odpytywanego odpowiednika, więc wiara w nie bez końca
 znaczy, że jedno zgubione wybudzenie zamraża licznik do restartu aplikacji — a dark wake, który
@@ -212,3 +232,65 @@ ekran blokady (wpisanie hasła to input HID, więc zerowałoby bezczynność) or
 (licznik idle jest systemowy, więc pisanie drugiej osoby dopisywałoby się do naszego czasu).
 
 **Bundle identifier: `dev.kedrzu.Elapse`.**
+
+---
+
+## 11. Zmiany podjęte po pierwszym dniu używania (2026-09-18)
+
+**Tier „szeptu” przed progiem usunięty.** HUD pojawiał się pięć minut przed ustawionym czasem, przy
+50% krycia i bez sumy dziennej — `hudWhisper = hudShow − 5 min`. W zamyśle miało to sprawić, że
+dojście do progu jest „przybyciem, a nie zdarzeniem”. W praktyce czytało się jak usterka: aplikacja
+zjawia się nie wtedy, kiedy jej kazano, wyszarzona i bez połowy treści. Teraz poniżej progu nie ma
+nic, a na progu jest wszystko naraz. Przy okazji znikła patologia: przy progu ustawionym na minimum
+(5 min) `max(0, hudShow − 300)` dawało zero, więc sesja zerowej długości już kwalifikowała się jako
+widoczna i pigułka nie schodziła z ekranu w ogóle — także w trakcie przerw.
+
+**Przerwa ma własny licznik.** Gdy licznik sesji zamarza, pigułka przełącza się na czas trwania
+przerwy. Pokazuje się **zawsze**, także po krótkiej sesji: „jak długo już nie siedzę” to pytanie,
+które dziesięciominutowa sesja stawia równie często co czterdziestopięciominutowa. Kosztem jest to,
+że pigułka zjawia się po każdych dwóch minutach ciszy — w tym ciszy spędzonej na czytaniu — więc
+doszedł przełącznik `Show break timer`.
+
+**Widoczność HUD nie wynika już z licznika.** Nie mogła: `endSessionIfAny` zeruje
+`continuousWorkSeconds` dokładnie w chwili, w której przerwa robi się warta pokazania, więc cokolwiek
+pytało licznika, gasiło pigułkę wtedy, gdy miała coś do powiedzenia. Silnik publikuje teraz gotową
+decyzję (`HUDPresentation`), a widok jej nie wyprowadza ponownie.
+
+**Podsumowanie przerwy mieszka w silniku, nie w kontrolerze HUD.** Kuszące było zatrzaśnięcie się na
+*przejściu* „przerwa → nic” po stronie widoku. Nie działa: absencja trwająca całą noc jest rozpoznana,
+zaksięgowana i zamknięta wewnątrz jednego `tick()`, więc obserwator przejść nie zobaczy stanu przerwy
+ani razu — dokładnie wtedy, gdy „byłeś poza komputerem dziewięć godzin” jest warte powiedzenia. Stan
+w snapshocie to przeżywa.
+
+**Czapka wybudzeń kluczuje po „ekran zgaszony”, nie po „HUD widoczny”.** Limit 60 s istniał na wypadek
+zgubionego `didWake`, który zostawiłby zamrożony zegar w rogu ekranu. Z pigułką przerwy `shouldShowHUD`
+jest prawdziwe przez całą nieobecność, więc zamknięta na noc klapa brałaby wybudzenie co minutę przez
+dziesięć godzin. `screenIsOff` (niepusty zbiór powodów nieobecności) jest predykatem uczciwym i wciąż
+nakłada czapkę w tym jednym przypadku, dla którego ją napisano.
+
+**Asercja aktywności obejmuje żywy licznik przerwy.** W trakcie przerwy stan to `.realBreak`, czyli
+dokładnie moment, w którym asercja jest normalnie zwalniana — a przydławiony przez App Nap timer
+pokazałby licznik, który skacze zamiast tykać.
+
+**Kolor i ikony wchodzą do pigułki.** Zasada „żadnego tintu, nigdy” została świadomie złamana: przerwa
+naprawdę *jest* innym stanem, a odróżnienie jej od trwającej sesji rzutem oka to cały sens tej zmiany.
+Granice, które po niej zostały: rampa temperatury (biel → ciepła kość → bursztyn), nigdy czerwień;
+przerwa w chłodnym błękicie, poza rampą sesji; tint tła ≤ 0.12 krycia i nigdy na tierze, na którym
+pigułka przybywa. Tint idzie warstwą `backgroundColor` wewnątrz szkła, a nie przez
+`NSGlassEffectView.tintColor` — ta ostatnia nie jest animowalna, a skok barwy na największej barwnej
+plamie na ekranie to ten sam „motion attractor”, którego ta aplikacja unika.
+
+**`make hud-preview`.** Pigułka w każdym ze swoich stanów, nad białym i czarnym tłem, renderowana
+prawdziwym `HUDModel` i prawdziwym `HUDContentView` — nie kopią. Kopia to dokładnie ten dryf, przed
+którym powstał podgląd glifu w menu barze, a ta kompozycja ma znacznie więcej ruchomych części.
+
+**Sekundy wracają po godzinie — i to jest odwrócenie decyzji z §10.** Tamta mówiła: `52:13` → `1h04`,
+bo tykająca cyfra sekund przyciąga wzrok peryferyjny najmocniej wtedy, gdy sesja jest najdłuższa.
+Po dniu używania okazało się to niewygodne w drugą stronę: licznik, który przestaje tykać, przestaje
+wyglądać na żywy, a przy tym gubi rozdzielczość akurat tam, gdzie człowiek najbardziej chce wiedzieć,
+ile dokładnie już siedzi. Licznik sesji i przerwy jest teraz zegarem na całej długości — `1:22:05` —
+a `keepSecondsPastHour` zniknęło jako ustawienie, bo jego stan „wyłączony" przestał istnieć.
+
+Gramatyka się przy tym zaostrzyła i wyszła na tym lepiej: **to, co żyje, jest zegarem (same dwukropki);
+to, co stoi, nosi jednostki (`4h 07m`)**. Pasek menu pozostaje przy minutach niezależnie od ustawienia
+sekund — tam argument z §10 nadal obowiązuje w całości.

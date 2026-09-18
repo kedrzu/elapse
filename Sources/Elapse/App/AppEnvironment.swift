@@ -42,6 +42,9 @@ final class AppEnvironment {
                                 thresholds: thresholds,
                                 restoring: restored)
 
+        engine.showsBreakTimer = settings.showBreakTimer
+        engine.displayGranularity = settings.showSeconds ? 1 : 60
+
         hud = HUDController(settings: settings)
 
         scheduler = TickScheduler(
@@ -65,7 +68,12 @@ final class AppEnvironment {
             // Hold off App Nap only while there is something to count. An
             // accessory app with no visible windows is a prime napping
             // candidate, and napping would delay the HUD appearing.
-            assertion.setHeld(snapshot.state == .active)
+            //
+            // A running break counter has to be included by hand: the activity
+            // state during one is `.realBreak`, which is precisely when the
+            // assertion is otherwise released — and a throttled timer would show
+            // as a counter that visibly stutters rather than ticks.
+            assertion.setHeld(snapshot.state == .active || snapshot.presentation.breakTicks)
         }
 
         engine.onSignificantChange = { [weak self] in
@@ -128,8 +136,11 @@ final class AppEnvironment {
 
     private func persistentState() -> PersistentState {
         let now = wallClock.now()
+        // The engine's marker rather than a fresh idle reading: during an
+        // absence the two agree, but the engine's is the one the counters were
+        // actually built from, and it is what recovery trims against.
         return PersistentState(counters: engine.currentCounters,
-                               lastInputWall: now.addingTimeInterval(-idleSource.idleSeconds()),
+                               lastInputWall: engine.lastInputWall,
                                snapshotWall: now,
                                bootSessionUUID: BootIdentity.current,
                                awaySinceWall: engine.awaySinceWall)
@@ -152,7 +163,10 @@ final class AppEnvironment {
     }
 
     private func settingsChanged() {
+        engine.showsBreakTimer = settings.showBreakTimer
+        engine.displayGranularity = settings.showSeconds ? 1 : 60
         engine.thresholds = settings.thresholds
+        scheduler.reschedule()
         menuBar.setShowsTime(settings.showMenuBarTime)
         menuBar.setVisible(settings.showMenuBarItem)
         menuBar.apply(engine.snapshot)

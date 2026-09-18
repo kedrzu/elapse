@@ -8,7 +8,7 @@ APP_DEBUG  := $(DD)/Build/Products/Debug/Elapse.app
 APP_REL    := $(DD)/Build/Products/Release/Elapse.app
 INSTALLED  := /Applications/Elapse.app
 
-.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview clean
+.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview clean
 
 gen:
 	xcodegen generate
@@ -68,6 +68,16 @@ menubar-preview:
 	$(SWIFTC) -O Sources/Elapse/UI/MenuBarController.swift Tools/RenderMenuBarGlyph.swift \
 		-o $(ICON_BIN)/RenderMenuBarGlyph
 	./$(ICON_BIN)/RenderMenuBarGlyph
+
+# Renders the app's own pill in every state it has — the real model builder and
+# the real view, not a copy of either.
+hud-preview:
+	@mkdir -p $(ICON_BIN)
+	$(SWIFTC) -O Sources/Elapse/Core/ActivityState.swift Sources/Elapse/HUD/TimeFormatter.swift \
+		Sources/Elapse/HUD/HUDPalette.swift Sources/Elapse/HUD/HUDContentView.swift \
+		Sources/Elapse/HUD/HUDModel.swift Tools/RenderHUDPreview.swift \
+		-o $(ICON_BIN)/RenderHUDPreview
+	./$(ICON_BIN)/RenderHUDPreview
 
 clean:
 	rm -rf build Elapse.xcodeproj Tools/out

@@ -66,10 +66,10 @@ private struct SettingsView: View {
 
             Section("Appearance") {
                 Toggle("Show seconds", isOn: $settings.showSeconds)
-                Toggle("Keep seconds past an hour", isOn: $settings.keepSecondsPastHour)
-                    .disabled(!settings.showSeconds)
-                    .help("Off by default: a ticking seconds digit pulls at peripheral vision exactly when the session is longest.")
+                    .help("The session and break counters read as clocks — 52:13, then 1:22:05. Off drops to whole minutes.")
                 Toggle("Show today's total", isOn: $settings.showTodayTotal)
+                Toggle("Show break timer", isOn: $settings.showBreakTimer)
+                    .help("Counts your break while you are away. It appears once the session counter freezes, so a long spell of reading brings it up too.")
                 Slider(value: $settings.fontSize, in: 14...34, step: 1) {
                     Text("Text size")
                 } minimumValueLabel: {
@@ -128,8 +128,8 @@ private struct SettingsView: View {
         .onChange(of: settings.showMenuBarTime) { _, _ in onChange() }
         .onChange(of: settings.fontSize) { _, _ in onChange() }
         .onChange(of: settings.showSeconds) { _, _ in onChange() }
-        .onChange(of: settings.keepSecondsPastHour) { _, _ in onChange() }
         .onChange(of: settings.showTodayTotal) { _, _ in onChange() }
+        .onChange(of: settings.showBreakTimer) { _, _ in onChange() }
     }
 
     private func minutesRow(_ title: String, value: Binding<Double>,

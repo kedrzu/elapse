@@ -13,10 +13,13 @@ enum ActivityState: String, Sendable {
 
 /// How loudly the HUD is currently speaking. Derived purely from how long the
 /// current session has run — there is no alarm state and never will be.
+///
+/// Nothing appears before the threshold. A pill that fades in early, greyed out
+/// and missing half its content, does not read as tact: it reads as a bug, and
+/// it spends the one moment of attention this app is allowed to ask for on a
+/// number the user did not ask to see yet. The arrival *is* the event.
 enum HUDIntensity: Int, Sendable, Comparable {
     case hidden
-    /// Just below the threshold: barely visible, session time only.
-    case whisper
     case normal
     case elevated
     /// Past 75 minutes. Adds a slow "breath", nothing more.
@@ -24,18 +27,59 @@ enum HUDIntensity: Int, Sendable, Comparable {
 
     static func < (a: HUDIntensity, b: HUDIntensity) -> Bool { a.rawValue < b.rawValue }
 
-    /// Window alpha dims the *text* as much as the glass, so it is a poor
-    /// lever for subtlety — at 0.7 the numbers wash out against their own
-    /// backing. Past the whisper tier the pill stays essentially opaque and the
-    /// progression is carried by weight and size instead.
+    /// Window alpha dims the *text* as much as the glass, so it is a poor lever
+    /// for subtlety — at 0.7 the numbers wash out against their own backing.
+    /// Once visible the pill stays essentially opaque and the progression is
+    /// carried by weight, size and colour instead.
     var alpha: Double {
         switch self {
         case .hidden:    return 0.0
-        case .whisper:   return 0.50
         case .normal:    return 0.95
         case .elevated:  return 0.98
         case .insistent: return 1.00
         }
+    }
+}
+
+/// Why a break is on screen — which is also how it is drawn, and how often it
+/// needs a wakeup.
+enum BreakKind: Sendable, Equatable {
+    /// Silence past `pause`. The counter stands still but the session is alive.
+    case paused
+    /// Silence past `realBreak` with the screen on. The session is closed, and
+    /// somebody may well be looking at the pill, so the counter ticks.
+    case away
+    /// Display sleep, system sleep, a locked screen, another user's session:
+    /// nobody can see the pill, so it need not tick at all.
+    case screenOff
+    /// The user is back. The number is frozen and the pill is on its way out —
+    /// the one moment it is worth reading.
+    case returned
+}
+
+/// What the pill is saying. The single place display policy is decided; the HUD
+/// switches on this value and never re-derives it from a counter.
+///
+/// It has to be a decision rather than a derivation because `endSessionIfAny`
+/// zeroes `continuousWorkSeconds` at the exact instant a break becomes worth
+/// showing. Anything downstream that asked the counter would watch the pill
+/// vanish precisely when it had something to say.
+enum HUDPresentation: Sendable, Equatable {
+    case hidden
+    case session(HUDIntensity)
+    case onBreak(BreakKind)
+
+    /// Whether a number on screen is moving under its own steam. Nothing else
+    /// holds App Nap off during a break — the activity state is `.realBreak`,
+    /// which is exactly when the assertion is normally released.
+    var breakTicks: Bool {
+        if case .onBreak(let kind) = self { return kind != .screenOff }
+        return false
+    }
+
+    var isBreak: Bool {
+        if case .onBreak = self { return true }
+        return false
     }
 }
 
@@ -46,13 +90,16 @@ struct Thresholds: Sendable, Equatable {
     var pause: TimeInterval = 120
     /// Idle beyond this ends the session.
     var realBreak: TimeInterval = 300
-    /// Session length at which the HUD becomes readable.
+    /// Session length at which the HUD appears, fully formed.
     var hudShow: TimeInterval = 45 * 60
-    /// Session length at which the HUD first becomes faintly present, so that
-    /// reaching `hudShow` is an arrival rather than an event.
-    var hudWhisper: TimeInterval = 40 * 60
     var elevated: TimeInterval = 60 * 60
     var insistent: TimeInterval = 75 * 60
+    /// How long the break summary stays up after the user comes back.
+    ///
+    /// Deliberately absent from `accelerated(by:)`: this is reading time for a
+    /// human, not a threshold of work, and 0.13s under `ELAPSE_FAST` would be
+    /// impossible to check by hand — which is the one thing the flag is for.
+    var breakLinger: TimeInterval = 8
     /// The hour at which the daily total rolls over. 4am, not midnight, so a
     /// session that runs past midnight does not zero the day mid-work.
     var dayStartHour: Int = 4
@@ -67,7 +114,6 @@ struct Thresholds: Sendable, Equatable {
         t.pause /= factor
         t.realBreak /= factor
         t.hudShow /= factor
-        t.hudWhisper /= factor
         t.elevated /= factor
         t.insistent /= factor
         return t
@@ -77,7 +123,6 @@ struct Thresholds: Sendable, Equatable {
         if seconds >= insistent { return .insistent }
         if seconds >= elevated  { return .elevated }
         if seconds >= hudShow   { return .normal }
-        if seconds >= hudWhisper { return .whisper }
         return .hidden
     }
 }
@@ -91,6 +136,13 @@ struct EngineSnapshot: Sendable, Equatable {
     var longestSessionToday: TimeInterval = 0
     var breaksToday: Int = 0
     var intensity: HUDIntensity = .hidden
+    /// Seconds since the last real input before the break on display, frozen at
+    /// the moment the user came back. Zero when there is no break to show.
+    var breakSeconds: TimeInterval = 0
+    /// The session that break interrupted, trimmed to the last real input — the
+    /// same number `longestSessionToday` was given. Zero when there is no break.
+    var sessionBeforeBreak: TimeInterval = 0
+    var presentation: HUDPresentation = .hidden
 
-    var shouldShowHUD: Bool { intensity > .hidden }
+    var shouldShowHUD: Bool { presentation != .hidden }
 }

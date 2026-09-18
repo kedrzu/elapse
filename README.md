@@ -37,16 +37,22 @@ Jedyny cel: **przywrócenie świadomości upływu czasu**, kiedy zaczynasz siedz
 |------|------|-------|
 | `< 2 min` | `ACTIVE` | `continuousWorkTime` rośnie |
 | `2–5 min` | `SHORT_IDLE` | licznik stoi, sesja **nie** jest resetowana |
-| `>= 5 min` | `REAL_BREAK` | `continuousWorkTime = 0`, HUD znika |
+| `>= 5 min` | `REAL_BREAK` | `continuousWorkTime = 0`, HUD znika, sesja trafia do statystyk **skrócona do ostatniego inputu** |
 | pierwszy input po przerwie | — | nowa sesja startuje sama, od zera |
 
 Rozdzielenie 2/5 min jest celowe: dwie minuty czytania dokumentu to nie przerwa, pięć minut ciszy to
 sensowne przybliżenie odejścia od biurka.
 
+Karencja jest łaskawością dla **trwającej** sesji, nie premią do jej zapisanej długości. Dopóki sesja
+żyje, te dwie minuty liczą się jako praca — wracasz przed piątą minutą i nic nie tracisz. W chwili gdy
+cisza okaże się przerwą, są cofane: do `longestSessionToday` i do sumy dziennej trafia czas do
+**ostatniego realnego inputu**. Praca od 9:00 do 9:20, potem odejście, daje sesję 20 minut, nie 22.
+
 Czas liczony jest z różnicy timestampów, nie przez `+1` na tick. Naiwna reguła („jeśli idle poniżej
 progu, dodaj deltę”) zawyża czas przy każdym spóźnionym ticku: tick po 600 sekundach dopisałby
 600 sekund „pracy” za 600 sekund nieobecności. Elapse niesie moment ostatniego inputu z obu końców
-okna i rekonstruuje, co się naprawdę wydarzyło — ten sam tick zalicza dokładnie 120 sekund karencji.
+okna i rekonstruuje, co się naprawdę wydarzyło — ten sam tick zalicza dokładnie 120 sekund karencji,
+a przy uznaniu przerwy oddaje je z powrotem.
 
 Zegar jest monotoniczny (`CLOCK_MONOTONIC_RAW`, który **liczy podczas snu systemu**), więc korekty NTP,
 zmiany strefy czasowej i DST nie mogą zaburzyć liczników.
@@ -58,6 +64,12 @@ nieobecności: sen systemu, sen ekranu, zablokowany ekran i przełączenie na in
 Natychmiast, bo dwuminutowa karencja jest dla kogoś, kto czyta przy biurku, a nie dla zamkniętej
 pokrywy. **Przerwą** taka nieobecność staje się dopiero po tych samych 5 minutach co cisza na
 klawiaturze — zamknięcie laptopa na minutę, żeby przesiąść się na inne krzesło, to nie jest przerwa.
+
+Na poziomie **zapisanej** długości sesji nieobecność i cisza kończą się dziś tym samym: obie tną sesję
+na ostatnim inpucie. Różnica została tam, gdzie widać ją na żywo — przy ciszy licznik rośnie jeszcze
+przez dwie minuty karencji, przy zamkniętej pokrywie zamarza od razu. Dlatego nieobecność oddaje przy
+przerwie tylko tyle karencji, ile zdążyła policzyć: pokrywa zamknięta 40 sekund po ostatnim kliknięciu
+oddaje 40 sekund, a nie ryczałtowe dwie minuty.
 
 To nie są dodatki — licznik idle jest **systemowy**, więc bez strażnika konsoli pisanie drugiej osoby
 dopisywałoby się do Twojego czasu, a wpisanie hasła na ekranie blokady zerowałoby bezczynność.
@@ -73,7 +85,10 @@ liczy się dalej** — wtedy po prostu pracujesz na drugim ekranie.
 
 ## HUD
 
-- widoczny dopiero po progu (domyślnie 45 min), plus bardzo cichy „szept” od 40. minuty,
+- widoczny dopiero po progu (domyślnie 45 min) i od razu kompletny — nic przed progiem,
+- **licznik przerwy**: gdy licznik sesji zamarza (cisza ≥ `IDLE_PAUSE`), pigułka przełącza się na czas
+  przerwy — inna ikona, inny kolor, słowo obok liczby. Po przekroczeniu `REAL_BREAK` kolor dochodzi do
+  pełni, a pod spodem zostaje przerwana sesja. Po powrocie podsumowanie wisi jeszcze osiem sekund,
 - always-on-top (poziom status bara), obecny na wszystkich Spaces, nie przejmuje focusu,
 - **domyślnie przezroczysty dla kliknięć**; zatrzymaj na nim kursor na 180 ms, a da się go chwycić
   i przeciągnąć. Kursor tylko przejeżdżający po HUD nigdy go nie aktywuje, więc kliknięcie „po drodze”
@@ -91,11 +106,21 @@ pigułce czyta się nad praktycznie każdym tłem.
 
 ### Format czasu
 
-Sesja tyka co sekundę do `59:59`, potem przechodzi na `1h04` odświeżane co minutę. To nie jest
-oszczędność — tykająca cyfra sekund przyciąga wzrok peryferyjny właśnie wtedy, gdy sesja jest najdłuższa.
-Powstaje przy okazji spójna gramatyka: **dwukropek znaczy, że sekundy żyją; `h` znaczy godziny**.
-To samo `h` jest w sumie dziennej, więc jeden znak niesie cały system jednostek i żadna liczba nie
-potrzebuje etykiety.
+Dwie gramatyki, i różnica między nimi jest sensem całego formatu.
+
+**Licznik, który żyje, jest zegarem**: `52:13`, po godzinie `1:22:05`. Dwukropki do samego końca,
+sekundy zawsze tykają — godziny to jedno pole więcej, a nie zmiana notacji. Dotyczy to tak samo sesji,
+jak i przerwy: obie liczby stoją jedna nad drugą, a druga gramatyka czytałaby się jak inny rodzaj
+wielkości. Rozróżnia je kolor i ikona, nie interpunkcja.
+
+**Liczba, która stoi, nosi jednostki**: suma dnia to `4h 07m` w osobnej plakietce z własnym tłem
+i podpisem `today`. Nic w niej nie tyka i litery to mówią. Wcześniej było `4h07`, co czyta się jak
+numer seryjny, a nie długość czasu.
+
+Wyłączenie „Show seconds" odbiera zegarowi ostatnie pole, nie jego kształt: `52m`, `1:04`. Pasek menu
+zostaje przy minutach niezależnie od tego ustawienia — to jedyny pasek ekranu, do którego oko wraca
+przez cały dzień, a cyfra zmieniająca się tam co sekundę to dokładnie ten pociąg za wzrokiem, którego
+ta aplikacja ma nie wywierać.
 
 Cyfry są tabelaryczne, a każde pole układane w slocie o szerokości najszerszej wartości tego samego
 kształtu — pigułka nie może zmienić szerokości, gdy liczby się przewijają.
@@ -106,10 +131,11 @@ kształtu — pigułka nie może zmienić szerokości, gdy liczby się przewijaj
 |------------|-----------|
 | Pokaż HUD po | 45 min |
 | Wstrzymaj licznik po idle | 2 min |
+| Pokaż licznik przerwy | włączony |
 | Reset sesji po idle | 5 min |
 | Początek doby | 4:00 |
 | Rozmiar tekstu | 26 pt |
-| Sekundy | tak, do godziny |
+| Sekundy | tak |
 | Suma dzienna | tak |
 | Ikona w menu barze | tak |
 | Czas w menu barze | tak, w minutach |

@@ -91,6 +91,10 @@ final class HUDHostView: NSView {
     private var didDrag = false
 
     private var glass: NSView?
+    /// Carries the state colour. Separate from the glass on purpose — see
+    /// `setTint(_:animated:)`.
+    private var tintWrapper: NSView?
+    private var tint: NSColor?
     private(set) var content: NSView?
 
     override var isOpaque: Bool { false }
@@ -101,20 +105,33 @@ final class HUDHostView: NSView {
         content = view
         let radius = HUDHostView.cornerRadius(for: bounds.size)
 
+        // The state colour goes *inside* the material rather than on it. The
+        // glass only guarantees z-order for its `contentView`, so this is the
+        // one place a tint can sit and still be behind the numbers — and a
+        // layer's `backgroundColor` is animatable, which `tintColor` is not.
+        let wrapper = NSView(frame: bounds)
+        wrapper.wantsLayer = true
+        wrapper.layer?.cornerRadius = radius
+        wrapper.layer?.cornerCurve = .continuous
+        wrapper.layer?.backgroundColor = (tint ?? .clear).cgColor
+        view.frame = wrapper.bounds
+        view.autoresizingMask = [.width, .height]
+        wrapper.addSubview(view)
+        tintWrapper = wrapper
+
         let container: NSView
         if Settings.shared.reduceEffects || NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
             // Reduce-transparency users get a solid capsule. This is also the
             // low-power path if Liquid Glass ever measures badly.
             let plain = NSView(frame: bounds)
             plain.wantsLayer = true
-            plain.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+            plain.layer?.backgroundColor = HUDPalette.plainBackground.cgColor
             plain.layer?.cornerRadius = radius
             plain.layer?.cornerCurve = .continuous
-            plain.layer?.borderWidth = 0.5
-            plain.layer?.borderColor = NSColor.separatorColor.cgColor
-            view.frame = plain.bounds
-            view.autoresizingMask = [.width, .height]
-            plain.addSubview(view)
+            plain.layer?.borderWidth = HUDPalette.plainBorderWidth
+            plain.layer?.borderColor = HUDPalette.plainBorder.cgColor
+            wrapper.autoresizingMask = [.width, .height]
+            plain.addSubview(wrapper)
             container = plain
         } else {
             let effect = NSGlassEffectView(frame: bounds)
@@ -123,12 +140,15 @@ final class HUDHostView: NSView {
             // black terminal at 10:01. Regular carries its own legibility.
             effect.style = .regular
             effect.cornerRadius = radius
-            // No tint, ever. A colour turns a readout into a status indicator,
-            // a status indicator implies states, and states imply good and bad.
+            // `tintColor` stays nil even now that the pill carries colour: it is
+            // not in the animatable set, so a tier change would snap rather than
+            // ramp — and an instant colour change across the largest coloured
+            // area on screen is the motion attractor this whole product avoids.
+            // The wrapper's layer does the same job and can be animated.
             effect.tintColor = nil
             // The header is explicit that only `contentView` is guaranteed to
             // sit inside the glass; arbitrary subviews have undefined z-order.
-            effect.contentView = view
+            effect.contentView = wrapper
             container = effect
         }
 
@@ -136,6 +156,29 @@ final class HUDHostView: NSView {
         container.autoresizingMask = [.width, .height]
         addSubview(container)
         glass = container
+    }
+
+    /// Colours the pill for the state it is in.
+    ///
+    /// The principle this replaces — "no tint, ever, because a colour turns a
+    /// readout into a status indicator" — was re-examined for the break state
+    /// and deliberately set aside: a break genuinely *is* a different state, and
+    /// telling it apart from a running session at a glance is the whole point.
+    /// The limits it leaves behind still hold: at or below 0.12 alpha, never on
+    /// the tier the pill arrives at, and always on a ramp.
+    func setTint(_ color: NSColor?, animated: Bool) {
+        tint = color
+        guard let layer = tintWrapper?.layer else { return }
+        let target = (color ?? .clear).cgColor
+        if animated, let from = layer.backgroundColor, from != target {
+            let ramp = CABasicAnimation(keyPath: "backgroundColor")
+            ramp.fromValue = from
+            ramp.toValue = target
+            ramp.duration = 0.6
+            ramp.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            layer.add(ramp, forKey: "tint")
+        }
+        layer.backgroundColor = target
     }
 
     func refreshMaterial() {
@@ -159,6 +202,7 @@ final class HUDHostView: NSView {
         } else {
             glass?.layer?.cornerRadius = radius
         }
+        tintWrapper?.layer?.cornerRadius = radius
     }
 
     // MARK: Mouse

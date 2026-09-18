@@ -1,34 +1,37 @@
 import Foundation
 
-/// Turns seconds into the two strings the HUD shows.
+/// Turns seconds into the strings the HUD shows.
 ///
-/// The grammar is deliberate and carries the whole unit system without a single
-/// label: **a colon means the seconds are live, an `h` means hours.** The
-/// session always has one or the other; the daily total always has the `h`. That
-/// is why neither number needs to be labelled "today".
+/// Two grammars, and the difference between them is the point. **A live counter
+/// is a clock: `52:13`, `1:22:05`** — colons all the way up, seconds always
+/// running, so a glance tells you it is still moving. **A settled total wears
+/// its units: `4h 07m`** — nothing about it is ticking and the letters say so.
+/// That is why the daily total needs no label of its own beyond its caption.
 struct TimeFormatter: Sendable {
 
     var showSeconds: Bool = true
-    /// Seconds keep ticking past the hour mark. Off by default: a ticking
-    /// seconds digit is a motion attractor in peripheral vision, and it is most
-    /// harmful exactly when the session is longest.
-    var keepSecondsPastHour: Bool = false
 
     func session(_ seconds: TimeInterval) -> String {
         let s = max(0, Int(seconds.rounded(.down)))
         let hours = s / 3600, minutes = (s % 3600) / 60, secs = s % 60
 
+        guard showSeconds else {
+            // No seconds asked for, so the clock loses its last field rather
+            // than its shape.
+            return hours >= 1 ? String(format: "%d:%02d", hours, minutes) : "\(minutes)m"
+        }
         if hours >= 1 {
-            if keepSecondsPastHour {
-                return String(format: "%d:%02d:%02d", hours, minutes, secs)
-            }
-            return String(format: "%dh%02d", hours, minutes)
+            return String(format: "%d:%02d:%02d", hours, minutes, secs)
         }
-        if showSeconds {
-            return String(format: "%d:%02d", minutes, secs)
-        }
-        return "\(minutes)m"
+        return String(format: "%d:%02d", minutes, secs)
     }
+
+    /// How long the break has run.
+    ///
+    /// Same grammar as the session, deliberately: the two numbers sit one above
+    /// the other, and a second grammar would read as a second kind of quantity.
+    /// What tells them apart is the colour and the glyph, not the punctuation.
+    func breakElapsed(_ seconds: TimeInterval) -> String { session(seconds) }
 
     /// `nil` below a minute: a daily total of `0m` is noise, not information.
     func today(_ seconds: TimeInterval) -> String? {
@@ -36,8 +39,10 @@ struct TimeFormatter: Sendable {
         guard s >= 60 else { return nil }
         let hours = s / 3600, minutes = (s % 3600) / 60
         if hours >= 1 {
-            // Zero-padded: `4h07`, never `4h7`.
-            return String(format: "%dh%02d", hours, minutes)
+            // Zero-padded and united: `4h 07m`, never `4h7`. Still padded
+            // because a digit that comes and goes changes the string's length,
+            // and the pill would resize between `4h 7m` and `4h 12m`.
+            return String(format: "%dh %02dm", hours, minutes)
         }
         return "\(minutes)m"
     }
@@ -58,13 +63,6 @@ struct TimeFormatter: Sendable {
             return String(format: "%dh%02d", hours, minutes)
         }
         return "\(minutes)m"
-    }
-
-    /// How often the session string can change, so the scheduler knows whether
-    /// a one-second tick is worth taking.
-    func sessionChangesEverySecond(at seconds: TimeInterval) -> Bool {
-        if seconds >= 3600 { return keepSecondsPastHour }
-        return showSeconds
     }
 
     /// The widest string of the same shape.

@@ -24,6 +24,11 @@ final class MenuBarController: NSObject {
     /// The last string actually pushed to the button, so repeat ticks are free.
     private var lastTitle: String?
     private var showsTime = true
+    private var lastWasBreak = false
+    /// Built once each. The bar refreshes often enough that rasterising a glyph
+    /// per refresh would be waste, and both are immutable.
+    private lazy var sessionGlyph = MenuBarController.glyph()
+    private lazy var breakGlyph = MenuBarController.breakGlyph()
 
     private let sessionRow = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let todayRow = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -38,7 +43,7 @@ final class MenuBarController: NSObject {
         if visible {
             guard item == nil else { return }
             let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            status.button?.image = MenuBarController.glyph()
+            status.button?.image = sessionGlyph
             status.button?.font = MenuBarController.barFont()
             // `imageLeading`, not `imageLeft`: the glyph belongs before the text
             // in reading order, which is the right edge in a mirrored layout.
@@ -75,9 +80,18 @@ final class MenuBarController: NSObject {
     /// laying itself out sixty times a minute to redraw the same pixels.
     private func refresh() {
         guard let item, let button = item.button else { return }
-        let title = showsTime ? TimeFormatter.compact(lastSnapshot.continuousWorkSeconds) : ""
-        guard title != lastTitle else { return }
+        // On a break the session counter has been zeroed, so showing it would
+        // put a bare `0m` in the bar where a number used to be. The break is
+        // what is actually running; the glyph says which of the two this is.
+        let onBreak = lastSnapshot.presentation.isBreak
+        let seconds = onBreak ? lastSnapshot.breakSeconds : lastSnapshot.continuousWorkSeconds
+        let title = showsTime ? TimeFormatter.compact(seconds) : ""
+        guard title != lastTitle || onBreak != lastWasBreak else { return }
         lastTitle = title
+        if onBreak != lastWasBreak {
+            lastWasBreak = onBreak
+            button.image = onBreak ? breakGlyph : sessionGlyph
+        }
         button.title = title
         button.imagePosition = title.isEmpty ? .imageOnly : .imageLeading
         // Square is the standard glyph-only slot; with a title the item has to
@@ -129,7 +143,9 @@ final class MenuBarController: NSObject {
     /// `TimeFormatter.today`, which returns nil below a minute: a row that
     /// disappeared would change the height of the menu under the cursor.
     private func refreshRows() {
-        sessionRow.title = "Session: \(TimeFormatter.compact(lastSnapshot.continuousWorkSeconds))"
+        sessionRow.title = lastSnapshot.presentation.isBreak
+            ? "Break: \(TimeFormatter.compact(lastSnapshot.breakSeconds))"
+            : "Session: \(TimeFormatter.compact(lastSnapshot.continuousWorkSeconds))"
         todayRow.title = "Today: \(TimeFormatter.compact(lastSnapshot.todayActiveSeconds))"
     }
 
@@ -195,6 +211,20 @@ final class MenuBarController: NSObject {
             }
             return true
         }
+        image.isTemplate = true
+        return image
+    }
+
+    /// The break glyph, from SF Symbols rather than drawn by hand.
+    ///
+    /// The clock above is bespoke because it is the app's mark; this one only
+    /// has to say "away from the desk", which the system already has a stock
+    /// figure for — and one the user has seen a thousand times elsewhere.
+    static func breakGlyph() -> NSImage {
+        let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
+        guard let image = NSImage(systemSymbolName: "figure.walk",
+                                  accessibilityDescription: "On a break")?
+            .withSymbolConfiguration(config) else { return glyph() }
         image.isTemplate = true
         return image
     }

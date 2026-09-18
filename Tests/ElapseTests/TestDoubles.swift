@@ -105,4 +105,5 @@ struct Harness {
 
     var counters: Counters { engine.currentCounters }
     var snapshot: EngineSnapshot { engine.snapshot }
+    var presentation: HUDPresentation { engine.snapshot.presentation }
 }

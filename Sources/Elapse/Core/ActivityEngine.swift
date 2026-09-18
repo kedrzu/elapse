@@ -52,6 +52,10 @@ final class ActivityEngine {
     private var tPrev: Double
     /// Instant of the last input, as observed at `tPrev`.
     private var lPrev: Double
+    /// The same instant on the wall clock. Kept in step with `lPrev` so the
+    /// day-boundary check in `trimToday` — and the on-disk snapshot — can ask
+    /// which logical day the last input belonged to.
+    private(set) var lastInputWall: Date
     /// When presence was lost, monotonic. `nil` means the user is here.
     private var absentSince: Double?
     /// The same instant on the wall clock, so a relaunch mid-absence can tell
@@ -59,6 +63,10 @@ final class ActivityEngine {
     /// rather than reconstructed: a clock step in between would corrupt it.
     private var absentSinceWall: Date?
     private var absenceReasons: Set<AbsenceReason> = []
+    /// Grace already credited when the counter froze for an absence. A shut lid
+    /// stops the clock where it stands, so this is usually *less* than the full
+    /// grace period — and trimming the full period would steal real work.
+    private var graceAtFreeze: TimeInterval = 0
     /// Lock and console state are polled ground truth, so they hold an absence
     /// open on their own. The sleep reasons do not.
     private var hasHardAbsenceReason: Bool {
@@ -66,6 +74,44 @@ final class ActivityEngine {
     }
 
     private var counters: Counters
+
+    // MARK: Break display
+    //
+    // A break is worth putting on screen, and the counter it would be measured
+    // against is zeroed at the very instant it becomes worth putting on screen.
+    // These three values are what survives `endSessionIfAny`.
+
+    /// The last real input before the break on display, monotonic. `nil` means
+    /// there is no break to show.
+    private var breakSince: Double?
+    /// When the user came back, monotonic. Set while `breakSince` still stands,
+    /// which is what freezes the number and starts the linger.
+    private var breakEndedAt: Double?
+    /// The interrupted session, trimmed to the last real input.
+    private var sessionBeforeBreak: TimeInterval = 0
+
+    /// A second of slack, because `now - idleSeconds()` is two clocks subtracted
+    /// from one another and drifts by milliseconds between readings. Without it
+    /// that drift would read as "the user is back" and freeze a live counter.
+    private let inputEpsilon: TimeInterval = 1
+
+    /// Nobody can see the screen: it is asleep, locked, or showing another
+    /// user's session. Not the same thing as "absent" — a dropped `didWake`
+    /// leaves an absence standing with no reason behind it, and in that case the
+    /// screen is demonstrably on.
+    private var screenIsOff: Bool { !absenceReasons.isEmpty }
+
+    /// Whether breaks get a pill of their own. Off restores the behaviour of
+    /// showing nothing but the session.
+    var showsBreakTimer = true { didSet { publish() } }
+
+    /// The finest unit the HUD is currently showing, in seconds: 1 when the user
+    /// wants seconds, 60 when they do not. The break counter is the only readout
+    /// whose cadence nothing else already pins, which is the whole reason the
+    /// engine has to know this. A scalar rather than a `TimeFormatter`, because
+    /// `Core` owning a type from `HUD` inverts the layering this project is
+    /// built on.
+    var displayGranularity: TimeInterval = 1
 
     private(set) var snapshot = EngineSnapshot()
     /// Called whenever the snapshot changes in a way the UI would notice.
@@ -89,8 +135,10 @@ final class ActivityEngine {
         self.day = DayBoundary(dayStartHour: thresholds.dayStartHour, wallClock: wallClock)
 
         let now = clock.nowSeconds()
+        let idle = idleSource.idleSeconds()
         self.tPrev = now
-        self.lPrev = now - idleSource.idleSeconds()
+        self.lPrev = now - idle
+        self.lastInputWall = wallClock.now().addingTimeInterval(-idle)
 
         var c = restored ?? Counters()
         let todayKey = day.dayKey(for: wallClock.now())
@@ -114,19 +162,34 @@ final class ActivityEngine {
     ///
     /// The trick that makes the idle-state interval free: the session counter
     /// grows at most 1:1 with wall time, so the earliest the HUD could possibly
-    /// need to appear is `hudWhisper - continuous` from now. Sleeping until then
+    /// need to appear is `hudShow - continuous` from now. Sleeping until then
     /// costs nothing in accuracy and takes the app down to a handful of wakeups
     /// per minute while it has nothing to say.
     var suggestedInterval: TimeInterval {
+        // A break on screen is the one readout that moves while every counter
+        // stands still, so it is settled before the absence shortcut below.
+        if case .onBreak(let kind) = snapshot.presentation {
+            switch kind {
+            case .returned:
+                let remaining = (breakEndedAt ?? 0) + thresholds.breakLinger - clock.nowSeconds()
+                return max(0.25, min(remaining, 1))
+            case .paused, .away:
+                return breakTickInterval
+            case .screenOff:
+                break                       // nobody is watching; fall through
+            }
+        }
+
         if let since = absentSince {
             // The counter is frozen and nothing can change it until the absence
             // becomes a break, so ask for exactly one wakeup, at that instant.
             let remaining = since + thresholds.realBreak - clock.nowSeconds()
-            guard remaining > 0 else { return 60 }
-            // Unless the HUD is up, where a dropped wake notification would leave
-            // a frozen clock on screen: cap the wait so it visibly unfreezes.
-            return snapshot.shouldShowHUD ? max(0.25, min(remaining, 60))
-                                          : max(0.25, remaining)
+            guard remaining > 0 else { return screenIsOff ? 60 : breakTickInterval }
+            // The cap exists for the dropped wake notification that would leave
+            // a frozen clock on screen: bound the wait so it visibly unfreezes.
+            // With the screen off there is no clock to see, and a lid shut
+            // overnight would cost six hundred wakeups to prove it.
+            return screenIsOff ? max(0.25, remaining) : max(0.25, min(remaining, 60))
         }
 
         let base: TimeInterval
@@ -136,7 +199,7 @@ final class ActivityEngine {
         case .realBreak: base = 15
         }
         guard !snapshot.shouldShowHUD, snapshot.state == .active else { return base }
-        let untilVisible = thresholds.hudWhisper - counters.continuousWorkSeconds
+        let untilVisible = thresholds.hudShow - counters.continuousWorkSeconds
         // The menu bar carries a minute counter even while the HUD is hidden, so
         // the lazy cadence is clipped to the next whole minute of the session as
         // well. This buys accuracy without buying wakeups: it costs one tick to
@@ -146,6 +209,15 @@ final class ActivityEngine {
         // asks for the full interval rather than spinning.
         let untilNextMinute = 60 - counters.continuousWorkSeconds.truncatingRemainder(dividingBy: 60)
         return min(base, max(0.25, untilVisible), max(0.25, untilNextMinute))
+    }
+
+    /// How often a live break counter needs redrawing. Lands *on* the unit
+    /// rather than a moment past it, the same trick the menu-bar clipping uses.
+    private var breakTickInterval: TimeInterval {
+        guard displayGranularity > 1 else { return 1 }
+        guard let since = breakSince else { return displayGranularity }
+        let elapsed = max(0, clock.nowSeconds() - since)
+        return max(0.25, displayGranularity - elapsed.truncatingRemainder(dividingBy: displayGranularity))
     }
 
     func tick() {
@@ -162,7 +234,9 @@ final class ActivityEngine {
             // idle counter is system-wide, so it is a password at the login
             // window or the other user typing at their own desk.
             let unbroken = hasHardAbsenceReason || now - idleSource.idleSeconds() <= since
-            if unbroken, now - since >= thresholds.realBreak { endSessionIfAny() }
+            if unbroken, now - since >= thresholds.realBreak {
+                endSessionIfAny(trimming: graceAtFreeze)
+            }
             publish()
             return
         }
@@ -189,6 +263,7 @@ final class ActivityEngine {
                 // Credit everything up to this instant, then freeze. Any interval
                 // we cannot observe is handled here rather than by a delta.
                 advance(now: now, lNow: now - idleSource.idleSeconds())
+                graceAtFreeze = min(thresholds.pause, max(0, now - lPrev))
                 absentSince = now
                 absentSinceWall = wallClock.now()
                 onSignificantChange?()
@@ -203,12 +278,21 @@ final class ActivityEngine {
     }
 
     /// Ends the current session by hand (menu action). Does not count as a break.
+    ///
+    /// Trimmed by the same rule as a break, which in practice takes off nothing:
+    /// the click that gets here is itself an HID event, so there is no grace
+    /// standing behind it.
     func resetSession() {
-        counters.longestSessionToday = max(counters.longestSessionToday, counters.continuousWorkSeconds)
-        counters.continuousWorkSeconds = 0
         let now = clock.nowSeconds()
+        let grace = min(creditedGrace(now: now), counters.continuousWorkSeconds)
+        counters.longestSessionToday = max(counters.longestSessionToday,
+                                           counters.continuousWorkSeconds - grace)
+        counters.continuousWorkSeconds = 0
+        trimToday(by: grace)
+        // A reset by hand is not a break and must not leave a summary behind.
+        clearBreakDisplay()
         tPrev = now
-        lPrev = now - idleSource.idleSeconds()
+        setLastInput(now - idleSource.idleSeconds(), now: now)
         onSignificantChange?()
         publish()
     }
@@ -245,14 +329,17 @@ final class ActivityEngine {
         guard lNow > since else { return false }
 
         let away = max(0, lNow - since)
+        // Read before the re-seed below wipes the two values it is derived from.
+        let grace = graceAtFreeze
         absentSince = nil
         absentSinceWall = nil
+        graceAtFreeze = 0
         absenceReasons.subtract(AbsenceReason.soft)
+        if away >= thresholds.realBreak { endSessionIfAny(trimming: grace) }
         // Re-seed rather than trusting a delta across the gap: after a wake,
         // the first idle reading may be anything at all.
         tPrev = now
-        lPrev = lNow
-        if away >= thresholds.realBreak { endSessionIfAny() }
+        setLastInput(lNow, now: now)
         rollDayIfNeeded()
         onSignificantChange?()
         return true
@@ -263,7 +350,7 @@ final class ActivityEngine {
     private func advance(now: Double, lNow rawLNow: Double) {
         guard now > tPrev else {
             tPrev = now
-            lPrev = max(lPrev, rawLNow)
+            setLastInput(max(lPrev, rawLNow), now: now)
             return
         }
         // The last-input instant can only move forward. Clamping absorbs the
@@ -276,6 +363,11 @@ final class ActivityEngine {
         let credit = ActivityAccounting.creditedSeconds(tPrev: tPrev, lPrev: lPrev,
                                                         tNow: now, lNow: lNow, pause: pause)
         let gap = ActivityAccounting.silentGap(lPrev: lPrev, lNow: lNow)
+        // Grace standing behind the *older* input — the one whose session is
+        // about to end. Both `endSessionIfAny` calls below are reached only once
+        // the silence has passed the break threshold, so this comes out as the
+        // full grace period.
+        let grace = min(pause, max(0, now - lPrev))
 
         if lNow > lPrev, gap >= thresholds.realBreak {
             // A break began *and ended* inside this window — the tick was late.
@@ -283,28 +375,106 @@ final class ActivityEngine {
             let graceTail = max(0, min(min(lPrev + pause, lNow), now) - tPrev)
             let fresh = max(0, credit - graceTail)
             counters.continuousWorkSeconds += graceTail
-            endSessionIfAny()
+            endSessionIfAny(trimming: grace)
             counters.continuousWorkSeconds += fresh
             onSignificantChange?()
         } else {
             counters.continuousWorkSeconds += credit
             if now - lNow >= thresholds.realBreak {
-                endSessionIfAny()
+                endSessionIfAny(trimming: grace)
             }
         }
 
-        addToDay(credit, windowSeconds: window)
-
+        // The markers move before the day is credited so that a roll landing in
+        // this window seeds the new day from the *current* input, not the stale
+        // one — and after the session ends, so `trimToday` still sees the day
+        // the trimmed grace belonged to.
         tPrev = now
-        lPrev = lNow
+        setLastInput(lNow, now: now)
+        addToDay(credit, windowSeconds: window)
     }
 
-    private func endSessionIfAny() {
+    /// Moves the last-input marker, keeping its wall-clock twin in step.
+    private func setLastInput(_ instant: Double, now: Double) {
+        lPrev = instant
+        lastInputWall = wallClock.now().addingTimeInterval(-(now - instant))
+        // An input after the break began is the proof that the user is back —
+        // the same proof `resolveAbsenceIfPossible` demands, applied in the one
+        // place every path moves the marker.
+        if let since = breakSince, instant > since + inputEpsilon {
+            endBreakDisplay(at: instant)
+        }
+    }
+
+    // MARK: Break display
+
+    /// Starts showing a break, anchored to the last real input.
+    ///
+    /// Called from two places that cannot be collapsed into one: `publish()`,
+    /// once the silence passes `pause` and the session is still alive, and
+    /// `endSessionIfAny`, where `lPrev` is still the pre-break input and which
+    /// is the only path a tick that arrives *after* the whole break takes.
+    private func beginBreakDisplay() {
+        guard breakSince == nil else { return }
+        breakSince = lPrev
+        breakEndedAt = nil
+        sessionBeforeBreak = counters.continuousWorkSeconds
+    }
+
+    /// Marks the break as over at the instant of the input that ended it, not at
+    /// the instant we noticed. A tick that arrives long after the user came back
+    /// then reports the break they actually took — and has already spent its
+    /// share of the linger, so a summary nobody can still act on never appears.
+    private func endBreakDisplay(at instant: Double) {
+        guard breakSince != nil, breakEndedAt == nil else { return }
+        breakEndedAt = instant
+    }
+
+    private func clearBreakDisplay() {
+        breakSince = nil
+        breakEndedAt = nil
+        sessionBeforeBreak = 0
+    }
+
+    /// Seconds of grace credited to the current session after the last real
+    /// input. Crediting stops at `absentSince` when the counter is frozen,
+    /// otherwise it is still running and the grace is however long the silence
+    /// has been, capped at the threshold.
+    private func creditedGrace(now: Double) -> Double {
+        absentSince != nil ? graceAtFreeze : min(thresholds.pause, max(0, now - lPrev))
+    }
+
+    /// Ends the session, rolled back to the last real input.
+    ///
+    /// The grace below the pause threshold is credited as work while the session
+    /// is alive — two minutes of reading is not a break — but once the silence
+    /// has proved to be a break, those minutes were not work after all. The
+    /// break itself is still booked on the pre-trim length, so a session made of
+    /// nothing but grace still counts as one break taken rather than none.
+    private func endSessionIfAny(trimming grace: Double) {
         guard counters.continuousWorkSeconds > 0 else { return }
-        counters.longestSessionToday = max(counters.longestSessionToday, counters.continuousWorkSeconds)
+        let trimmed = min(max(0, grace), counters.continuousWorkSeconds)
+        counters.longestSessionToday = max(counters.longestSessionToday,
+                                           counters.continuousWorkSeconds - trimmed)
+        // Before the counter goes, and in this order: `beginBreakDisplay` seeds
+        // the interrupted length from the live counter, and the honest — trimmed
+        // — figure overwrites it. A break already on display keeps its anchor.
+        beginBreakDisplay()
+        sessionBeforeBreak = counters.continuousWorkSeconds - trimmed
         counters.continuousWorkSeconds = 0
         counters.breaksToday += 1
+        trimToday(by: trimmed)
         onSignificantChange?()
+    }
+
+    /// Takes the same grace back out of the daily total.
+    ///
+    /// Skipped when the last input belongs to an earlier logical day: the grace
+    /// was credited to *that* day's total, which `rollDay` has already zeroed,
+    /// so subtracting here would eat unrelated time.
+    private func trimToday(by grace: Double) {
+        guard grace > 0, day.dayKey(for: lastInputWall) == counters.dayKey else { return }
+        counters.todayActiveSeconds = max(0, counters.todayActiveSeconds - grace)
     }
 
     private func addToDay(_ credit: Double, windowSeconds: Double) {
@@ -340,10 +510,14 @@ final class ActivityEngine {
     /// A session in flight carries into the new day, so it seeds the new day's
     /// longest rather than being discarded.
     private func rollDay(to key: String) {
+        // Seeded trimmed, because the `max` at the end of a session cannot pull
+        // an over-generous seed back down again.
+        let honest = counters.continuousWorkSeconds
+            - min(creditedGrace(now: clock.nowSeconds()), counters.continuousWorkSeconds)
         counters.dayKey = key
         counters.todayActiveSeconds = 0
         counters.breaksToday = 0
-        counters.longestSessionToday = counters.continuousWorkSeconds
+        counters.longestSessionToday = honest
         onSignificantChange?()
     }
 
@@ -351,6 +525,16 @@ final class ActivityEngine {
 
     private func publish() {
         let now = clock.nowSeconds()
+        // The break display is a timed state and this is the one place every
+        // path converges, so it begins and ends here rather than in any single
+        // caller. The alternative — a latch on the *transition* out of a break,
+        // in the HUD — cannot work: an absence that lasted all night is resolved
+        // and booked inside a single `tick()`, which no observer of transitions
+        // would ever see.
+        if let ended = breakEndedAt, now - ended >= thresholds.breakLinger {
+            clearBreakDisplay()
+        }
+
         let state: ActivityState
         if let since = absentSince {
             // An absence freezes the counter from its very first instant — the
@@ -370,13 +554,51 @@ final class ActivityEngine {
             }
         }
 
+        // `lPrev` stands still through a pause and through an absence alike, so
+        // one expression measures both. The `pause` threshold is what keeps a
+        // screen that blinked from putting a pill on screen: an absence freezes
+        // the counter from its first instant, but it is not yet worth showing.
+        let away = max(0, now - lPrev)
+        if breakEndedAt == nil, away >= thresholds.pause { beginBreakDisplay() }
+
+        let intensity = thresholds.intensity(forSession: counters.continuousWorkSeconds)
+        var breakElapsed: TimeInterval = 0
+        var interrupted: TimeInterval = 0
+        let presentation: HUDPresentation
+
+        if showsBreakTimer, let since = breakSince {
+            // Frozen at the moment of return, so the number read is the length
+            // of the break actually taken and not one still growing while the
+            // user types.
+            breakElapsed = max(0, (breakEndedAt ?? now) - since)
+            interrupted = sessionBeforeBreak
+            let kind: BreakKind
+            if breakEndedAt != nil {
+                kind = .returned
+            } else if screenIsOff {
+                kind = .screenOff
+            } else if state == .realBreak {
+                kind = .away
+            } else {
+                kind = .paused
+            }
+            presentation = .onBreak(kind)
+        } else if intensity > .hidden {
+            presentation = .session(intensity)
+        } else {
+            presentation = .hidden
+        }
+
         let next = EngineSnapshot(
             state: state,
             continuousWorkSeconds: counters.continuousWorkSeconds,
             todayActiveSeconds: counters.todayActiveSeconds,
             longestSessionToday: counters.longestSessionToday,
             breaksToday: counters.breaksToday,
-            intensity: thresholds.intensity(forSession: counters.continuousWorkSeconds)
+            intensity: intensity,
+            breakSeconds: breakElapsed,
+            sessionBeforeBreak: interrupted,
+            presentation: presentation
         )
         guard next != snapshot else { return }
         snapshot = next

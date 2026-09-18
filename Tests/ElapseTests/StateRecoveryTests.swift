@@ -135,6 +135,27 @@ struct StateRecoveryTests {
         #expect(abs((late?.continuousWorkSeconds ?? 0) - 1900) < 1e-6)
     }
 
+    /// The grace is credited to a living session, so a session that turns out to
+    /// be over must give it back — the same rollback the running engine does.
+    @Test("A dropped session is recorded without the grace it was still counting")
+    func droppedSessionIsTrimmedToTheLastInput() {
+        let restored = restore(stored(gap: 600, idleAtSnapshot: 90), idle: 5)
+        #expect(restored?.continuousWorkSeconds == 0)
+        #expect(restored?.longestSessionToday == 1710)   // 1800 less the 90 of grace
+        #expect(restored?.todayActiveSeconds == 7110)
+    }
+
+    /// The counter froze when the lid came down, so the trim is measured to
+    /// *that* instant rather than to the snapshot: anything after it was never
+    /// credited and must not be taken away twice.
+    @Test("A session dropped by a long absence is trimmed to where the counter froze")
+    func absenceDroppedSessionIsTrimmedAtTheFreeze() {
+        let restored = restore(stored(gap: 30, idleAtSnapshot: 400, awayAfter: -350), idle: 1)
+        #expect(restored?.continuousWorkSeconds == 0)
+        #expect(restored?.longestSessionToday == 1750)   // 1800 less the 50 credited by then
+        #expect(restored?.todayActiveSeconds == 7150)
+    }
+
     /// Pins the reason the field is Optional: synthesised `Codable` decodes a
     /// missing key as `nil`, so a file written before it existed still loads at
     /// schema 1 instead of throwing away the day.

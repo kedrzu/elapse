@@ -12,24 +12,22 @@ struct TimeFormatterTests {
         #expect(f.session(3599) == "59:59")
     }
 
-    @Test("Past an hour the seconds stop and an h takes over from the colon")
+    /// A live counter stays a clock all the way up: the hours are one more
+    /// field, not a change of notation.
+    @Test("Past an hour the clock grows a field and keeps ticking")
     func sessionPastAnHour() {
         let f = TimeFormatter()
-        #expect(f.session(3600) == "1h00")
-        #expect(f.session(3877) == "1h04")
-        #expect(f.session(9000) == "2h30")
-    }
-
-    @Test("Seconds can be kept past the hour for those who want them")
-    func sessionWithSecondsForever() {
-        let f = TimeFormatter(showSeconds: true, keepSecondsPastHour: true)
+        #expect(f.session(3600) == "1:00:00")
         #expect(f.session(3877) == "1:04:37")
+        #expect(f.session(9000) == "2:30:00")
+        #expect(f.session(36000) == "10:00:00")
     }
 
-    @Test("Seconds can be turned off entirely")
+    @Test("Without seconds the clock loses its last field, not its shape")
     func sessionWithoutSeconds() {
         let f = TimeFormatter(showSeconds: false)
         #expect(f.session(3133) == "52m")
+        #expect(f.session(3877) == "1:04")
     }
 
     @Test("A daily total below a minute is hidden rather than shown as zero")
@@ -42,23 +40,17 @@ struct TimeFormatterTests {
     func todayZeroPads() {
         let f = TimeFormatter()
         #expect(f.today(2820) == "47m")
-        #expect(f.today(15120) == "4h12")
-        #expect(f.today(14820) == "4h07")   // not 4h7
+        #expect(f.today(15120) == "4h 12m")
+        #expect(f.today(14820) == "4h 07m")   // not 4h 7m
     }
 
     @Test("The width template replaces digits so same-shaped values measure alike")
     func widthTemplate() {
         #expect(TimeFormatter.widthTemplate(for: "52:13") == "00:00")
-        #expect(TimeFormatter.widthTemplate(for: "4h07") == "0h00")
-        #expect(TimeFormatter.widthTemplate(for: "10h05") == "00h00")
+        #expect(TimeFormatter.widthTemplate(for: "1:04:37") == "0:00:00")
+        #expect(TimeFormatter.widthTemplate(for: "4h 07m") == "0h 00m")
+        #expect(TimeFormatter.widthTemplate(for: "10h 05") == "00h 00")
         #expect(TimeFormatter.widthTemplate(for: "47m") == "00m")
-    }
-
-    @Test("The formatter knows when a one-second tick is worth taking")
-    func tickNeed() {
-        let f = TimeFormatter()
-        #expect(f.sessionChangesEverySecond(at: 100))
-        #expect(!f.sessionChangesEverySecond(at: 3600))
     }
 
     @Test("The menu bar counter is minutes only, and shows zero rather than nothing")
@@ -73,13 +65,27 @@ struct TimeFormatterTests {
         #expect(TimeFormatter.compact(14820) == "4h07")   // not 4h7
     }
 
-    /// The trap the static method exists to avoid: `session` consults
-    /// `keepSecondsPastHour` before `showSeconds`, so turning seconds off is not
-    /// enough on its own to keep a ticking digit out of the menu bar.
-    @Test("The menu bar counter ignores the seconds settings entirely")
+    /// The trap the static method exists to avoid. The HUD's counters tick in
+    /// seconds by default; the menu bar is the one strip of screen the eye keeps
+    /// returning to, and a digit changing there once a second is exactly the
+    /// pull this app is built not to exert.
+    @Test("The menu bar counter ignores the seconds setting entirely")
     func compactIgnoresSecondsSettings() {
-        let loud = TimeFormatter(showSeconds: false, keepSecondsPastHour: true)
-        #expect(loud.session(3877) == "1:04:37")
+        #expect(TimeFormatter().session(3877) == "1:04:37")
         #expect(TimeFormatter.compact(3877) == "1h04")
+    }
+
+    /// One grammar for both numbers: the break sits directly above the session
+    /// it interrupted, and a second grammar would read as a second kind of
+    /// quantity. Colour and glyph tell them apart, not punctuation.
+    @Test("A break reads with the same grammar as a session")
+    func breakElapsed() {
+        let f = TimeFormatter()
+        #expect(f.breakElapsed(0) == "0:00")
+        #expect(f.breakElapsed(754) == "12:34")
+        #expect(f.breakElapsed(36000) == "10:00:00")
+
+        let quiet = TimeFormatter(showSeconds: false)
+        #expect(quiet.breakElapsed(754) == "12m")
     }
 }

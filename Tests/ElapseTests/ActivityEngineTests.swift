@@ -25,18 +25,24 @@ struct ActivityEngineTests {
         #expect(h.counters.continuousWorkSeconds == 120)   // frozen at the grace limit
     }
 
-    @Test("A real break resets the session but leaves the daily total alone")
-    func realBreakResetsSessionOnly() {
+    /// The grace is a kindness to a session still running, not a bonus to the
+    /// length it is remembered by: once the silence has proved to be a break,
+    /// the session is rolled back to the last real input.
+    @Test("A real break rolls the session back to the last input, in the day's total too")
+    func realBreakTrimsTheGrace() {
         let h = Harness()
+        h.work(600)
         h.step(119, idleAfter: 119)
         h.step(2, idleAfter: 121)
+        #expect(h.counters.continuousWorkSeconds == 720)   // 600 of work, 120 of grace
+
         h.step(180, idleAfter: 301)
 
         #expect(h.snapshot.state == .realBreak)
         #expect(h.counters.continuousWorkSeconds == 0)
         #expect(h.counters.breaksToday == 1)
-        #expect(h.counters.longestSessionToday == 120)
-        #expect(h.counters.todayActiveSeconds == 120)      // untouched by the break
+        #expect(h.counters.longestSessionToday == 600)
+        #expect(h.counters.todayActiveSeconds == 600)
     }
 
     @Test("Returning within the break threshold resumes the same session")
@@ -74,28 +80,43 @@ struct ActivityEngineTests {
         h.step(400, idleAfter: 1)
 
         #expect(h.counters.breaksToday == 1)
-        #expect(h.counters.longestSessionToday == 720)          // 600 + 120 of grace
+        #expect(h.counters.longestSessionToday == 600)          // the grace is trimmed off
         #expect(abs(h.counters.continuousWorkSeconds - 1) < 1e-6)
-        #expect(abs(h.counters.todayActiveSeconds - 721) < 1e-6)
+        #expect(abs(h.counters.todayActiveSeconds - 601) < 1e-6)
     }
 
     // MARK: Intensity
 
-    @Test("The HUD stays hidden until the whisper threshold, then steps up")
+    @Test("The HUD stays hidden until the threshold, then arrives whole")
     func intensityProgression() {
         let h = Harness()
         #expect(h.snapshot.intensity == .hidden)
-        h.work(2399)
+        h.work(2699)
         #expect(h.snapshot.intensity == .hidden)
+        #expect(!h.snapshot.shouldShowHUD)
         h.work(1)
-        #expect(h.snapshot.intensity == .whisper)
-        h.work(300)
         #expect(h.snapshot.intensity == .normal)
         #expect(h.snapshot.shouldShowHUD)
         h.work(900)
         #expect(h.snapshot.intensity == .elevated)
         h.work(900)
         #expect(h.snapshot.intensity == .insistent)
+    }
+
+    /// The settings minimum. While the HUD arrived early, this threshold made
+    /// `hudShow - 5 min` clamp to zero, so a session of zero seconds already
+    /// counted as visible and the pill never left the screen — including during
+    /// breaks, when the counter is zero too.
+    @Test("A five-minute threshold does not pin the HUD on screen")
+    func aFiveMinuteSettingDoesNotPinTheHUDOnScreen() {
+        var t = Thresholds()
+        t.hudShow = 300
+        let h = Harness(thresholds: t)
+        #expect(!h.snapshot.shouldShowHUD)
+        h.work(299)
+        #expect(!h.snapshot.shouldShowHUD)
+        h.work(1)
+        #expect(h.snapshot.intensity == .normal)
     }
 
     // MARK: Absence
@@ -167,6 +188,26 @@ struct ActivityEngineTests {
         h.idle.idle = 400
         h.engine.tick()
 
+        #expect(h.counters.longestSessionToday == 600)
+        #expect(h.counters.todayActiveSeconds == 600)
+    }
+
+    /// The trim is not a flat two minutes: an absence freezes the counter where
+    /// it stands, so only the grace it had actually credited by then comes back
+    /// off. Trimming the whole period here would steal a minute of real work.
+    @Test("An absence trims only the grace it had credited before it froze")
+    func absenceTrimsOnlyTheGraceItCredited() {
+        let h = Harness()
+        h.work(600)
+        h.step(60, idleAfter: 60)                     // a minute of grace, still counting
+        #expect(h.counters.continuousWorkSeconds == 660)
+
+        h.engine.setAbsence(.systemSleep, true)       // the lid comes down
+        h.skip(400)
+        h.idle.idle = 460
+        h.engine.tick()
+
+        #expect(h.counters.breaksToday == 1)
         #expect(h.counters.longestSessionToday == 600)
         #expect(h.counters.todayActiveSeconds == 600)
     }
@@ -410,17 +451,32 @@ struct ActivityEngineTests {
         #expect(h.engine.suggestedInterval == 60)      // the break is booked; nothing left to time
     }
 
-    /// With the pill on screen a dropped wake notification would leave a frozen
-    /// clock in the corner, so the wait is capped however far away the break is.
-    @Test("The absence wakeup is capped while the HUD is up")
-    func absenceWakeupIsCappedWhileTheHUDIsUp() {
+    /// The cap is for one hazard only: a wake notification that never arrives
+    /// leaves the absence standing with no reason behind it, and the pill sits
+    /// there showing a clock that has stopped. Keep waking, so it unfreezes.
+    @Test("An absence with no reason still standing keeps waking")
+    func absenceWithoutAStandingReasonKeepsWaking() {
         let h = Harness()
         h.work(2700)
         h.engine.setAbsence(.systemSleep, true)
+        h.engine.setAbsence(.systemSleep, false)   // the wake lands; no input follows
         h.engine.tick()
 
         #expect(h.snapshot.shouldShowHUD)
         #expect(h.engine.suggestedInterval == 60)
+    }
+
+    /// The other half of the same predicate: with the screen actually off there
+    /// is no frozen clock for anyone to see, and a lid shut overnight would
+    /// spend six hundred wakeups proving it.
+    @Test("A break behind a dark screen stays lazy")
+    func darkScreenAbsenceStaysLazy() {
+        let h = Harness()
+        h.work(2700)
+        h.engine.setAbsence(.displaySleep, true)
+        h.engine.tick()
+
+        #expect(h.engine.suggestedInterval == 300)
     }
 
     /// Uptime deadlines stand still while the machine is asleep, so a long wait
@@ -456,10 +512,144 @@ struct ActivityEngineTests {
     @Test("The last wake before the HUD appears is timed to the exact second")
     func wakeIsPredicted() {
         let h = Harness()
-        h.work(2395)                                  // five seconds short of whisper
+        h.work(2695)                                  // five seconds short of the threshold
         #expect(abs(h.engine.suggestedInterval - 5) < 1e-6)
 
-        h.work(305)                                   // HUD is up now
+        h.work(5)                                     // HUD is up now
         #expect(h.engine.suggestedInterval == 1)
+    }
+
+    // MARK: Break display
+
+    /// Shown after a ten-minute session, which never came near the threshold:
+    /// "how long have I been up?" is a question a short session raises just as
+    /// often as a long one.
+    @Test("A break appears the moment the counter freezes, session or no session")
+    func aBreakAppearsWhenTheCounterFreezes() {
+        let h = Harness()
+        h.work(600)
+        #expect(!h.snapshot.shouldShowHUD)
+
+        h.step(120, idleAfter: 120)
+        #expect(h.presentation == .onBreak(.paused))
+        #expect(abs(h.snapshot.breakSeconds - 120) < 1e-6)
+        #expect(h.snapshot.continuousWorkSeconds > 0)     // the session is still alive
+    }
+
+    @Test("Past the break threshold the session closes but the counter stays on screen")
+    func aRealBreakKeepsTheCounterOnScreen() {
+        let h = Harness()
+        h.work(600)
+        h.step(120, idleAfter: 120)
+        h.step(180, idleAfter: 300)
+
+        #expect(h.presentation == .onBreak(.away))
+        #expect(abs(h.snapshot.breakSeconds - 300) < 1e-6)
+        #expect(h.snapshot.continuousWorkSeconds == 0)
+        // The interrupted session, trimmed of the grace it was still counting.
+        #expect(abs(h.snapshot.sessionBeforeBreak - 600) < 1e-6)
+
+        h.step(60, idleAfter: 360)
+        #expect(h.presentation == .onBreak(.away))
+        #expect(abs(h.snapshot.breakSeconds - 360) < 1e-6)
+    }
+
+    @Test("A break on a quiet keyboard ticks every second")
+    func aLiveBreakTicksEverySecond() {
+        let h = Harness()
+        h.work(600)
+        h.step(300, idleAfter: 300)
+        #expect(h.engine.suggestedInterval == 1)
+    }
+
+    @Test("With seconds switched off the break counter wakes on the minute")
+    func aLiveBreakWakesOnTheMinute() {
+        let h = Harness()
+        h.engine.displayGranularity = 60
+        h.work(600)
+        h.step(300, idleAfter: 300)
+        h.step(5, idleAfter: 305)
+        #expect(abs(h.engine.suggestedInterval - 55) < 1e-6)
+    }
+
+    @Test("A break behind a dark screen does not tick")
+    func aBreakBehindADarkScreenDoesNotTick() {
+        let h = Harness()
+        h.work(2700)
+        h.engine.setAbsence(.displaySleep, true)
+        h.skip(400)
+        h.observe(idleAfter: 400)
+
+        #expect(h.presentation == .onBreak(.screenOff))
+        #expect(h.engine.suggestedInterval == 60)
+    }
+
+    @Test("The summary lingers after the user returns, then goes")
+    func theSummaryLingersAfterTheUserReturns() {
+        let h = Harness()
+        h.work(600)
+        h.step(300, idleAfter: 300)
+        h.step(1, idleAfter: 0)
+
+        #expect(h.presentation == .onBreak(.returned))
+        // Frozen at the instant of the input that ended it — 300s of silence
+        // plus the second it took to come back — not still growing while they type.
+        #expect(abs(h.snapshot.breakSeconds - 301) < 1e-6)
+        #expect(abs(h.snapshot.continuousWorkSeconds - 0) < 1e-6)
+
+        h.step(8, idleAfter: 0)
+        #expect(h.presentation == .hidden)
+        #expect(h.snapshot.breakSeconds == 0)
+    }
+
+    /// The case the whole design exists for. The absence is resolved, booked and
+    /// closed inside a single `tick()`, so anything watching for a *transition*
+    /// out of a break would see nothing at all — exactly when "you were away
+    /// nine hours" is worth saying.
+    @Test("An absence nobody ticked through is still shown on the first keypress")
+    func anOvernightAbsenceIsShownOnReturn() {
+        let h = Harness()
+        h.work(2700)
+        h.engine.setAbsence(.systemSleep, true)
+        h.skip(10 * 3600)
+        h.observe(idleAfter: 0)
+
+        #expect(h.presentation == .onBreak(.returned))
+        #expect(abs(h.snapshot.breakSeconds - 10 * 3600) < 1e-6)
+        #expect(abs(h.snapshot.sessionBeforeBreak - 2700) < 1e-6)
+    }
+
+    @Test("One late tick across a break shows the summary, not a live counter")
+    func aLateTickShowsTheSummary() {
+        let h = Harness()
+        h.work(2700)
+        h.step(400, idleAfter: 1)
+
+        #expect(h.presentation == .onBreak(.returned))
+        #expect(abs(h.snapshot.breakSeconds - 399) < 1e-6)
+        #expect(abs(h.snapshot.sessionBeforeBreak - 2700) < 1e-6)
+    }
+
+    @Test("A reset by hand is not a break and leaves no summary")
+    func aManualResetShowsNoBreak() {
+        let h = Harness()
+        h.work(2700)
+        h.engine.resetSession()
+
+        #expect(h.presentation == .hidden)
+        #expect(h.counters.breaksToday == 0)
+    }
+
+    /// Switched off, the break is still counted — only the pill is suppressed.
+    @Test("Switching the break timer off restores the old silence")
+    func theBreakTimerCanBeSwitchedOff() {
+        let h = Harness()
+        h.engine.showsBreakTimer = false
+        h.work(600)
+        h.step(300, idleAfter: 300)
+
+        #expect(h.presentation == .hidden)
+        #expect(h.snapshot.breakSeconds == 0)
+        #expect(h.counters.breaksToday == 1)
     }
 }

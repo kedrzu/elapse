@@ -27,7 +27,7 @@ final class HUDController: NSObject, HUDPanelDelegate {
     private let settings: Settings
 
     private var isVisible = false
-    private var intensity: HUDIntensity = .hidden
+    private var presentation: HUDPresentation = .hidden
     private var hiddenUntilNextSession = false
 
     private var hoverTimer: DispatchSourceTimer?
@@ -63,52 +63,51 @@ final class HUDController: NSObject, HUDPanelDelegate {
             object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.reanchor() }
             }
+
+        // Reduce Transparency and Increase Contrast can be switched on while the
+        // app is running, and both change what the pill is made of. Without this
+        // the setting only takes effect at the next launch, which is a strange
+        // thing for an accessibility control to do.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification,
+            object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshMaterial() }
+            }
     }
 
     // MARK: Content
 
     func apply(_ snapshot: EngineSnapshot, formatter: TimeFormatter) {
-        let target = hiddenUntilNextSession && snapshot.shouldShowHUD ? .hidden : snapshot.intensity
-        if !snapshot.shouldShowHUD { hiddenUntilNextSession = false }
+        // The latch holds through a break as well: the break belongs to the
+        // session the user asked to be left alone about. It lifts when the
+        // engine itself has nothing left to say.
+        let target: HUDPresentation = hiddenUntilNextSession ? .hidden : snapshot.presentation
+        if snapshot.presentation == .hidden { hiddenUntilNextSession = false }
 
-        let session = formatter.session(snapshot.continuousWorkSeconds)
-        // The whisper tier shows the bare session time only: a number barely
-        // there, becoming readable rather than appearing from nothing.
-        let today = (target > .whisper && settings.showTodayTotal)
-            ? formatter.today(snapshot.todayActiveSeconds) : nil
-
-        let model = HUDContentView.Model(
-            session: session,
-            today: today,
-            fontSize: fontSize(for: target),
-            weight: weight(for: target))
-
-        let resized = content.update(model)
-        if resized { resizeToFit(animated: isVisible) }
-
-        setIntensity(target)
-    }
-
-    private func fontSize(for intensity: HUDIntensity) -> CGFloat {
-        let base = CGFloat(settings.fontSize)
-        return intensity >= .elevated ? base + 1 : base
-    }
-
-    private func weight(for intensity: HUDIntensity) -> NSFont.Weight {
-        switch intensity {
-        case .hidden, .whisper: return .medium
-        case .normal:           return .semibold
-        case .elevated:         return .semibold
-        case .insistent:        return .bold
+        // Nothing is rebuilt on the way out. The pill takes most of a second
+        // to fade, and swapping its contents mid-fade is a visible flicker at
+        // the one moment nothing should be drawing the eye.
+        if let model = HUDModel(scale: CGFloat(settings.fontSize),
+                                showsTodayTotal: settings.showTodayTotal)
+            .build(snapshot, presentation: target, formatter: formatter) {
+            render(model)
         }
+
+        setPresentation(target)
+    }
+
+    private func render(_ model: HUDContentView.Model) {
+        let tintChanged = model.tint != content.model.tint
+        if content.update(model) { resizeToFit(animated: isVisible) }
+        if tintChanged { panel.glassHost?.setTint(model.tint, animated: isVisible) }
     }
 
     // MARK: Visibility
 
-    private func setIntensity(_ new: HUDIntensity) {
-        guard new != intensity else { return }
+    private func setPresentation(_ new: HUDPresentation) {
+        guard new != presentation else { return }
         let wasVisible = isVisible
-        intensity = new
+        presentation = new
 
         if new == .hidden {
             hide()
@@ -128,7 +127,17 @@ final class HUDController: NSObject, HUDPanelDelegate {
 
     /// The wake boost is folded in here so hovering never fights the tier.
     private var displayAlpha: Double {
-        min(1.0, intensity.alpha + (isInteractive ? wakeAlphaBoost : 0))
+        min(1.0, tierAlpha + (isInteractive ? wakeAlphaBoost : 0))
+    }
+
+    /// A break speaks at the same volume as a session that has just arrived: it
+    /// is information, not escalation, and has no ramp of its own.
+    private var tierAlpha: Double {
+        switch presentation {
+        case .hidden:            return HUDIntensity.hidden.alpha
+        case .session(let tier): return tier.alpha
+        case .onBreak:           return HUDIntensity.normal.alpha
+        }
     }
 
     private func show() {
@@ -173,7 +182,7 @@ final class HUDController: NSObject, HUDPanelDelegate {
     /// Menu action: stand down until the current session ends.
     func hideUntilNextSession() {
         hiddenUntilNextSession = true
-        setIntensity(.hidden)
+        setPresentation(.hidden)
     }
 
     // MARK: The breath
@@ -181,7 +190,7 @@ final class HUDController: NSObject, HUDPanelDelegate {
     private func updateBreathTimer() {
         breathTimer?.invalidate()
         breathTimer = nil
-        guard intensity == .insistent,
+        guard case .session(.insistent) = presentation,
               !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
         // One slow alpha ramp every five minutes. No scale component: it is
         // meant to be felt peripherally, not seen.
@@ -372,8 +381,11 @@ final class HUDController: NSObject, HUDPanelDelegate {
     @objc private func menuSettings() { onRequestSettings?() }
     @objc private func menuQuit() { onRequestQuit?() }
 
-    /// Called when the reduce-effects setting changes.
+    /// Called when the reduce-effects setting changes, and when the system's
+    /// own accessibility display options do.
     func refreshMaterial() {
         panel.glassHost?.refreshMaterial()
+        content.invalidateSymbols()
+        resizeToFit(animated: false)
     }
 }
