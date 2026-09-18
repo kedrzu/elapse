@@ -36,6 +36,10 @@ idle ≥ REAL_BREAK_THRESHOLD        → REAL_BREAK   continuousWorkTime = 0, HU
 pierwszy input po REAL_BREAK       → nowa sesja od zera, automatycznie
 ```
 
+Dowiedziona nieobecność (sen systemu, sen ekranu, ekran blokady, przełączenie użytkownika) wchodzi
+od razu w `SHORT_IDLE`, z pominięciem karencji `IDLE_PAUSE`, i przechodzi w `REAL_BREAK` po tym samym
+progu `REAL_BREAK_THRESHOLD`. Szczegóły w §10.
+
 Progi konfigurowalne. Domyślnie 120 s i 300 s.
 
 **Dlaczego dwa progi**: 2 minuty bez klawiatury to często czytanie dokumentu — uznanie tego za przerwę
@@ -65,7 +69,9 @@ Progresja intensywności (po MVP): 40–45 min bardzo subtelny → 45–60 norma
 60–75 większa opacity / mocniejszy font → >75 dodatkowo krótka, delikatna animacja.
 
 **Zakazane**: fullscreen overlay, okna modalne, wymuszony countdown przerwy, „Skip break”,
-blokowanie inputu, konieczność kliknięcia czegokolwiek, poleganie na menu barze (bywa ukryty).
+blokowanie inputu, konieczność kliknięcia czegokolwiek, uzależnienie od menu baru — pasek bywa
+ukryty (auto-hide, notch, pełny ekran), więc cokolwiek pokazuje, jest dodatkiem do HUD, a nigdy
+jedynym kanałem.
 
 ## 5. Dane i prywatność
 
@@ -163,12 +169,43 @@ najmocniej wtedy, gdy sesja jest najdłuższa i najbardziej zależy nam na spoko
 
 **Doba zaczyna się o 4:00**, nie o północy — inaczej sesja po północy traci sumę dzienną w środku pracy.
 
-**Uśpienie ekranu liczy się natychmiast jako przerwa.** Zwykła logika idle złapałaby to i tak w ciągu
-5 minut; jawna obsługa czyni poprawnymi także te pierwsze 5 minut, w kierunku zachowawczym.
+**Uśpienie ekranu zatrzymuje licznik natychmiast, ale przerwą staje się dopiero po `REAL_BREAK`.**
+Pierwotnie było „natychmiast jako przerwa" i to było za ostre: zamknięcie pokrywy na minutę, żeby
+przesiąść się na inne krzesło, kasowało sesję. Nieobecność podlega więc tej samej logice czasowej co
+cisza na klawiaturze — z jedną różnicą: karencja `IDLE_PAUSE` się nie rozciąga, bo dwie minuty
+łaskawości są dla kogoś, kto czyta przy biurku, a nie dla zamkniętego laptopa.
 
-**Menu bar jednak istnieje** — jako furtka do ustawień, nigdy jako nośnik czasu. Zasada „menu bar nie
-niesie informacji” zostaje nienaruszona. Dochodzą dwie inne drogi: prawy klik na HUD i ponowne
-uruchomienie aplikacji (reopen otwiera ustawienia).
+**Nieobecność kończy pierwszy input, nie notyfikacja wybudzenia.** `willSleep`/`didWake` i
+`screensDidSleep`/`screensDidWake` nie mają odpytywanego odpowiednika, więc wiara w nie bez końca
+znaczy, że jedno zgubione wybudzenie zamraża licznik do restartu aplikacji — a dark wake, który
+generuje notyfikacje bez żadnego inputu, cofałby odliczanie 5 minut. Dlatego sen systemu i sen ekranu
+tylko *zaczynają* nieobecność; podtrzymują ją wyłącznie ekran blokady i stan konsoli, czytane z sesji
+okienkowej przy każdym ticku. Wyjątek od reguły „input dowodzi obecności": gdy trzyma nas twardy
+powód, input to hasło na ekranie blokady albo pisanie drugiego użytkownika, więc nie dowodzi niczego.
+
+**Stanu pokrywy nie czytamy.** `screensDidSleep` leci tylko wtedy, gdy zasypiają wszystkie ekrany,
+a `willSleep` w trybie clamshell nie leci wcale — więc praca z zamkniętą pokrywą na monitorze
+zewnętrznym liczy się dalej i tak ma być. `AppleClamshellState` byłby prawdziwy dokładnie wtedy, gdy
+użytkownik normalnie pracuje.
+
+**Jedno wybudzenie zamiast odpytywania.** W nieobecności licznik stoi i nic nie może go ruszyć aż do
+progu przerwy, więc scheduler prosi o dokładnie jeden tick — w tym momencie. Timer nigdy nie jest
+źródłem prawdy: deadline'y `DispatchTime` stoją podczas snu, więc długie czekania idą na zegar
+ścienny, a i tak każdy tick przelicza różnicę z `CLOCK_MONOTONIC_RAW`.
+
+**Menu bar niesie czas, ale go nie zastępuje.** Pierwotna zasada brzmiała „menu bar jest furtką do
+ustawień, nigdy nośnikiem czasu”; ustąpiła, bo licznik obok ikony nie kosztuje ani jednego wybudzenia
+ponad te, które i tak bierzemy — piętnastosekundowy takt docinamy tylko do granicy pełnej minuty,
+a piętnaście dzieli sześćdziesiąt — a odpowiada na pytanie „ile już przy tym siedzę?” przez całą
+godzinę, zanim HUD ma cokolwiek do powiedzenia. Granulacja jest minutowa i tylko minutowa, niezależnie
+od ustawienia sekund w HUD: migająca cyfra sekund w pasku, do którego oko wraca setki razy dziennie,
+byłaby dokładnie tym rozpraszaczem, którego cała aplikacja unika. Licznik jest obecny zawsze, także
+w przerwie (`0m`) — znikający tekst przesuwałby wszystkie pozostałe ikony paska w bok i z powrotem.
+Kliknięcie pokazuje dwie liczby, sesję i sumę dzienną, przeliczane w chwili otwarcia menu, bo przy
+ukrytym HUD ostatni odczyt bywa piętnaście sekund stary. Zasada „nie polegamy na menu barze” zostaje
+nienaruszona: pasek bywa ukryty, więc HUD pozostaje jedynym gwarantowanym kanałem, a sam licznik da
+się wyłączyć jednym przełącznikiem. Do ustawień nadal prowadzą trzy drogi: menu paska, prawy klik na
+HUD i ponowne uruchomienie aplikacji (reopen otwiera ustawienia).
 
 **Dwa strażniki obecności, których specyfikacja nie przewidywała, a które okazały się obowiązkowe:**
 ekran blokady (wpisanie hasła to input HID, więc zerowałoby bezczynność) oraz przełączenie użytkownika

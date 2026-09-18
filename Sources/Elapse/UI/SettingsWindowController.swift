@@ -84,7 +84,10 @@ private struct SettingsView: View {
 
             Section("General") {
                 Toggle("Show menu bar item", isOn: $settings.showMenuBarItem)
-                    .help("A handle for reaching these settings. It never shows the timer.")
+                    .help("A handle for reaching these settings, and the session counter.")
+                Toggle("Show time in menu bar", isOn: $settings.showMenuBarTime)
+                    .disabled(!settings.showMenuBarItem)
+                    .help("Minutes only, never seconds: the menu bar is the one strip of screen the eye keeps returning to. Click the icon for today's total as well.")
                 Toggle("Launch at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in
                         do {
@@ -122,6 +125,7 @@ private struct SettingsView: View {
         .onChange(of: settings.dayStartHour) { _, _ in onChange() }
         .onChange(of: settings.reduceEffects) { _, _ in onChange() }
         .onChange(of: settings.showMenuBarItem) { _, _ in onChange() }
+        .onChange(of: settings.showMenuBarTime) { _, _ in onChange() }
         .onChange(of: settings.fontSize) { _, _ in onChange() }
         .onChange(of: settings.showSeconds) { _, _ in onChange() }
         .onChange(of: settings.keepSecondsPastHour) { _, _ in onChange() }

@@ -36,6 +36,22 @@ final class TickScheduler {
         fire()
     }
 
+    /// Re-arm at the current interval without ticking. Used when something has
+    /// changed what the *next* wakeup should be but there is nothing to
+    /// recompute now — going to sleep with a one-second timer armed, say.
+    func reschedule() {
+        guard timer != nil else { return }
+        schedule(after: interval())
+    }
+
+    /// Long waits go on the wall clock so that sleeping for an hour does not
+    /// postpone them by an hour: `DispatchTime` deadlines are uptime-based and
+    /// stand still while the machine is asleep. This is a latency choice and
+    /// nothing more — wall deadlines are no more immune to an NTP step than
+    /// uptime ones, so correctness stays where it belongs, in the engine's
+    /// monotonic arithmetic.
+    static func usesWallDeadline(for delay: TimeInterval) -> Bool { delay > 60 }
+
     private func fire() {
         onTick()
         schedule(after: interval())
@@ -44,8 +60,13 @@ final class TickScheduler {
     private func schedule(after delay: TimeInterval) {
         timer?.cancel()
         let t = DispatchSource.makeTimerSource(queue: .main)
-        let leeway = min(5.0, max(0.1, delay * 0.2))
-        t.schedule(deadline: .now() + max(0, delay), leeway: .milliseconds(Int(leeway * 1000)))
+        let d = max(0, delay)
+        let leeway = DispatchTimeInterval.milliseconds(Int(min(15.0, max(0.1, d * 0.2)) * 1000))
+        if TickScheduler.usesWallDeadline(for: d) {
+            t.schedule(wallDeadline: .now() + d, leeway: leeway)
+        } else {
+            t.schedule(deadline: .now() + d, leeway: leeway)
+        }
         t.setEventHandler { [weak self] in
             MainActor.assumeIsolated { self?.fire() }
         }

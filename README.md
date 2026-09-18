@@ -53,10 +53,23 @@ zmiany strefy czasowej i DST nie mogą zaburzyć liczników.
 
 ### Kiedy Elapse przestaje liczyć
 
-Poza zwykłą bezczynnością sesję kończy każde zdarzenie, które dowodzi nieobecności: sen systemu, sen
-ekranu, zablokowany ekran i przełączenie na innego użytkownika. To nie są dodatki — licznik idle jest
-**systemowy**, więc bez strażnika konsoli pisanie drugiej osoby dopisywałoby się do Twojego czasu,
-a wpisanie hasła na ekranie blokady zerowałoby bezczynność.
+Poza zwykłą bezczynnością licznik **zamraża natychmiast** każde zdarzenie, które dowodzi
+nieobecności: sen systemu, sen ekranu, zablokowany ekran i przełączenie na innego użytkownika.
+Natychmiast, bo dwuminutowa karencja jest dla kogoś, kto czyta przy biurku, a nie dla zamkniętej
+pokrywy. **Przerwą** taka nieobecność staje się dopiero po tych samych 5 minutach co cisza na
+klawiaturze — zamknięcie laptopa na minutę, żeby przesiąść się na inne krzesło, to nie jest przerwa.
+
+To nie są dodatki — licznik idle jest **systemowy**, więc bez strażnika konsoli pisanie drugiej osoby
+dopisywałoby się do Twojego czasu, a wpisanie hasła na ekranie blokady zerowałoby bezczynność.
+
+Nieobecność kończy dopiero **pierwszy input**, nie sama notyfikacja wybudzenia. Dzięki temu czas
+liczy się tą samą arytmetyką co przy zwykłej bezczynności, dark wake nie cofa odliczania przerwy,
+a zgubiona notyfikacja `didWake` nie potrafi zamrozić licznika na stałe. Sen systemu i sen ekranu
+nie mają odpytywanego odpowiednika, więc same z siebie nie podtrzymują nieobecności — robią to
+tylko ekran blokady i stan konsoli, czytane z sesji okienkowej przy każdym ticku.
+
+Zamknięta pokrywa z podpiętym monitorem zewnętrznym nie generuje żadnego z tych zdarzeń i **słusznie
+liczy się dalej** — wtedy po prostu pracujesz na drugim ekranie.
 
 ## HUD
 
@@ -99,6 +112,7 @@ kształtu — pigułka nie może zmienić szerokości, gdy liczby się przewijaj
 | Sekundy | tak, do godziny |
 | Suma dzienna | tak |
 | Ikona w menu barze | tak |
+| Czas w menu barze | tak, w minutach |
 | Start przy logowaniu | do włączenia ręcznie |
 
 Doba zaczyna się o 4:00, a nie o północy — inaczej sesja trwająca po północy miałaby wyzerowaną sumę
@@ -108,7 +122,9 @@ dzienną w środku pracy.
 
 Trzy drogi, bo apka nie ma ikony w Docku, a menu bar bywa ukryty:
 
-1. **ikona w menu barze** — statyczna, **nigdy nie pokazuje licznika**; jest wyłącznie uchwytem,
+1. **ikona w menu barze** — obok glifu widać czas bieżącej sesji w minutach (`12m`, `1h23`),
+   a po kliknięciu także sumę dzienną; minuty, **nigdy sekundy** — pasek menu to nie miejsce na
+   migającą cyfrę. Licznik można wyłączyć w ustawieniach, ikona zostaje wtedy samym uchwytem,
 2. **prawy klik na HUD** — dostępny tylko wtedy, gdy HUD jest widoczny,
 3. **ponowne uruchomienie aplikacji** — Spotlight → „Elapse” wysyła reopen do działającego procesu,
    który otwiera ustawienia. Czyli: *żeby skonfigurować Elapse, otwórz Elapse*.
@@ -159,18 +175,42 @@ Dzieli wszystkie progi przez 60: 45 min → 45 s, 2 min → 2 s, 5 min → 5 s. 
 ### Ikona
 
 ```sh
-make icon            # renderuje ikonę do katalogu assetów + warstwy SVG
-make icon-concepts   # arkusz porównawczy odrzuconych i rozważanych koncepcji
+make icon              # renderuje ikonę do katalogu assetów
+make icon-concepts     # arkusz odrzuconych kształtów obudowy
+make icon-palettes     # ten sam zegar na dwunastu tłach
+make menubar-preview   # glif menu baru w skali 1x–8x, na jasnym i ciemnym pasku
 ```
 
-Geometria żyje w `Tools/RenderAppIcon.swift` i jest jedynym źródłem prawdy — skrypt generuje z niej
-zarówno PNG-i do `Assets.xcassets`, jak i warstwy SVG w `Design/IconLayers/`, więc raster i wektor nie
-mogą się rozjechać.
+Ikona przedstawia regulator wiedeński: mosiężna obudowa z kopulastym czubkiem, kremowa tarcza
+i wahadło złapane poza osią, na gradiencie bursztyn → róż → fiolet. Zegar wahadłowy, bo chodzi
+bez dotykania — dokładnie jak aplikacja.
 
-Docelowo ikona ma przejść przez **Icon Composer** (`/Applications/Xcode.app/Contents/Applications/`),
-który z warstw SVG syntezuje warianty light/dark/clear/tinted — czego płaski katalog assetów nie potrafi.
-Schemat `icon.json` jest nieudokumentowany, więc zamiast go zgadywać: wrzuć warstwy do Icon Composera
-raz, zapisz i zacommituj wynikowy `icon.json` jako źródło prawdy.
+Podział plików:
+
+| plik | rola |
+|---|---|
+| `Tools/IconKit.swift` | kanwa, squircle, materiały (gradienty, odblaski, cienie), arkusze |
+| `Tools/Regulator.swift` | sam zegar: `RegulatorStyle`, `elapseRegulator`, `elapseBackground` |
+| `Tools/RenderAppIcon.swift` | zapis do `Assets.xcassets` |
+
+Zegar jest zdefiniowany **raz**, w `Regulator.swift`, więc arkusze porównawcze i ikona produkcyjna
+nie mogą rysować dwóch różnych zegarów.
+
+**Poniżej 32 px rysowany jest inny kadr, nie pomniejszenie.** Obudowa, oszklone okno, tarcza
+i wahadło to cztery obiekty walczące o szesnaście pikseli — wychodziła z tego mosiężna plama.
+Przy tym rozmiarze zostaje sama tarcza w pełnej skali z wahadłem pod nią; składniki są te same,
+zmienia się kadr. Dlatego każdy rozmiar renderowany jest od zera, a nie skalowany z 1024.
+
+Glif w menu barze to jedyna kopia — `MenuBarController.glyph()`. `make menubar-preview` kompiluje
+i wywołuje **tę właśnie funkcję**, a nie jej odpowiednik; poprzednio glif istniał równolegle w kodzie
+i w SVG, i zdążył się rozjechać na dwa różne znaki.
+
+**Czego jeszcze nie ma:** ikona jest malowanym rastrem i nie została zwektoryzowana, więc nie ma
+`icon.json`, nie przeszła przez **Icon Composer** i nie dostaje systemowych wariantów
+light/dark/clear/tinted na macOS 26. To osobny krok — najpierw obrys do warstw wektorowych, potem
+jednorazowy przebieg przez Icon Composer i commit wynikowego `icon.json`. Stare warstwy
+z `Design/IconLayers/` opisywały poprzednią koncepcję (kropka w dwóch pierścieniach) i zostały
+usunięte, żeby nie wprowadzały w błąd.
 
 ## Architektura
 

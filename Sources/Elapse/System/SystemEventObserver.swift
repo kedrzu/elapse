@@ -23,21 +23,27 @@ final class SystemEventObserver {
     func start() {
         let workspace = NSWorkspace.shared.notificationCenter
 
+        // Every absence handler reschedules: the engine wants a single wakeup at
+        // the instant the absence becomes a break, and without this the app
+        // would go to sleep still holding whatever timer it last armed — one a
+        // second, if the HUD happened to be up.
         observe(workspace, NSWorkspace.willSleepNotification) { [weak self] in
             self?.engine.setAbsence(.systemSleep, true)
             self?.onFlushNeeded()
+            self?.scheduler.reschedule()
         }
         observe(workspace, NSWorkspace.didWakeNotification) { [weak self] in
             self?.engine.setAbsence(.systemSleep, false)
             self?.scheduler.kick()
         }
 
-        // A dark screen means nobody is working. Plain idle logic would catch
-        // this within five minutes anyway; handling it explicitly makes the
-        // first five minutes correct too, in the conservative direction.
+        // A dark screen means nobody is working, so the counter stops here
+        // rather than two minutes later — but a lid shut for a moment is not a
+        // break, so it only becomes one once it has run the full five minutes.
         observe(workspace, NSWorkspace.screensDidSleepNotification) { [weak self] in
             self?.engine.setAbsence(.displaySleep, true)
             self?.onFlushNeeded()
+            self?.scheduler.reschedule()
         }
         observe(workspace, NSWorkspace.screensDidWakeNotification) { [weak self] in
             self?.engine.setAbsence(.displaySleep, false)
@@ -49,6 +55,7 @@ final class SystemEventObserver {
         observe(workspace, NSWorkspace.sessionDidResignActiveNotification) { [weak self] in
             self?.engine.setAbsence(.userSwitched, true)
             self?.onFlushNeeded()
+            self?.scheduler.reschedule()
         }
         observe(workspace, NSWorkspace.sessionDidBecomeActiveNotification) { [weak self] in
             self?.engine.setAbsence(.userSwitched, false)

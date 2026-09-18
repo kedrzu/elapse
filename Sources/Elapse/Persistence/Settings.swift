@@ -24,6 +24,7 @@ final class Settings {
             Key.fontSize: 26.0,
             Key.reduceEffects: false,
             Key.showMenuBarItem: true,
+            Key.showMenuBarTime: true,
         ])
     }
 
@@ -38,6 +39,7 @@ final class Settings {
         static let fontSize = "fontSize"
         static let reduceEffects = "reduceEffects"
         static let showMenuBarItem = "showMenuBarItem"
+        static let showMenuBarTime = "showMenuBarTime"
         static let placement = "hudPlacement"
         static let hasLaunchedBefore = "hasLaunchedBefore"
     }
@@ -83,6 +85,14 @@ final class Settings {
     var showMenuBarItem: Bool {
         get { access(keyPath: \.showMenuBarItem); return defaults.bool(forKey: Key.showMenuBarItem) }
         set { withMutation(keyPath: \.showMenuBarItem) { defaults.set(newValue, forKey: Key.showMenuBarItem) } }
+    }
+    /// The session counter beside the menu bar glyph. On by default: it is the
+    /// one number that answers "how long have I been at this?" during the hour
+    /// before the HUD has anything to say. Minutes only — `showSeconds` governs
+    /// the HUD and deliberately does not reach the menu bar.
+    var showMenuBarTime: Bool {
+        get { access(keyPath: \.showMenuBarTime); return defaults.bool(forKey: Key.showMenuBarTime) }
+        set { withMutation(keyPath: \.showMenuBarTime) { defaults.set(newValue, forKey: Key.showMenuBarTime) } }
     }
 
     var hasLaunchedBefore: Bool {

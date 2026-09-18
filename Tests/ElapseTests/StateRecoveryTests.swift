@@ -17,7 +17,8 @@ struct StateRecoveryTests {
                         boot: String? = nil,
                         day key: String = "2026-09-17",
                         session: TimeInterval = 1800,
-                        today: TimeInterval = 7200) -> PersistentState {
+                        today: TimeInterval = 7200,
+                        awayAfter: TimeInterval? = nil) -> PersistentState {
         let snapshot = now.addingTimeInterval(-gap)
         var state = PersistentState(
             counters: Counters(dayKey: key,
@@ -27,7 +28,8 @@ struct StateRecoveryTests {
                                continuousWorkSeconds: session),
             lastInputWall: snapshot.addingTimeInterval(-idleAtSnapshot),
             snapshotWall: snapshot,
-            bootSessionUUID: boot ?? self.boot)
+            bootSessionUUID: boot ?? self.boot,
+            awaySinceWall: awayAfter.map { snapshot.addingTimeInterval($0) })
         state.schemaVersion = PersistentState.currentSchemaVersion
         return state
     }
@@ -97,9 +99,64 @@ struct StateRecoveryTests {
         #expect(restored?.continuousWorkSeconds == 0)
     }
 
+    /// Without this the grace tail is re-credited for time the lid was shut, and
+    /// credited in full at that: the wake itself is an HID event, so the idle
+    /// reading at relaunch is near zero.
+    @Test("An absence in progress at the last write is not credited as work")
+    func awaySinceWallSuppressesTheGraceTail() {
+        let restored = restore(stored(gap: 100, awayAfter: 5), idle: 0)
+        // Five seconds before the lid came down count; the ninety-five after do not.
+        #expect(abs((restored?.continuousWorkSeconds ?? 0) - 1805) < 1e-6)
+        #expect(abs((restored?.todayActiveSeconds ?? 0) - 7205) < 1e-6)
+    }
+
+    /// The absence can have begun well before the last write, so its real length
+    /// is measured from `awaySinceWall` — the gap alone is already bounded below
+    /// the threshold by `gapIsSane`.
+    @Test("An absence longer than the threshold drops the session even across a short gap")
+    func awaySinceWallEndsTheSessionWhenTheAbsenceOutlastsTheThreshold() {
+        let restored = restore(stored(gap: 30, awayAfter: -400), idle: 1)
+        #expect(restored?.continuousWorkSeconds == 0)
+        #expect(restored?.longestSessionToday == 1800)
+        #expect(restored?.todayActiveSeconds == 7200)
+        #expect(restored?.breaksToday == 2)             // only the running engine books breaks
+    }
+
+    /// The file can be a minute behind, so the stored instant is clamped into the
+    /// outage rather than believed. Before the snapshot it degrades to "absent
+    /// throughout", credit zero, which is the conservative direction.
+    @Test("A stale away timestamp is clamped, not trusted")
+    func staleAwaySinceWallIsClampedNotTrusted() {
+        let early = restore(stored(gap: 100, awayAfter: -50), idle: 0)
+        #expect(early?.continuousWorkSeconds == 1800)   // nothing credited for the gap
+        #expect(early?.todayActiveSeconds == 7200)
+
+        let late = restore(stored(gap: 100, awayAfter: 5000), idle: 0)
+        #expect(abs((late?.continuousWorkSeconds ?? 0) - 1900) < 1e-6)
+    }
+
+    /// Pins the reason the field is Optional: synthesised `Codable` decodes a
+    /// missing key as `nil`, so a file written before it existed still loads at
+    /// schema 1 instead of throwing away the day.
+    @Test("A file written without the away timestamp still decodes at schema 1")
+    func stateWithoutAwaySinceWallStillDecodesAtSchemaVersionOne() throws {
+        let json = """
+        {"schemaVersion":1,"day":"2026-09-17","todayActiveSeconds":7200,
+         "longestSessionToday":600,"breaksToday":2,"continuousWorkSeconds":1800,
+         "lastInputWall":"2026-09-17T08:00:00Z","snapshotWall":"2026-09-17T08:00:05Z",
+         "bootSessionUUID":"BOOT-A"}
+        """
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let decoded = try decoder.decode(PersistentState.self, from: Data(json.utf8))
+
+        #expect(decoded.awaySinceWall == nil)
+        #expect(decoded.continuousWorkSeconds == 1800)
+        #expect(decoded.bootSessionUUID == "BOOT-A")
+    }
+
     @Test("The stored shape round-trips through JSON unchanged")
     func codableRoundTrip() throws {
-        let original = stored(gap: 42)
+        let original = stored(gap: 42, awayAfter: 7)
         let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
         let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
         let decoded = try decoder.decode(PersistentState.self, from: encoder.encode(original))

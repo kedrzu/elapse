@@ -8,7 +8,7 @@ APP_DEBUG  := $(DD)/Build/Products/Debug/Elapse.app
 APP_REL    := $(DD)/Build/Products/Release/Elapse.app
 INSTALLED  := /Applications/Elapse.app
 
-.PHONY: gen build debug test run install uninstall icon icon-concepts clean
+.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview clean
 
 gen:
 	xcodegen generate
@@ -38,13 +38,36 @@ uninstall:
 	rm -rf $(INSTALLED)
 	@echo "Remove the login item in System Settings > General > Login Items if it lingers."
 
+# The icon tools share Tools/IconKit.swift, so they are compiled rather than run
+# through the interpreter: `swift foo.swift` takes a single source file and treats
+# anything after it as arguments to the script.
+SWIFTC   := xcrun --sdk macosx swiftc
+ICON_BIN := build/tools
+
+define build_icon_tool
+	@mkdir -p $(ICON_BIN)
+	$(SWIFTC) -O Tools/IconKit.swift Tools/Regulator.swift Tools/$(1).swift -o $(ICON_BIN)/$(1)
+	./$(ICON_BIN)/$(1)
+endef
+
 # Renders the shipping icon into the asset catalog plus SVG layers for Icon Composer.
 icon:
-	swift Tools/RenderAppIcon.swift
+	$(call build_icon_tool,RenderAppIcon)
 
-# Renders the exploration sheet of rejected and candidate concepts.
+# Renders the sheet of candidate glyph shapes, on one neutral background.
 icon-concepts:
-	swift Tools/RenderIconConcepts.swift
+	$(call build_icon_tool,RenderIconConcepts)
+
+# Renders the chosen shape across candidate palettes.
+icon-palettes:
+	$(call build_icon_tool,RenderIconPalettes)
+
+# Renders the app's own menu-bar glyph — the real function, not a copy of it.
+menubar-preview:
+	@mkdir -p $(ICON_BIN)
+	$(SWIFTC) -O Sources/Elapse/UI/MenuBarController.swift Tools/RenderMenuBarGlyph.swift \
+		-o $(ICON_BIN)/RenderMenuBarGlyph
+	./$(ICON_BIN)/RenderMenuBarGlyph
 
 clean:
 	rm -rf build Elapse.xcodeproj Tools/out

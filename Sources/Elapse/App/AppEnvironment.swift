@@ -61,6 +61,7 @@ final class AppEnvironment {
         engine.onChange = { [weak self] snapshot in
             guard let self else { return }
             hud.apply(snapshot, formatter: settings.timeFormatter)
+            menuBar.apply(snapshot)
             // Hold off App Nap only while there is something to count. An
             // accessory app with no visible windows is a prime napping
             // candidate, and napping would delay the HUD appearing.
@@ -79,10 +80,29 @@ final class AppEnvironment {
         menuBar.onRequestSettings = { [weak self] in self?.showSettings() }
         menuBar.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
         menuBar.onRequestQuit = { NSApp.terminate(nil) }
+        menuBar.onWillOpenMenu = { [weak self] in self?.refreshMenuBar() }
+    }
+
+    /// A reading taken for the menu rather than by the clock.
+    ///
+    /// Deliberately not `scheduler.kick()`: kick ticks *through* the scheduler
+    /// and re-arms from inside its own event handler, which is not a call stack
+    /// worth being on while a menu is starting its tracking loop. Ticking the
+    /// engine and re-arming afterwards has the same effect on the counters.
+    ///
+    /// The explicit `apply` matters: `publish` only calls `onChange` when the
+    /// snapshot actually changed, and during a break the counter is frozen, so
+    /// the rows would otherwise never see the numbers they are asked for.
+    private func refreshMenuBar() {
+        tick()
+        scheduler.reschedule()
+        menuBar.apply(engine.snapshot)
     }
 
     func start() {
+        menuBar.setShowsTime(settings.showMenuBarTime)
         menuBar.setVisible(settings.showMenuBarItem)
+        menuBar.apply(engine.snapshot)
         observer.start()
         scheduler.start()
 
@@ -111,7 +131,8 @@ final class AppEnvironment {
         return PersistentState(counters: engine.currentCounters,
                                lastInputWall: now.addingTimeInterval(-idleSource.idleSeconds()),
                                snapshotWall: now,
-                               bootSessionUUID: BootIdentity.current)
+                               bootSessionUUID: BootIdentity.current,
+                               awaySinceWall: engine.awaySinceWall)
     }
 
     func flush() {
@@ -132,7 +153,9 @@ final class AppEnvironment {
 
     private func settingsChanged() {
         engine.thresholds = settings.thresholds
+        menuBar.setShowsTime(settings.showMenuBarTime)
         menuBar.setVisible(settings.showMenuBarItem)
+        menuBar.apply(engine.snapshot)
         hud.refreshMaterial()
         hud.apply(engine.snapshot, formatter: settings.timeFormatter)
     }

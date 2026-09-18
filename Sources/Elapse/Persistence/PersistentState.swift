@@ -19,6 +19,10 @@ struct PersistentState: Codable, Equatable, Sendable {
     var lastInputWall: Date = .distantPast
     var snapshotWall: Date = .distantPast
     var bootSessionUUID: String = ""
+    /// When the absence in progress began, if there was one. Optional so that a
+    /// file written before this field existed still decodes at schema 1 —
+    /// synthesised `Codable` uses `decodeIfPresent` for optional properties.
+    var awaySinceWall: Date?
 
     var counters: Counters {
         Counters(dayKey: day,
@@ -30,7 +34,9 @@ struct PersistentState: Codable, Equatable, Sendable {
 
     init() {}
 
-    init(counters: Counters, lastInputWall: Date, snapshotWall: Date, bootSessionUUID: String) {
+    init(counters: Counters, lastInputWall: Date, snapshotWall: Date, bootSessionUUID: String,
+         awaySinceWall: Date? = nil) {
+        self.awaySinceWall = awaySinceWall
         self.day = counters.dayKey
         self.todayActiveSeconds = counters.todayActiveSeconds
         self.longestSessionToday = counters.longestSessionToday
@@ -90,8 +96,43 @@ enum StateRecovery {
         // tick would. Local timeline: the snapshot is the origin, so `now` sits
         // at `gap` and the last input at `gap - idle`.
         let lPrev = stored.lastInputWall.timeIntervalSince(stored.snapshotWall)
-        let credit = ActivityAccounting.creditedSeconds(
-            tPrev: 0, lPrev: lPrev, tNow: gap, lNow: gap - idleSeconds, pause: thresholds.pause)
+        let credit: TimeInterval
+
+        if let awaySince = stored.awaySinceWall {
+            // An absence was in progress. Credit stops where it started and the
+            // rest of the gap counts for nothing — otherwise the grace tail gets
+            // re-credited for time the lid was shut, and credited in full at
+            // that, because the post-wake idle reading is near zero: the wake
+            // itself is an HID event.
+            //
+            // Clamped rather than trusted: the file may be a minute stale, and a
+            // stale value then degrades to "absent throughout", credit zero,
+            // which is the conservative direction.
+            let awayStart = min(max(0, awaySince.timeIntervalSince(stored.snapshotWall)), gap)
+            // `lNow` here cannot be this launch's idle reading — that says
+            // nothing about what happened before the machine slept.
+            credit = ActivityAccounting.creditedSeconds(
+                tPrev: 0, lPrev: lPrev,
+                tNow: awayStart, lNow: min(lPrev, awayStart), pause: thresholds.pause)
+
+            // The absence may have begun well before the last write, so its real
+            // length is measured from `awaySince` — not from the gap, which
+            // `gapIsSane` has already bounded below the threshold. As on the drop
+            // path above, the session ends without counting a break: only the
+            // running engine books those.
+            if now.timeIntervalSince(awaySince) >= thresholds.realBreak {
+                counters.continuousWorkSeconds += credit
+                counters.longestSessionToday = max(counters.longestSessionToday,
+                                                   counters.continuousWorkSeconds)
+                counters.continuousWorkSeconds = 0
+                counters.todayActiveSeconds += credit
+                return counters
+            }
+        } else {
+            credit = ActivityAccounting.creditedSeconds(
+                tPrev: 0, lPrev: lPrev, tNow: gap, lNow: gap - idleSeconds, pause: thresholds.pause)
+        }
+
         counters.continuousWorkSeconds += credit
         counters.todayActiveSeconds += credit
         return counters

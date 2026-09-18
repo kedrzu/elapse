@@ -60,4 +60,26 @@ struct TimeFormatterTests {
         #expect(f.sessionChangesEverySecond(at: 100))
         #expect(!f.sessionChangesEverySecond(at: 3600))
     }
+
+    @Test("The menu bar counter is minutes only, and shows zero rather than nothing")
+    func compactCounter() {
+        #expect(TimeFormatter.compact(0) == "0m")
+        #expect(TimeFormatter.compact(59) == "0m")
+        #expect(TimeFormatter.compact(60) == "1m")
+        #expect(TimeFormatter.compact(3133) == "52m")
+        #expect(TimeFormatter.compact(3599) == "59m")
+        #expect(TimeFormatter.compact(3600) == "1h00")
+        #expect(TimeFormatter.compact(4980) == "1h23")
+        #expect(TimeFormatter.compact(14820) == "4h07")   // not 4h7
+    }
+
+    /// The trap the static method exists to avoid: `session` consults
+    /// `keepSecondsPastHour` before `showSeconds`, so turning seconds off is not
+    /// enough on its own to keep a ticking digit out of the menu bar.
+    @Test("The menu bar counter ignores the seconds settings entirely")
+    func compactIgnoresSecondsSettings() {
+        let loud = TimeFormatter(showSeconds: false, keepSecondsPastHour: true)
+        #expect(loud.session(3877) == "1:04:37")
+        #expect(TimeFormatter.compact(3877) == "1h04")
+    }
 }

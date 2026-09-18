@@ -126,6 +126,199 @@ struct ActivityEngineTests {
         #expect(h.counters.todayActiveSeconds == 600)
     }
 
+    @Test("An absence freezes the counter but is not a break until the threshold")
+    func absenceFreezesButDoesNotBreakBeforeThreshold() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.displaySleep, true)      // the lid comes down
+        h.skip(299)
+        h.idle.idle = 299                             // nothing was touched meanwhile
+        h.engine.tick()
+
+        #expect(h.snapshot.state == .shortIdle)
+        #expect(h.counters.continuousWorkSeconds == 600)
+        #expect(h.counters.breaksToday == 0)
+    }
+
+    @Test("An absence becomes a real break once it has run as long as one")
+    func absenceBecomesRealBreakAtThreshold() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.displaySleep, true)
+        h.skip(301)
+        h.idle.idle = 301
+        h.engine.tick()
+
+        #expect(h.snapshot.state == .realBreak)
+        #expect(h.counters.continuousWorkSeconds == 0)
+        #expect(h.counters.breaksToday == 1)
+        #expect(h.counters.todayActiveSeconds == 600)   // the absence credited nothing
+    }
+
+    /// The two-minute grace is for someone reading at their desk. A shut lid
+    /// proves they are not there, so the counter stops at that instant and the
+    /// session must never come out at 720.
+    @Test("An absence stops the counter at its own instant, with no grace tail after it")
+    func absenceCreditsNoGraceTailPastItsStart() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.displaySleep, true)
+        h.skip(400)
+        h.idle.idle = 400
+        h.engine.tick()
+
+        #expect(h.counters.longestSessionToday == 600)
+        #expect(h.counters.todayActiveSeconds == 600)
+    }
+
+    @Test("A lid shut for a moment keeps the session, whatever order the wakes arrive in")
+    func shortLidCloseKeepsSession() {
+        let h = Harness()
+        h.work(600)
+        // macOS posts both for one shut lid; neither may move the away clock.
+        h.engine.setAbsence(.displaySleep, true)
+        h.engine.setAbsence(.systemSleep, true)
+        h.skip(90)
+        h.idle.idle = 90
+        h.engine.setAbsence(.systemSleep, false)
+        h.engine.setAbsence(.displaySleep, false)
+
+        #expect(h.counters.continuousWorkSeconds == 600)
+        #expect(h.counters.breaksToday == 0)
+
+        h.observe(idleAfter: 0)                        // the user touches the keyboard
+        #expect(h.snapshot.state == .active)
+        #expect(h.counters.continuousWorkSeconds == 600)
+        #expect(h.counters.breaksToday == 0)
+    }
+
+    /// The failure this design exists to prevent: `.systemSleep` has no polled
+    /// ground truth, so believing it indefinitely means one dropped `didWake`
+    /// freezes the counter until the app is relaunched.
+    @Test("A wake notification that never arrives heals on the next input")
+    func droppedWakeNotificationSelfHeals() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.systemSleep, true)
+        h.skip(90)
+        // `setAbsence(.systemSleep, false)` never comes.
+        h.observe(idleAfter: 0)
+
+        #expect(h.snapshot.state == .active)
+        #expect(h.counters.continuousWorkSeconds == 600)
+        #expect(h.counters.breaksToday == 0)
+
+        h.step(60, idleAfter: 0)
+        #expect(h.counters.continuousWorkSeconds == 660)
+    }
+
+    /// A dark wake produces notifications but no input. If it restarted the away
+    /// clock, a machine that stirs every few minutes would never take a break.
+    @Test("Dark wakes do not rewind the away clock")
+    func darkWakeDoesNotResetTheAwayClock() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.systemSleep, true)
+
+        for _ in 0..<3 {
+            h.skip(120)
+            h.idle.idle += 120
+            h.engine.setAbsence(.systemSleep, false)
+            h.engine.setAbsence(.systemSleep, true)
+            #expect(h.counters.breaksToday == 0)
+        }
+
+        h.engine.tick()                                 // 360 seconds away by now
+        #expect(h.snapshot.state == .realBreak)
+        #expect(h.counters.breaksToday == 1)
+        #expect(h.counters.longestSessionToday == 600)
+    }
+
+    /// Replugging an external display can post a sleep and a wake back to back.
+    /// Without the "unbroken" guard that would kill the session of someone
+    /// sitting right in front of the screen.
+    @Test("A spurious display sleep while the user is there does not break the session")
+    func spuriousDisplaySleepWhileReadingDoesNotBreakTheSession() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.displaySleep, true)
+        h.skip(10)
+        h.idle.idle = 0                                 // they typed right through it
+        h.skip(20)
+        h.observe(idleAfter: 20)                        // the wake notification never came
+
+        #expect(h.snapshot.state == .active)
+        #expect(h.counters.breaksToday == 0)
+
+        h.step(60, idleAfter: 0)
+        #expect(h.counters.continuousWorkSeconds == 660)
+    }
+
+    @Test("A screen locked during an absence holds it open until the unlock")
+    func screenLockDuringAbsenceHoldsUntilUnlock() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.displaySleep, true)
+        h.skip(60)
+        h.session.locked = true
+        h.observe(idleAfter: 0)                         // typing a password is input too
+
+        #expect(h.snapshot.state == .shortIdle)
+        #expect(h.counters.continuousWorkSeconds == 600)
+
+        h.skip(30)
+        h.session.locked = false
+        h.observe(idleAfter: 0)
+
+        #expect(h.snapshot.state == .active)
+        #expect(h.counters.continuousWorkSeconds == 600)
+        #expect(h.counters.breaksToday == 0)
+    }
+
+    /// Companion to `fastUserSwitchingCreditsNothing`: the console guard is what
+    /// stops the other user's typing — idle reads zero system-wide — from
+    /// standing in as proof that *we* are back.
+    @Test("Another user's typing never resolves our absence")
+    func otherUsersTypingDoesNotResolveAnAbsence() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.systemSleep, true)
+        h.session.onConsole = false
+        h.skip(60)
+        h.observe(idleAfter: 0)
+
+        #expect(h.snapshot.state == .shortIdle)
+        #expect(h.counters.continuousWorkSeconds == 600)
+
+        h.skip(300)
+        h.observe(idleAfter: 0)
+
+        #expect(h.snapshot.state == .realBreak)
+        #expect(h.counters.breaksToday == 1)
+        #expect(h.counters.todayActiveSeconds == 600)
+    }
+
+    /// The overnight case, which the redesign makes the normal path: the machine
+    /// is asleep at 23:05, so no tick books the break there. It is booked the
+    /// next morning at resolution — and belongs to yesterday, so the new day
+    /// must start clean rather than opening with a break nobody took.
+    @Test("An absence across 4am leaves the break on the day it belongs to")
+    func absenceAcrossFourAmKeepsTheBreakOffTheNewDay() {
+        let h = Harness(wall: .local(2026, 9, 16, 23, 0))
+        h.work(600)
+        #expect(h.counters.dayKey == "2026-09-16")
+
+        h.engine.setAbsence(.systemSleep, true)
+        h.skip(10 * 3600)
+        h.observe(idleAfter: 0)
+
+        #expect(h.counters.dayKey == "2026-09-17")
+        #expect(h.counters.todayActiveSeconds == 0)
+        #expect(h.counters.breaksToday == 0)
+        #expect(h.counters.continuousWorkSeconds == 0)
+        #expect(h.counters.longestSessionToday == 0)
+    }
+
     @Test("A locked screen ends the session without touching the daily total")
     func lockedScreenEndsSession() {
         let h = Harness()
@@ -196,6 +389,67 @@ struct ActivityEngineTests {
     func idleTickRateIsLazy() {
         let h = Harness()
         h.work(600)
+        #expect(h.engine.suggestedInterval == 15)
+    }
+
+    /// The whole point of the absence redesign: one wakeup, timed to the instant
+    /// the absence becomes a break, instead of sixty polls that learn nothing.
+    @Test("An absence asks for exactly one wakeup, at the break threshold")
+    func absenceAsksForASingleWakeup() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.systemSleep, true)
+        h.skip(60)
+        h.idle.idle = 60
+        h.engine.tick()
+        #expect(abs(h.engine.suggestedInterval - 240) < 1e-6)
+
+        h.skip(300)
+        h.idle.idle = 360
+        h.engine.tick()
+        #expect(h.engine.suggestedInterval == 60)      // the break is booked; nothing left to time
+    }
+
+    /// With the pill on screen a dropped wake notification would leave a frozen
+    /// clock in the corner, so the wait is capped however far away the break is.
+    @Test("The absence wakeup is capped while the HUD is up")
+    func absenceWakeupIsCappedWhileTheHUDIsUp() {
+        let h = Harness()
+        h.work(2700)
+        h.engine.setAbsence(.systemSleep, true)
+        h.engine.tick()
+
+        #expect(h.snapshot.shouldShowHUD)
+        #expect(h.engine.suggestedInterval == 60)
+    }
+
+    /// Uptime deadlines stand still while the machine is asleep, so a long wait
+    /// goes on the wall clock. Tested as the plain predicate it is — waiting out
+    /// a real timer would test Dispatch, not us.
+    @Test("Long waits are scheduled against the wall clock, short ones are not")
+    func longWaitsUseWallDeadlines() {
+        #expect(!TickScheduler.usesWallDeadline(for: 1))
+        #expect(!TickScheduler.usesWallDeadline(for: 60))
+        #expect(TickScheduler.usesWallDeadline(for: 300))
+    }
+
+    /// The menu bar shows minutes even while the HUD is hidden, so the lazy
+    /// cadence is clipped to the minute boundary — but only when the boundary is
+    /// nearer than the fifteen seconds we were going to sleep anyway, which is
+    /// why this costs no extra wakeups once the two are in step.
+    @Test("A hidden HUD still wakes on the minute for the menu bar counter")
+    func minuteBoundaryIsHit() {
+        let h = Harness()
+        h.work(600)
+        #expect(h.engine.suggestedInterval == 15)      // on a boundary: nothing to clip
+
+        h.work(7)                                      // 607s in, 53s of minute left
+        #expect(abs(h.engine.suggestedInterval - 15) < 1e-6)
+
+        h.work(46)                                     // 653s in, 7s of minute left
+        #expect(abs(h.engine.suggestedInterval - 7) < 1e-6)
+
+        h.work(7)                                      // 660s: aligned again
         #expect(h.engine.suggestedInterval == 15)
     }
 

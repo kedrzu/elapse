@@ -21,6 +21,14 @@ enum AbsenceReason: String, Sendable, CaseIterable {
     /// Another user is in front of the machine. The idle counter is system-wide,
     /// so without this their typing would be credited to us.
     case userSwitched
+
+    /// Reasons that *begin* an absence but cannot hold one open by themselves.
+    ///
+    /// They arrive as notifications with no polled counterpart, so believing
+    /// them indefinitely means one dropped `didWake` freezes the counter until
+    /// the app is relaunched. Presence ends them instead — see
+    /// `ActivityEngine.resolveAbsenceIfPossible`.
+    static let soft: Set<AbsenceReason> = [.systemSleep, .displaySleep]
 }
 
 @MainActor
@@ -46,7 +54,16 @@ final class ActivityEngine {
     private var lPrev: Double
     /// When presence was lost, monotonic. `nil` means the user is here.
     private var absentSince: Double?
+    /// The same instant on the wall clock, so a relaunch mid-absence can tell
+    /// the gap was an absence rather than a missed window of work. Captured
+    /// rather than reconstructed: a clock step in between would corrupt it.
+    private var absentSinceWall: Date?
     private var absenceReasons: Set<AbsenceReason> = []
+    /// Lock and console state are polled ground truth, so they hold an absence
+    /// open on their own. The sleep reasons do not.
+    private var hasHardAbsenceReason: Bool {
+        !absenceReasons.subtracting(AbsenceReason.soft).isEmpty
+    }
 
     private var counters: Counters
 
@@ -90,6 +107,9 @@ final class ActivityEngine {
 
     var currentCounters: Counters { counters }
 
+    /// When the current absence began, or `nil` if the user is here.
+    var awaySinceWall: Date? { absentSinceWall }
+
     /// How long until the next tick is worth taking.
     ///
     /// The trick that makes the idle-state interval free: the session counter
@@ -98,6 +118,17 @@ final class ActivityEngine {
     /// costs nothing in accuracy and takes the app down to a handful of wakeups
     /// per minute while it has nothing to say.
     var suggestedInterval: TimeInterval {
+        if let since = absentSince {
+            // The counter is frozen and nothing can change it until the absence
+            // becomes a break, so ask for exactly one wakeup, at that instant.
+            let remaining = since + thresholds.realBreak - clock.nowSeconds()
+            guard remaining > 0 else { return 60 }
+            // Unless the HUD is up, where a dropped wake notification would leave
+            // a frozen clock on screen: cap the wait so it visibly unfreezes.
+            return snapshot.shouldShowHUD ? max(0.25, min(remaining, 60))
+                                          : max(0.25, remaining)
+        }
+
         let base: TimeInterval
         switch snapshot.state {
         case .active:    base = snapshot.shouldShowHUD ? 1 : 15
@@ -106,16 +137,33 @@ final class ActivityEngine {
         }
         guard !snapshot.shouldShowHUD, snapshot.state == .active else { return base }
         let untilVisible = thresholds.hudWhisper - counters.continuousWorkSeconds
-        return min(base, max(0.25, untilVisible))
+        // The menu bar carries a minute counter even while the HUD is hidden, so
+        // the lazy cadence is clipped to the next whole minute of the session as
+        // well. This buys accuracy without buying wakeups: it costs one tick to
+        // land on a minute boundary, and fifteen divides sixty, so from there on
+        // the rate is the same four wakeups a minute we were already taking.
+        // `60 - 0` is 60, not 0, so a session sitting exactly on the boundary
+        // asks for the full interval rather than spinning.
+        let untilNextMinute = 60 - counters.continuousWorkSeconds.truncatingRemainder(dividingBy: 60)
+        return min(base, max(0.25, untilVisible), max(0.25, untilNextMinute))
     }
 
     func tick() {
         let now = clock.nowSeconds()
         syncPolledPresence(now: now)
 
-        if let since = absentSince {
-            if now - since >= thresholds.realBreak { endSessionIfAny() }
-            publish(idleOverride: now - since)
+        if let since = absentSince, !resolveAbsenceIfPossible(now: now) {
+            // Only call it a break while the absence is *unbroken*. An input
+            // after it began means the user is demonstrably here and the signal
+            // was spurious — a display that slept and woke on a cable change,
+            // say; that case resolves itself above at the next reading, and a
+            // genuinely idle user still loses the session through `advance`.
+            // With a hard reason standing, though, input proves nothing: the
+            // idle counter is system-wide, so it is a password at the login
+            // window or the other user typing at their own desk.
+            let unbroken = hasHardAbsenceReason || now - idleSource.idleSeconds() <= since
+            if unbroken, now - since >= thresholds.realBreak { endSessionIfAny() }
+            publish()
             return
         }
 
@@ -129,29 +177,27 @@ final class ActivityEngine {
         let now = clock.nowSeconds()
         if absent {
             guard !absenceReasons.contains(reason) else { return }
-            let wasPresent = absenceReasons.isEmpty
             absenceReasons.insert(reason)
-            if wasPresent {
+            // Only the *first* reason starts the clock, and `absentSince` — not
+            // the reason set — is what says whether one is already running.
+            // macOS posts `screensDidSleep` and then `willSleep` for one shut
+            // lid, and a dark wake produces further notification pairs; if any
+            // of them restarted the clock, a machine that stirs every few
+            // minutes would never accumulate five minutes and never take a
+            // break.
+            if absentSince == nil {
                 // Credit everything up to this instant, then freeze. Any interval
                 // we cannot observe is handled here rather than by a delta.
                 advance(now: now, lNow: now - idleSource.idleSeconds())
                 absentSince = now
+                absentSinceWall = wallClock.now()
                 onSignificantChange?()
             }
             publish()
         } else {
             guard absenceReasons.contains(reason) else { return }
             absenceReasons.remove(reason)
-            guard absenceReasons.isEmpty, let since = absentSince else { publish(); return }
-            let away = now - since
-            absentSince = nil
-            // Re-seed rather than trusting a delta across the gap: after a wake,
-            // the first idle reading may be anything at all.
-            tPrev = now
-            lPrev = now - idleSource.idleSeconds()
-            if away >= thresholds.realBreak { endSessionIfAny() }
-            rollDayIfNeeded()
-            onSignificantChange?()
+            resolveAbsenceIfPossible(now: now)
             publish()
         }
     }
@@ -174,6 +220,42 @@ final class ActivityEngine {
         // state; the distributed notifications are only a nudge to tick sooner.
         setAbsence(.screenLocked, sessionState.isScreenLocked)
         setAbsence(.userSwitched, !sessionState.isOnConsole)
+    }
+
+    /// Ends an absence, but only on proof that the user is back.
+    ///
+    /// The proof is an input observed *after* the absence began, with no hard
+    /// reason still standing. Waiting for an input rather than for a wake
+    /// notification is what makes this robust in both directions: a `didWake`
+    /// that never arrives cannot freeze the counter forever, and a dark wake —
+    /// which produces notifications but no input — cannot rewind the five
+    /// minutes. It is also the same arithmetic the plain idle path uses, so a
+    /// shut lid and a quiet keyboard are measured the same way.
+    ///
+    /// The console check is load-bearing: the idle counter is system-wide, so
+    /// without it another user's typing at their own desk would end our absence.
+    @discardableResult
+    private func resolveAbsenceIfPossible(now: Double) -> Bool {
+        guard let since = absentSince,
+              !hasHardAbsenceReason,
+              !sessionState.isScreenLocked,
+              sessionState.isOnConsole else { return false }
+
+        let lNow = now - idleSource.idleSeconds()
+        guard lNow > since else { return false }
+
+        let away = max(0, lNow - since)
+        absentSince = nil
+        absentSinceWall = nil
+        absenceReasons.subtract(AbsenceReason.soft)
+        // Re-seed rather than trusting a delta across the gap: after a wake,
+        // the first idle reading may be anything at all.
+        tPrev = now
+        lPrev = lNow
+        if away >= thresholds.realBreak { endSessionIfAny() }
+        rollDayIfNeeded()
+        onSignificantChange?()
+        return true
     }
 
     // MARK: Accounting
@@ -267,17 +349,25 @@ final class ActivityEngine {
 
     // MARK: Publishing
 
-    private func publish(idleOverride: Double? = nil) {
-        let idle = idleOverride ?? max(0, clock.nowSeconds() - lPrev)
+    private func publish() {
+        let now = clock.nowSeconds()
         let state: ActivityState
-        if absentSince != nil {
-            state = .realBreak
-        } else if idle < thresholds.pause {
-            state = .active
-        } else if idle < thresholds.realBreak {
-            state = .shortIdle
+        if let since = absentSince {
+            // An absence freezes the counter from its very first instant — the
+            // two-minute grace is for someone reading at their desk, not for a
+            // shut lid — but it is not a *break* until it has lasted as long as
+            // one. Deliberately not routed through the idle ladder below, which
+            // would report `.active` for the first two minutes.
+            state = now - since >= thresholds.realBreak ? .realBreak : .shortIdle
         } else {
-            state = .realBreak
+            let idle = max(0, now - lPrev)
+            if idle < thresholds.pause {
+                state = .active
+            } else if idle < thresholds.realBreak {
+                state = .shortIdle
+            } else {
+                state = .realBreak
+            }
         }
 
         let next = EngineSnapshot(

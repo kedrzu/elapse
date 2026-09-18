@@ -1,37 +1,120 @@
 import AppKit
+import CoreText
 
-/// A handle, not a display.
+/// A handle that also carries a number.
 ///
-/// The menu bar item exists so Settings can be reached even while the HUD is
-/// hidden — which, by design, is most of the day. It never shows the counter:
-/// the menu bar is often hidden on a large display, so it cannot be the carrier
-/// of information, and a second ticking clock would defeat the point of the
-/// first one.
+/// The menu bar item exists first so Settings can be reached even while the HUD
+/// is hidden — which, by design, is most of the day. Alongside that it shows the
+/// running session, because the HUD says nothing for the first three quarters of
+/// an hour and "how long have I been at this?" is askable before then.
+///
+/// Two rules keep it from becoming a second ticking clock. It counts in minutes
+/// and never in seconds: a digit changing once a second in the strip of screen
+/// the eye returns to all day is precisely the pull the HUD exists to avoid. And
+/// it stays an addition, never the channel — the bar is often hidden behind a
+/// notch or auto-hide, so the HUD remains the only thing guaranteed to be seen.
+/// `NSObject` only because `NSMenuDelegate` refines `NSObjectProtocol`, which
+/// Swift will not let a plain class conform to.
 @MainActor
-final class MenuBarController {
+final class MenuBarController: NSObject {
 
     private var item: NSStatusItem?
+    /// Zero reads as `0m`, which is the right thing to show before the first tick.
+    private var lastSnapshot = EngineSnapshot()
+    /// The last string actually pushed to the button, so repeat ticks are free.
+    private var lastTitle: String?
+    private var showsTime = true
+
+    private let sessionRow = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let todayRow = NSMenuItem(title: "", action: nil, keyEquivalent: "")
 
     var onRequestSettings: (() -> Void)?
     var onRequestResetSession: (() -> Void)?
     var onRequestQuit: (() -> Void)?
+    /// Asked for a fresh reading just before the menu opens.
+    var onWillOpenMenu: (() -> Void)?
 
     func setVisible(_ visible: Bool) {
         if visible {
             guard item == nil else { return }
-            let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
             status.button?.image = MenuBarController.glyph()
+            status.button?.font = MenuBarController.barFont()
+            // `imageLeading`, not `imageLeft`: the glyph belongs before the text
+            // in reading order, which is the right edge in a mirrored layout.
+            status.button?.imagePosition = .imageLeading
+            status.button?.imageHugsTitle = true
             status.button?.toolTip = "Elapse"
             status.menu = buildMenu()
             item = status
+            lastTitle = nil                 // a fresh button has no title to match
+            refresh()
         } else {
             if let item { NSStatusBar.system.removeStatusItem(item) }
             item = nil
+            lastTitle = nil
         }
+    }
+
+    func setShowsTime(_ shows: Bool) {
+        guard shows != showsTime else { return }
+        showsTime = shows
+        refresh()
+    }
+
+    func apply(_ snapshot: EngineSnapshot) {
+        lastSnapshot = snapshot
+        refresh()
+    }
+
+    /// The only place that touches the button.
+    ///
+    /// While the HUD is up the engine ticks once a second and every one of those
+    /// ticks arrives here, but fifty-nine in sixty produce the same minute
+    /// string. Comparing before assigning is what keeps the status bar from
+    /// laying itself out sixty times a minute to redraw the same pixels.
+    private func refresh() {
+        guard let item, let button = item.button else { return }
+        let title = showsTime ? TimeFormatter.compact(lastSnapshot.continuousWorkSeconds) : ""
+        guard title != lastTitle else { return }
+        lastTitle = title
+        button.title = title
+        button.imagePosition = title.isEmpty ? .imageOnly : .imageLeading
+        // Square is the standard glyph-only slot; with a title the item has to
+        // measure itself, and coming back needs the square restored by hand.
+        item.length = title.isEmpty ? NSStatusItem.squareLength : NSStatusItem.variableLength
+    }
+
+    /// The menu bar's own font, with tabular figures bolted on.
+    ///
+    /// `menuBarFont(ofSize: 0)` rather than a system font at a guessed size:
+    /// zero means "whatever the bar is currently using", which is what tracks
+    /// the Larger Menu Bar accessibility setting and gets the baseline right
+    /// without a hand-tuned offset. The monospaced-digit feature goes on through
+    /// the descriptor because `monospacedDigitSystemFont` would throw the menu
+    /// bar face away to get it. With it, `12m` and `13m` measure identically and
+    /// the glyph only shifts when the digit *count* changes.
+    private static func barFont() -> NSFont {
+        let base = NSFont.menuBarFont(ofSize: 0)
+        let descriptor = base.fontDescriptor.addingAttributes([
+            .featureSettings: [[
+                NSFontDescriptor.FeatureKey.typeIdentifier: kNumberSpacingType,
+                NSFontDescriptor.FeatureKey.selectorIdentifier: kMonospacedNumbersSelector,
+            ]]
+        ])
+        return NSFont(descriptor: descriptor, size: 0) ?? base
     }
 
     private func buildMenu() -> NSMenu {
         let menu = NSMenu()
+        menu.delegate = self
+        // Both readings, since the bar itself only has room for one of them.
+        sessionRow.isEnabled = false
+        todayRow.isEnabled = false
+        refreshRows()
+        menu.addItem(sessionRow)
+        menu.addItem(todayRow)
+        menu.addItem(.separator())
         menu.addItem(withTitle: "Settings…", action: #selector(settings), keyEquivalent: ",")
             .target = self
         menu.addItem(withTitle: "Reset Session", action: #selector(resetSession), keyEquivalent: "")
@@ -42,29 +125,92 @@ final class MenuBarController {
         return menu
     }
 
+    /// Minutes in the menu too, and `today` via `compact` rather than
+    /// `TimeFormatter.today`, which returns nil below a minute: a row that
+    /// disappeared would change the height of the menu under the cursor.
+    private func refreshRows() {
+        sessionRow.title = "Session: \(TimeFormatter.compact(lastSnapshot.continuousWorkSeconds))"
+        todayRow.title = "Today: \(TimeFormatter.compact(lastSnapshot.todayActiveSeconds))"
+    }
+
     @objc private func settings() { onRequestSettings?() }
     @objc private func resetSession() { onRequestResetSession?() }
     @objc private func quit() { onRequestQuit?() }
 
     /// A template image, drawn rather than loaded: the menu bar wants a
-    /// monochrome mask, not the app icon. Kept in code so it stays in step with
-    /// whichever icon concept is chosen.
-    private static func glyph() -> NSImage {
+    /// monochrome mask, not the app icon.
+    ///
+    /// It is the same clock the app icon is, cropped the way the 16 pt icon is
+    /// cropped — dial, hands, and the bob still off to one side. The case cannot
+    /// come with it: a filled silhouette in the menu bar would read as a blob,
+    /// and a template image has no colour to tell brass from background.
+    ///
+    /// This is the only definition of the glyph. The icon tools under Tools/ do
+    /// not emit a menu-bar asset — the previous pair, a hand-drawn one here and
+    /// an SVG over in Design/, had already drifted into two different marks.
+    /// `make menubar-preview` renders *this* function rather than a copy of it,
+    /// which is why it is not private.
+    static func glyph() -> NSImage {
         let side: CGFloat = 18
         let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
-            let c = NSPoint(x: rect.midX, y: rect.midY)
+            let dial = NSPoint(x: rect.midX, y: rect.midY + 2.1)
+            let dialRadius: CGFloat = 5.3
+
             NSColor.black.setStroke()
             NSColor.black.setFill()
-            for (radius, width) in [(7.0, 1.0), (4.4, 1.2)] {
-                let path = NSBezierPath(ovalIn: NSRect(x: c.x - radius, y: c.y - radius,
-                                                       width: radius * 2, height: radius * 2))
-                path.lineWidth = width
-                path.stroke()
+
+            // The pendulum, drawn first so the rod runs out from under the dial.
+            let swing = CGFloat.pi / 180 * (-90 + 22)
+            let reach: CGFloat = 6.9
+            let bob = NSPoint(x: dial.x + reach * cos(swing), y: dial.y + reach * sin(swing))
+            // From the rim, not the centre: a template image carries only alpha,
+            // so there is no way to hide the rod behind the dial — anything drawn
+            // under it still counts as coverage and the dial goes solid.
+            let rodStart = NSPoint(x: dial.x + (dialRadius - 0.3) * cos(swing),
+                                   y: dial.y + (dialRadius - 0.3) * sin(swing))
+            let rod = NSBezierPath()
+            rod.move(to: rodStart)
+            rod.line(to: bob)
+            rod.lineWidth = 1.0
+            rod.lineCapStyle = .round
+            rod.stroke()
+            NSBezierPath(ovalIn: NSRect(x: bob.x - 1.75, y: bob.y - 1.75,
+                                        width: 3.5, height: 3.5)).fill()
+
+            let face = NSBezierPath(ovalIn: NSRect(x: dial.x - dialRadius, y: dial.y - dialRadius,
+                                                   width: dialRadius * 2, height: dialRadius * 2))
+            face.lineWidth = 1.5
+            face.stroke()
+
+            // Hands at 10:09, the same pose as the icon.
+            NSColor.black.setStroke()
+            for (angle, length) in [(CGFloat.pi / 180 * 145, 2.5), (CGFloat.pi / 180 * 36, 3.6)] {
+                let hand = NSBezierPath()
+                hand.move(to: dial)
+                hand.line(to: NSPoint(x: dial.x + length * cos(angle),
+                                      y: dial.y + length * sin(angle)))
+                hand.lineWidth = 1.2
+                hand.lineCapStyle = .round
+                hand.stroke()
             }
-            NSBezierPath(ovalIn: NSRect(x: c.x - 2, y: c.y - 2, width: 4, height: 4)).fill()
             return true
         }
         image.isTemplate = true
         return image
+    }
+}
+
+extension MenuBarController: NSMenuDelegate {
+
+    /// With the HUD hidden the engine ticks once every fifteen seconds, so the
+    /// cached snapshot can be that stale at the moment someone opens the menu to
+    /// ask for the number. Take a fresh reading first.
+    ///
+    /// `menuNeedsUpdate` rather than `menuWillOpen`: this is the documented
+    /// point for filling items in, and it runs before the menu is displayed
+    /// rather than after tracking has already begun.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        onWillOpenMenu?()
+        refreshRows()
     }
 }

@@ -90,6 +90,13 @@ struct Harness {
         }
     }
 
+    /// Ticks without moving time: a fresh reading of the idle counter, which is
+    /// how the engine learns that an input happened while it was standing by.
+    func observe(idleAfter: TimeInterval) {
+        idle.idle = idleAfter
+        engine.tick()
+    }
+
     /// Moves time forward without ticking, the way a sleeping machine does.
     func skip(_ seconds: Double) {
         clock.advance(seconds)

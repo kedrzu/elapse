@@ -42,6 +42,24 @@ struct TimeFormatter: Sendable {
         return "\(minutes)m"
     }
 
+    /// Minutes and nothing finer, and never empty.
+    ///
+    /// Static because the menu bar does not read `showSeconds`: a digit that
+    /// changes once a second, sitting in the one strip of screen the eye returns
+    /// to all day, is exactly the pull the HUD is designed not to exert. Taking
+    /// an instance would imply a setting reaches this, and none does.
+    ///
+    /// `0m` rather than an empty string — a counter that vanished during a break
+    /// would shove every other icon in the bar sideways and back again.
+    static func compact(_ seconds: TimeInterval) -> String {
+        let s = max(0, Int(seconds.rounded(.down)))
+        let hours = s / 3600, minutes = (s % 3600) / 60
+        if hours >= 1 {
+            return String(format: "%dh%02d", hours, minutes)
+        }
+        return "\(minutes)m"
+    }
+
     /// How often the session string can change, so the scheduler knows whether
     /// a one-second tick is worth taking.
     func sessionChangesEverySecond(at seconds: TimeInterval) -> Bool {
