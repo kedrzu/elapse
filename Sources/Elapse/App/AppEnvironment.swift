@@ -8,6 +8,7 @@ final class AppEnvironment {
 
     let settings: Settings
     let store: StateStore
+    let eventLog: EventLog
     let engine: ActivityEngine
     let hud: HUDController
     let menuBar = MenuBarController()
@@ -19,9 +20,12 @@ final class AppEnvironment {
     private let idleSource: any IdleTimeSource = HIDIdleTimeSource()
     private let wallClock: any WallClock = SystemWallClock()
 
-    init(settings: Settings = .shared, store: StateStore = StateStore()) {
+    init(settings: Settings = .shared,
+         store: StateStore = StateStore(),
+         eventLog: EventLog = EventLog()) {
         self.settings = settings
         self.store = store
+        self.eventLog = eventLog
 
         // Before anything asks for a font. The HUD falls back to SF Mono if the
         // bundled faces are missing, so a failed registration costs a typeface
@@ -34,19 +38,31 @@ final class AppEnvironment {
         let day = DayBoundary(dayStartHour: thresholds.dayStartHour, wallClock: wallClock)
         let idle = idleSource.idleSeconds()
 
+        // Before anything is appended, which is the only moment the log is not
+        // being written to — and before the stop marker is read, so a marker old
+        // enough to be rotated away cannot vouch for anything.
+        eventLog.rotate(now: wallClock.now())
+
         let restored = StateRecovery.restore(store.load(),
                                              now: wallClock.now(),
                                              idleSeconds: idle,
                                              currentBoot: BootIdentity.current,
+                                             lastStop: eventLog.last([.appStopped]),
                                              thresholds: thresholds,
                                              day: day)
+
+        // A session recovery judged to be over gets its ending written now: the
+        // run that owned it is gone, so nothing else ever will.
+        if let closed = restored?.closedSession { eventLog.append(closed) }
+        eventLog.append(SessionEvent(at: wallClock.now(), kind: .appStarted))
 
         engine = ActivityEngine(clock: clock,
                                 idleSource: idleSource,
                                 sessionState: CGSessionStateSource(),
                                 wallClock: wallClock,
                                 thresholds: thresholds,
-                                restoring: restored)
+                                restoring: restored?.counters,
+                                sessionStartedWall: restored?.sessionStartedWall)
 
         engine.showsBreakTimer = settings.showBreakTimer
         engine.displayGranularity = settings.showSeconds ? 1 : 60
@@ -80,6 +96,10 @@ final class AppEnvironment {
             // assertion is otherwise released — and a throttled timer would show
             // as a counter that visibly stutters rather than ticks.
             assertion.setHeld(snapshot.state == .active || snapshot.presentation.breakTicks)
+        }
+
+        engine.onEvent = { [weak self] event in
+            self?.eventLog.append(event)
         }
 
         engine.onSignificantChange = { [weak self] in
@@ -130,6 +150,10 @@ final class AppEnvironment {
     func stop() {
         scheduler.stop()
         observer.stop()
+        // The marker goes down before the snapshot, so the next launch can check
+        // that the two belong together and read the gap since as a rebuild
+        // rather than as time nobody watched.
+        eventLog.append(SessionEvent(at: wallClock.now(), kind: .appStopped, reason: "clean"))
         flush()
     }
 
@@ -149,7 +173,8 @@ final class AppEnvironment {
                                lastInputWall: engine.lastInputWall,
                                snapshotWall: now,
                                bootSessionUUID: BootIdentity.current,
-                               awaySinceWall: engine.awaySinceWall)
+                               awaySinceWall: engine.awaySinceWall,
+                               sessionStartedWall: engine.sessionStartedWall)
     }
 
     func flush() {

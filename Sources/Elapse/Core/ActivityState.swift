@@ -104,10 +104,33 @@ struct Thresholds: Sendable, Equatable {
     /// session that runs past midnight does not zero the day mid-work.
     var dayStartHour: Int = 4
 
+    /// `realBreak`, but for deciding whether a session survives a relaunch.
+    ///
+    /// A separate value because it answers a different question. `realBreak`
+    /// asks "has the user been silent long enough to call it a break", which is
+    /// behaviour worth walking through in a minute under `ELAPSE_FAST`.
+    /// `recoveryBreak` asks "may the session on disk be trusted", and shrinking
+    /// *that* by sixty makes the dev loop destroy the state it is meant to be
+    /// exercising: a rebuild takes tens of seconds, five seconds of tolerance
+    /// cannot survive it.
+    var recoveryBreak: TimeInterval = 300
+    /// How long a gap after a deliberate quit still counts as the same session.
+    ///
+    /// Wider than `recoveryBreak` because a clean shutdown is evidence in its
+    /// own right: the app was told to stop, wrote a final snapshot, and the time
+    /// since is a rebuild or an update rather than an unobserved absence. The
+    /// gap itself is still credited by the ordinary arithmetic, which gives a
+    /// blind interval at most `pause` — so a wider window buys continuity, not
+    /// invented work.
+    var cleanRestartWindow: TimeInterval = 600
+
     static let `default` = Thresholds()
 
     /// Shrinks every duration by `factor` so a full session cycle can be walked
     /// through by hand in a minute. Used by `ELAPSE_FAST=1`.
+    ///
+    /// `breakLinger`, `recoveryBreak` and `cleanRestartWindow` are deliberately
+    /// left alone — see each for why.
     func accelerated(by factor: Double) -> Thresholds {
         guard factor > 1 else { return self }
         var t = self

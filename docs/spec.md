@@ -377,3 +377,60 @@ dostaje nową wartość bez migracji.
 `draw(_:)`, kopia w `RenderHUDPreview`). Teraz wylicza go `HUDContentView.cornerRadius(scale:size:)`
 z tej samej skali co wszystko inne, a okno i podgląd o niego pytają. Obrys pigułki rysuje sam
 `HUDContentView` — dzięki temu jest identyczny na szkle i na ścieżce reduce-transparency.
+
+## 12. Sesja przeżywa restart aplikacji (2026-09-18)
+
+Sesja miała przeżywać restart od pierwszego dnia — `state.json` i `StateRecovery` istnieją po to.
+W pętli deweloperskiej nie przeżywała nigdy, z trzech powodów naraz, i każdy trzeba było ruszyć
+osobno.
+
+**Dziennik zdarzeń obok migawki liczników.** `state.json` jest agregatem uchwyconym w przypadkowym
+momencie: każda sekunda między zapisami to sekunda dryfu, a start aplikacji musi zgadywać, co się
+działo, na podstawie wieku pliku. `events.jsonl` ma odwrotny kształt — rzadkie, ostemplowane
+rekordy, dopisywane w chwili zdarzenia: `sessionStarted`, `sessionEnded`, `breakStarted`,
+`breakEnded`, `dayRolled`, `appStarted`, `appStopped`. Jedna linia to jeden rekord, więc linia,
+która się nie parsuje, kosztuje jedno zdarzenie, a nie cały plik — inaczej niż pojedynczy dokument
+JSON, który `StateStore` może tylko odłożyć na bok w całości.
+
+Zdarzenie nosi znacznik chwili, **którą opisuje**, a nie chwili zapisu. Sesja kończy się przy
+ostatnim realnym wejściu przed ciszą, a tick, który to zauważa, potrafi przyjść długo potem —
+przerwa zaczęta i zakończona wewnątrz jednego spóźnionego okna jest księgowana jednym przebiegiem.
+Stąd też `sessionStartedWall`: sesja nie miała dotąd żadnego momentu startu, tylko narastający
+licznik, więc nie mogła mieć tożsamości przeżywającej wyłączenie procesu.
+
+**SIGTERM i SIGINT idą przez normalne zamknięcie.** AppKit nie instaluje żadnego handlera, więc
+domyślna dyspozycja zabijała proces, zanim `applicationWillTerminate` zdążyło cokolwiek zapisać.
+To nie jest przypadek brzegowy: `make run` i `make install` robią `pkill` na działającej kopii,
+czyli każdy rebuild wyrzucał do minuty liczników i — co ważniejsze — nie zostawiał żadnego śladu,
+że aplikacja została *poproszona* o wyjście. `signal(SIG_IGN)` przed założeniem `DispatchSourceSignal`
+jest obowiązkowe: źródło sygnał obserwuje, nie konsumuje.
+
+**Czyste wyjście jest dowodem.** Odtwarzanie rozróżnia teraz dwa przypadki. Proces zabity albo
+padnięty nie mówi nic, więc przerwa musi być krótsza niż przerwa w pracy, żeby sesja się ostała
+(`recoveryBreak`). Proces poproszony o wyjście zostawił `appStopped` tuż przed ostatnią migawką,
+i to kupuje szersze okno (`cleanRestartWindow`, 10 minut) — bo czas od tamtej chwili to rebuild
+albo aktualizacja, a nie nieobserwowana nieobecność. Znacznik musi należeć **do tej** migawki
+(starszy jest resztką po innym uruchomieniu) i nie może pochodzić z wyjścia w trakcie nieobecności,
+bo wyjście z zamrożonym licznikiem nie mówi nic o tym, czy ta nieobecność stała się przerwą.
+
+Szersze okno kupuje ciągłość, nie kredyt. Ile z luki liczy się jako praca, nadal odpowiada
+`ActivityAccounting.creditedSeconds`, a dla przedziału, którego nikt nie obserwował, ta odpowiedź
+to najwyżej `pause` — trzydzieści minut ślepej luki daje dwie minuty, nie trzydzieści. Dlatego
+poluzowanie bramki nie produkuje fałszywej pracy; bramka decyduje o *ciągłości sesji*, arytmetyka
+o *ilości czasu*, i tylko to pierwsze wymagało zmiany.
+
+**`recoveryBreak` i `cleanRestartWindow` są zwolnione z `ELAPSE_FAST`,** tak jak wcześniej
+`breakLinger`. Akceleracja istnieje po to, żeby przejść *zachowanie* w minutę. Skrócenie razem
+z nią progu odtwarzania sprawiało, że pętla deweloperska niszczyła dokładnie ten stan, który miała
+ćwiczyć: przy `realBreak = 5 s` żaden rebuild się nie mieści.
+
+**Sesja zamknięta przez odtwarzanie dostaje swój koniec w dzienniku.** Uruchomienie, które
+stwierdza, że sesji nie da się utrzymać, dopisuje `sessionEnded` z `reason: "recovery"`,
+ostemplowane ostatnim realnym wejściem. Przebieg, do którego ta sesja należała, już nie istnieje —
+nikt inny tego nie zapisze, a dziennik bez końca sesji kłamie.
+
+**Bundle testowy nie dotyka już żywego stanu.** `ElapseTests` ma `TEST_HOST = Elapse.app`, więc
+`make test` uruchamiał prawdziwą aplikację na prawdziwym `~/Library/Application Support/Elapse`.
+Kosztowało to liczniki i było do zniesienia; z dziennikiem przestało być — błędna para
+`appStarted`/`appStopped` wpływa na to, czy prawdziwa sesja przeżyje następny restart.
+`AppDelegate` rozpoznaje przebieg testowy po `XCTestConfigurationFilePath` i nie buduje środowiska.

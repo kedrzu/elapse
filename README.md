@@ -179,15 +179,26 @@ Trzy drogi, bo apka nie ma ikony w Docku, a menu bar bywa ukryty:
 
 ## Dane i prywatność
 
-Wszystko lokalnie: `~/Library/Application Support/Elapse/state.json` (liczniki) i UserDefaults
+Wszystko lokalnie: `~/Library/Application Support/Elapse/state.json` (liczniki),
+`~/Library/Application Support/Elapse/events.jsonl` (dziennik zdarzeń) i UserDefaults
 (ustawienia, pozycja HUD). Zero chmury, zero backendu, zero kont, zero kodu sieciowego w binarce.
 
 Żadnego keyloggingu, żadnych treści, żadnych screenshotów, żadnej aktywności per-aplikacja.
+Dziennik zawiera wyłącznie znaczniki czasu i rodzaje zdarzeń — start i koniec sesji, start i koniec
+przerwy, zmiana doby, start i zamknięcie aplikacji. Żadnych nazw aplikacji, okien ani tytułów.
+Trzymany jest przez 14 dni, potem najstarsze linie znikają przy starcie.
 
 Stan zapisywany jest atomowo: co 60 s w trakcie pracy, natychmiast przy przejściach stanu
-i synchronicznie przed snem, wyłączeniem i zamknięciem. Po restarcie sesja jest przywracana **tylko**
-gdy zgadza się UUID sesji bootowania, przerwa mieści się poniżej progu i bieżący odczyt idle to
-potwierdza — to jedyne miejsce, gdzie zegar ścienny karmi licznik, i jest potrójnie sprawdzone.
+i synchronicznie przed snem, wyłączeniem i zamknięciem. Zdarzenia dopisywane są od razu, bo to
+one przesądzają, czy sesja przeżyje restart.
+
+Po restarcie sesja jest przywracana **tylko** gdy zgadza się UUID sesji bootowania, bieżący odczyt
+idle potwierdza, że użytkownik jest przy maszynie, i przerwa mieści się w oknie. Okno zależy od
+tego, jak skończył się poprzedni przebieg: proces zabity albo padnięty nie mówi nic, więc obowiązuje
+próg przerwy; proces poproszony o wyjście zostawił znacznik i dostaje 10 minut — tyle, żeby przeżyć
+rebuild albo aktualizację. Szersze okno nie zwiększa kredytu: czas, którego nikt nie obserwował,
+liczy się najwyżej jako zwykła karencja, więc zegar ścienny i tu nie jest w stanie wyprodukować
+pracy, której nie było.
 
 ## Znane ograniczenia
 
@@ -208,7 +219,7 @@ Wymaga macOS 26+, Xcode 26+ i [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 sudo DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -license accept
 
 make gen        # wygeneruj Elapse.xcodeproj z project.yml (projekt nie jest w gicie)
-make test       # testy jednostkowe
+make test       # testy jednostkowe (nie dotykają stanu w Application Support)
 make run        # uruchom wersję Debug z ELAPSE_FAST=1
 make install    # zbuduj Release i zainstaluj do /Applications
 ```

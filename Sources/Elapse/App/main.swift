@@ -35,4 +35,9 @@ application.mainMenu = mainMenu
 
 let delegate = AppDelegate()
 application.delegate = delegate
+
+// Before the run loop starts, so a `pkill` that arrives during launch still
+// finds a handler rather than killing the process outright.
+TerminationSignals.install()
+
 application.run()

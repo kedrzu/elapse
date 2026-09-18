@@ -75,6 +75,14 @@ final class ActivityEngine {
 
     private var counters: Counters
 
+    /// When the session in flight began, on the wall clock. `nil` when there is
+    /// no session.
+    ///
+    /// Nothing in the accounting needs this — the counter is the truth and it is
+    /// built from monotonic deltas. It exists so a session has an identity that
+    /// survives the app not running, which a counter alone cannot give it.
+    private(set) var sessionStartedWall: Date?
+
     // MARK: Break display
     //
     // A break is worth putting on screen, and the counter it would be measured
@@ -118,6 +126,10 @@ final class ActivityEngine {
     var onChange: ((EngineSnapshot) -> Void)?
     /// Called when something happened that should be written to disk promptly.
     var onSignificantChange: (() -> Void)?
+    /// Called for anything that belongs in the durable event log. Rare by
+    /// construction — a handful of calls an hour — so the sink may write
+    /// straight through.
+    var onEvent: ((SessionEvent) -> Void)?
 
     // MARK: Init
 
@@ -126,7 +138,8 @@ final class ActivityEngine {
          sessionState: any SessionStateSource,
          wallClock: any WallClock,
          thresholds: Thresholds = .default,
-         restoring restored: Counters? = nil) {
+         restoring restored: Counters? = nil,
+         sessionStartedWall restoredStart: Date? = nil) {
         self.clock = clock
         self.idleSource = idleSource
         self.sessionState = sessionState
@@ -147,6 +160,15 @@ final class ActivityEngine {
         }
         c.dayKey = todayKey
         self.counters = c
+
+        // Only meaningful while a session is actually in flight: a restore that
+        // dropped the session must not leave its start time standing. A state
+        // file written before the anchor existed gets one reconstructed from the
+        // counter, which is what the counter always implied anyway.
+        if c.continuousWorkSeconds > 0 {
+            self.sessionStartedWall = restoredStart
+                ?? wallClock.now().addingTimeInterval(-c.continuousWorkSeconds)
+        }
 
         publish()
     }
@@ -285,9 +307,13 @@ final class ActivityEngine {
     func resetSession() {
         let now = clock.nowSeconds()
         let grace = min(creditedGrace(now: now), counters.continuousWorkSeconds)
-        counters.longestSessionToday = max(counters.longestSessionToday,
-                                           counters.continuousWorkSeconds - grace)
+        let length = counters.continuousWorkSeconds - grace
+        if counters.continuousWorkSeconds > 0 {
+            emit(.sessionEnded, at: wallClock.now(), seconds: length, reason: "manual")
+        }
+        counters.longestSessionToday = max(counters.longestSessionToday, length)
         counters.continuousWorkSeconds = 0
+        sessionStartedWall = nil
         trimToday(by: grace)
         // A reset by hand is not a break and must not leave a summary behind.
         clearBreakDisplay()
@@ -375,11 +401,17 @@ final class ActivityEngine {
             let graceTail = max(0, min(min(lPrev + pause, lNow), now) - tPrev)
             let fresh = max(0, credit - graceTail)
             counters.continuousWorkSeconds += graceTail
+            // Either half can be the first credit its session ever gets, so both
+            // ask. The instants differ: the older session ran out where its
+            // grace did, the fresh one runs to `now`.
+            beginSessionIfNeeded(creditedTo: min(min(lPrev + pause, lNow), now), now: now)
             endSessionIfAny(trimming: grace)
             counters.continuousWorkSeconds += fresh
+            beginSessionIfNeeded(creditedTo: now, now: now)
             onSignificantChange?()
         } else {
             counters.continuousWorkSeconds += credit
+            beginSessionIfNeeded(creditedTo: now, now: now)
             if now - lNow >= thresholds.realBreak {
                 endSessionIfAny(trimming: grace)
             }
@@ -419,6 +451,9 @@ final class ActivityEngine {
         breakSince = lPrev
         breakEndedAt = nil
         sessionBeforeBreak = counters.continuousWorkSeconds
+        // `lastInputWall` is the wall twin of `lPrev`, the anchor just taken:
+        // the break began at the last real input, not at the tick that noticed.
+        emit(.breakStarted, at: lastInputWall)
     }
 
     /// Marks the break as over at the instant of the input that ended it, not at
@@ -426,14 +461,37 @@ final class ActivityEngine {
     /// then reports the break they actually took — and has already spent its
     /// share of the linger, so a summary nobody can still act on never appears.
     private func endBreakDisplay(at instant: Double) {
-        guard breakSince != nil, breakEndedAt == nil else { return }
+        guard let since = breakSince, breakEndedAt == nil else { return }
         breakEndedAt = instant
+        // Reached only from `setLastInput`, which has just moved `lastInputWall`
+        // onto the wall twin of `instant` — the input that ended the break.
+        emit(.breakEnded, at: lastInputWall, seconds: max(0, instant - since))
     }
 
     private func clearBreakDisplay() {
         breakSince = nil
         breakEndedAt = nil
         sessionBeforeBreak = 0
+    }
+
+    /// The first credit a session receives is its beginning.
+    ///
+    /// There is no separate moment to hook: a session *is* whatever the counter
+    /// has accumulated since it was last zeroed. So the start is reconstructed —
+    /// the instant this credit runs to, less everything credited so far — which
+    /// on the first credit of a session is where the work began.
+    private func beginSessionIfNeeded(creditedTo instant: Double, now: Double) {
+        guard sessionStartedWall == nil, counters.continuousWorkSeconds > 0 else { return }
+        let start = wallClock.now()
+            .addingTimeInterval(-(now - instant))
+            .addingTimeInterval(-counters.continuousWorkSeconds)
+        sessionStartedWall = start
+        emit(.sessionStarted, at: start)
+    }
+
+    private func emit(_ kind: SessionEventKind, at instant: Date,
+                      seconds: TimeInterval? = nil, reason: String? = nil) {
+        onEvent?(SessionEvent(at: instant, kind: kind, seconds: seconds, reason: reason))
     }
 
     /// Seconds of grace credited to the current session after the last real
@@ -454,13 +512,17 @@ final class ActivityEngine {
     private func endSessionIfAny(trimming grace: Double) {
         guard counters.continuousWorkSeconds > 0 else { return }
         let trimmed = min(max(0, grace), counters.continuousWorkSeconds)
-        counters.longestSessionToday = max(counters.longestSessionToday,
-                                           counters.continuousWorkSeconds - trimmed)
+        let length = counters.continuousWorkSeconds - trimmed
+        counters.longestSessionToday = max(counters.longestSessionToday, length)
+        // Ahead of `beginBreakDisplay` so the log reads in the order the two
+        // things happened rather than the order the code needs them in.
+        emit(.sessionEnded, at: lastInputWall, seconds: length, reason: "break")
+        sessionStartedWall = nil
         // Before the counter goes, and in this order: `beginBreakDisplay` seeds
         // the interrupted length from the live counter, and the honest — trimmed
         // — figure overwrites it. A break already on display keeps its anchor.
         beginBreakDisplay()
-        sessionBeforeBreak = counters.continuousWorkSeconds - trimmed
+        sessionBeforeBreak = length
         counters.continuousWorkSeconds = 0
         counters.breaksToday += 1
         trimToday(by: trimmed)
@@ -518,6 +580,7 @@ final class ActivityEngine {
         counters.todayActiveSeconds = 0
         counters.breaksToday = 0
         counters.longestSessionToday = honest
+        emit(.dayRolled, at: wallClock.now())
         onSignificantChange?()
     }
 

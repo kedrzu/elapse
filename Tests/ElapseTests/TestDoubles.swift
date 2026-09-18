@@ -46,6 +46,20 @@ extension Date {
     }
 }
 
+/// Collects what the engine logs, so a test can assert on the record and not
+/// only on the counters. A class because `Harness` is a value.
+@MainActor
+final class EventRecorder {
+    private(set) var events: [SessionEvent] = []
+
+    var kinds: [SessionEventKind] { events.map(\.kind) }
+
+    func record(_ event: SessionEvent) { events.append(event) }
+    func clear() { events.removeAll() }
+    func all(_ kind: SessionEventKind) -> [SessionEvent] { events.filter { $0.kind == kind } }
+    func first(_ kind: SessionEventKind) -> SessionEvent? { events.first { $0.kind == kind } }
+}
+
 /// Everything a test needs to drive the engine, wired together.
 @MainActor
 struct Harness {
@@ -54,10 +68,12 @@ struct Harness {
     let session: FakeSessionState
     let wall: FixedWallClock
     let engine: ActivityEngine
+    let events = EventRecorder()
 
     init(thresholds: Thresholds = .default,
          wall date: Date = .local(2026, 9, 17, 10, 0),
-         restoring: Counters? = nil) {
+         restoring: Counters? = nil,
+         sessionStartedWall: Date? = nil) {
         let clock = TestClock(1000)
         let idle = FakeIdleSource(0)
         let session = FakeSessionState()
@@ -67,7 +83,9 @@ struct Harness {
         self.session = session
         self.wall = wall
         engine = ActivityEngine(clock: clock, idleSource: idle, sessionState: session,
-                                wallClock: wall, thresholds: thresholds, restoring: restoring)
+                                wallClock: wall, thresholds: thresholds, restoring: restoring,
+                                sessionStartedWall: sessionStartedWall)
+        engine.onEvent = { [events] event in events.record(event) }
     }
 
     /// Moves both clocks forward and ticks. `idleAfter` is what the HID counter

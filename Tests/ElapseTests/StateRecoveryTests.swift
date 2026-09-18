@@ -34,9 +34,22 @@ struct StateRecoveryTests {
         return state
     }
 
-    private func restore(_ state: PersistentState?, idle: TimeInterval = 5) -> Counters? {
-        StateRecovery.restore(state, now: now, idleSeconds: idle,
-                              currentBoot: boot, thresholds: .default, day: day)
+    private func restore(_ state: PersistentState?, idle: TimeInterval = 5,
+                         lastStop: SessionEvent? = nil) -> Counters? {
+        full(state, idle: idle, lastStop: lastStop)?.counters
+    }
+
+    private func full(_ state: PersistentState?, idle: TimeInterval = 5,
+                      lastStop: SessionEvent? = nil) -> RestoredState? {
+        StateRecovery.restore(state, now: now, idleSeconds: idle, currentBoot: boot,
+                              lastStop: lastStop, thresholds: .default, day: day)
+    }
+
+    /// The marker `AppEnvironment.stop` writes: logged immediately before the
+    /// final snapshot, so it sits a hair *behind* it.
+    private func cleanStop(for state: PersistentState) -> SessionEvent {
+        SessionEvent(at: state.snapshotWall.addingTimeInterval(-0.01),
+                     kind: .appStopped, reason: "clean")
     }
 
     @Test("Nothing stored means nothing restored")
@@ -173,6 +186,109 @@ struct StateRecoveryTests {
         #expect(decoded.awaySinceWall == nil)
         #expect(decoded.continuousWorkSeconds == 1800)
         #expect(decoded.bootSessionUUID == "BOOT-A")
+    }
+
+    // MARK: Restarts
+
+    @Test("A deliberate quit lets the session survive a gap a crash would not")
+    func cleanExitWidensTheWindow() {
+        // Seven and a half minutes: past the break threshold that bounds an
+        // unexplained gap, inside the window a clean shutdown buys. This is the
+        // rebuild.
+        let state = stored(gap: 450)
+        #expect(restore(state, idle: 5)?.continuousWorkSeconds == 0)
+
+        let kept = restore(state, idle: 5, lastStop: cleanStop(for: state))
+        #expect((kept?.continuousWorkSeconds ?? 0) > 1800)
+    }
+
+    /// The point of the wider window: it buys continuity, not credit. Seven
+    /// minutes of not running earns the same two minutes of grace any silent
+    /// window earns, because nothing observed the rest of it.
+    @Test("The gap a clean quit spans is still credited conservatively")
+    func cleanExitDoesNotInventWork() {
+        let state = stored(gap: 450)
+        let kept = restore(state, idle: 5, lastStop: cleanStop(for: state))
+        // 120s of grace behind the last input, then the input 5s ago and its
+        // own grace, which has only 5s of window left to run.
+        #expect(abs((kept?.continuousWorkSeconds ?? 0) - 1925) < 1e-6)
+    }
+
+    @Test("A quit long enough ago is a break, marker or not")
+    func cleanExitStillExpires() {
+        let state = stored(gap: 900)
+        #expect(restore(state, idle: 5, lastStop: cleanStop(for: state))?
+            .continuousWorkSeconds == 0)
+    }
+
+    @Test("A stop marker left over from an earlier run vouches for nothing")
+    func staleStopMarkerIsIgnored() {
+        let state = stored(gap: 450)
+        let stale = SessionEvent(at: state.snapshotWall.addingTimeInterval(-3600),
+                                 kind: .appStopped, reason: "clean")
+        #expect(restore(state, idle: 5, lastStop: stale)?.continuousWorkSeconds == 0)
+    }
+
+    @Test("A reboot ends the session even after a clean quit")
+    func cleanExitDoesNotSurviveAReboot() {
+        let state = stored(gap: 60, boot: "BOOT-B")
+        #expect(restore(state, idle: 1, lastStop: cleanStop(for: state))?
+            .continuousWorkSeconds == 0)
+    }
+
+    /// Quitting while the counter was already frozen says nothing about whether
+    /// that absence went on to become a break.
+    @Test("A clean quit taken mid-absence does not widen the window")
+    func cleanExitDuringAbsenceIsNotTrusted() {
+        let state = stored(gap: 450, awayAfter: -60)
+        #expect(restore(state, idle: 5, lastStop: cleanStop(for: state))?
+            .continuousWorkSeconds == 0)
+    }
+
+    @Test("A dropped session is given an ending for the log")
+    func droppedSessionIsClosedInTheLog() {
+        let state = stored(gap: 600)
+        let closed = full(state, idle: 5)?.closedSession
+        #expect(closed?.kind == .sessionEnded)
+        #expect(closed?.reason == "recovery")
+        #expect(closed?.seconds == 1800)
+        #expect(closed?.at == state.lastInputWall)
+    }
+
+    @Test("A session that survives carries its start instant with it")
+    func survivingSessionKeepsItsStart() {
+        var state = stored(gap: 30)
+        let start = now.addingTimeInterval(-1830)
+        state.sessionStartedWall = start
+        #expect(full(state, idle: 5)?.sessionStartedWall == start)
+        // ...and one that does not survive must not leave it standing.
+        #expect(full(stored(gap: 600), idle: 5)?.sessionStartedWall == nil)
+    }
+
+    /// `ELAPSE_FAST` exists to walk *behaviour* through in a minute. Shrinking
+    /// the recovery window with it makes the dev loop destroy the state it is
+    /// meant to be exercising: a rebuild takes tens of seconds, five seconds of
+    /// tolerance cannot survive one.
+    @Test("Acceleration does not shrink the recovery window")
+    func accelerationLeavesRecoveryAlone() {
+        let fast = Thresholds().accelerated(by: 60)
+        #expect(fast.realBreak == 5)
+        #expect(fast.recoveryBreak == Thresholds().recoveryBreak)
+        #expect(fast.cleanRestartWindow == Thresholds().cleanRestartWindow)
+    }
+
+    @Test("A file written without the session start still decodes at schema 1")
+    func stateWithoutSessionStartStillDecodesAtSchemaVersionOne() throws {
+        let json = """
+        {"schemaVersion":1,"day":"2026-09-17","todayActiveSeconds":7200,
+         "longestSessionToday":600,"breaksToday":2,"continuousWorkSeconds":1800,
+         "lastInputWall":"2026-09-17T08:00:00Z","snapshotWall":"2026-09-17T08:00:05Z",
+         "bootSessionUUID":"BOOT-A"}
+        """
+        let decoder = JSONDecoder(); decoder.dateDecodingStrategy = .iso8601
+        let decoded = try decoder.decode(PersistentState.self, from: Data(json.utf8))
+        #expect(decoded.sessionStartedWall == nil)
+        #expect(decoded.continuousWorkSeconds == 1800)
     }
 
     @Test("The stored shape round-trips through JSON unchanged")
