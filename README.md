@@ -175,15 +175,25 @@ dzienną w środku pracy.
 
 ### Jak dostać się do ustawień
 
-Trzy drogi, bo apka nie ma ikony w Docku, a menu bar bywa ukryty:
+Dwie drogi, bo apka nie ma ikony w Docku:
 
 1. **ikona w menu barze** — obok glifu widać czas bieżącej sesji w minutach (`12m`, `1h23`);
    minuty, **nigdy sekundy** — pasek menu to nie miejsce na migającą cyfrę. Licznik można
    wyłączyć w ustawieniach, ikona zostaje wtedy samym uchwytem. Samo menu niesie tylko akcje:
    kliknięcie podnosi pigułkę, a to w niej są obie liczby,
-2. **prawy klik na HUD** — dostępny tylko wtedy, gdy HUD jest widoczny,
-3. **ponowne uruchomienie aplikacji** — Spotlight → „Elapse” wysyła reopen do działającego procesu,
-   który otwiera ustawienia. Czyli: *żeby skonfigurować Elapse, otwórz Elapse*.
+2. **prawy klik na pigułce** — razem z „ukryj do następnej sesji”, „wyzeruj sesję” i „wyzeruj
+   pozycję”. Menu trzyma pigułkę na ekranie przez cały czas, gdy jest rozwinięte.
+
+### Rzut oka ze Spotlighta
+
+⌘Space → „Elapse” → Return **podnosi pigułkę na cztery sekundy** i nic poza tym. Apka nie ma ikony
+w Docku, więc drugie uruchomienie nie tworzy drugiej instancji — Launch Services wysyła reopen do
+działającego procesu, a ten odpowiada na pytanie, które się w tym geście naprawdę zadaje: *ile już
+przy tym siedzę?* Pigułka chowa się sama, chyba że najedziesz na nią myszką albo otworzysz jej menu
+— wtedy zostaje, dopóki jej trzymasz. Ponowne odpalenie w trakcie przedłuża rzut oka.
+
+Podgląd przebija oba milczenia: próg czterdziestu pięciu minut i zatrzask „ukryj do następnej
+sesji”. Żadnego z nich nie kasuje — po czterech sekundach wszystko wraca tam, gdzie było.
 
 ## Dane i prywatność
 

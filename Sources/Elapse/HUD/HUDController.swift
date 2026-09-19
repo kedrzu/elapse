@@ -2,7 +2,7 @@ import AppKit
 
 /// Owns the pill: when it shows, how it feels to the mouse, and where it lives.
 @MainActor
-final class HUDController: NSObject, HUDPanelDelegate {
+final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
 
     // MARK: Tuning
 
@@ -22,6 +22,13 @@ final class HUDController: NSObject, HUDPanelDelegate {
     /// still finds something there; short enough that it reads as a peek rather
     /// than as a new rule about when the pill shows up.
     private let peekGrace: TimeInterval = 3
+    /// How long a glance asked for by hand lasts.
+    ///
+    /// Longer than `peekGrace`, because this is the whole event rather than its
+    /// tail: the user pressed ⌘Space, typed four letters and is now looking for
+    /// the number. Short enough that it still reads as a glance — the pill goes
+    /// away on its own and nothing has to be dismissed.
+    private let flashDuration: TimeInterval = 4
     private let wakeAlphaBoost: Double = 0.15
     /// How long the pill takes to rearrange itself between states.
     ///
@@ -346,6 +353,11 @@ final class HUDController: NSObject, HUDPanelDelegate {
 
     private func hide() {
         guard isVisible else { return }
+        // Zero grace, and before `setInteractive`: there is about to be no pill
+        // for the pointer to be on, and the release inside `setInteractive`
+        // would start a three-second peek that the next tick reads as "show",
+        // putting the pill back the instant it finished leaving.
+        peek.release(.hover, at: now, grace: 0)
         transition.cancel()
         isVisible = false
         stopHoverPolling()
@@ -400,8 +412,30 @@ final class HUDController: NSObject, HUDPanelDelegate {
     /// Whether another surface is holding the pill on screen right now.
     var isPeeking: Bool { peek.isActive(at: now) }
 
-    /// The settings window opened or closed; the menu popped up or went away.
+    /// The settings window opened or closed; a menu popped up or went away.
     func setPeek(_ reason: HUDPeek.Reason, held: Bool) {
+        holdPeek(reason, held)
+        refresh()
+    }
+
+    /// Show the pill for a few seconds because the user asked for it in as many
+    /// words — by launching Elapse while Elapse is already running.
+    func flash() {
+        let wasActive = peek.isActive(at: now)
+        peek.flash(at: now, duration: flashDuration)
+        armPeekTimer()
+        refresh()
+        if peek.isActive(at: now) != wasActive { onPeekChanged?() }
+    }
+
+    /// The peek state and its timer, and nothing else.
+    ///
+    /// Split out from `setPeek` for the hover hold, which is taken from inside
+    /// `setInteractive` — itself reachable from `hide()`, which `refresh()` can
+    /// call. Re-entering `apply` from there is a loop; and hover has nothing to
+    /// re-derive anyway, since the only pill a pointer can rest on is one that is
+    /// already on screen.
+    private func holdPeek(_ reason: HUDPeek.Reason, _ held: Bool) {
         let wasActive = peek.isActive(at: now)
         if held {
             peek.hold(reason)
@@ -409,7 +443,6 @@ final class HUDController: NSObject, HUDPanelDelegate {
             peek.release(reason, at: now, grace: peekGrace)
         }
         armPeekTimer()
-        refresh()
         // Letting go of the last hold is not the end of the peek — the grace is
         // still running and the pill is still on screen. That notification comes
         // from `peekDidExpire`.
@@ -503,6 +536,11 @@ final class HUDController: NSObject, HUDPanelDelegate {
         insideSince = nil
         outsideSince = nil
 
+        // A pill under the pointer does not leave. Hung on the dwell rather than
+        // on bare position, so that `dwellSuppressed` — the pill arriving under a
+        // pointer that happens to be parked there — cannot pin it up all day.
+        holdPeek(.hover, active)
+
         // Cursor feedback from an app that is never active and never key is not
         // guaranteed — AppKit normally honours cursor rects only for the active
         // app's key window. Push/pop usually works anyway; if it ever flickers
@@ -587,6 +625,7 @@ final class HUDController: NSObject, HUDPanelDelegate {
 
     func hudPanelDidRightClick(_ panel: HUDPanel, with event: NSEvent) {
         let menu = NSMenu()
+        menu.delegate = self
         let header = NSMenuItem(title: content.accessibilityValue() as? String ?? "Elapse",
                                 action: nil, keyEquivalent: "")
         header.isEnabled = false
@@ -603,7 +642,20 @@ final class HUDController: NSObject, HUDPanelDelegate {
                      action: #selector(menuSettings), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Quit Elapse",
                      action: #selector(menuQuit), keyEquivalent: "").target = self
+        // Before `popUp`, not from `menuWillOpen`: the hold has to be down
+        // before tracking starts, or a peek timer landing in between takes the
+        // pill out from under an open menu — which is the bug this fixes.
+        setPeek(.contextMenu, held: true)
         menu.popUp(positioning: nil, at: event.locationInWindow, in: panel.contentView)
+    }
+
+    /// The release, paired with the hold taken before `popUp`. A delegate rather
+    /// than a line after it, because an item's action is not guaranteed to have
+    /// run by the time tracking returns — and one of the items is "Hide Until
+    /// Next Session", whose `releaseAll()` this must not undo. It cannot: the
+    /// release of a reason nobody holds is a no-op.
+    func menuDidClose(_ menu: NSMenu) {
+        setPeek(.contextMenu, held: false)
     }
 
     @objc private func menuHide() { hideUntilNextSession() }

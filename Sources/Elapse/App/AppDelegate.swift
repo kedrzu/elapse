@@ -19,11 +19,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Elapse has no Dock icon, so a second launch cannot create a second
-    /// instance — Launch Services sends a reopen to the running process
-    /// instead. Opening Settings here makes the affordance "to configure Elapse,
-    /// open Elapse", which needs no ambient UI to discover.
+    /// instance — Launch Services sends a reopen to the running process instead.
+    ///
+    /// This used to open Settings, on the theory that "to configure Elapse, open
+    /// Elapse" is an affordance needing no ambient UI to discover. In use it
+    /// answers the wrong question: ⌘Space, four letters and Return is how you ask
+    /// *how long have I been at this*, not how you go and change a threshold.
+    /// Settings keep the two routes that are actually reached for — the menu bar
+    /// item and a right-click on the pill — and a reopen raises the pill for a few
+    /// seconds instead.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        environment?.showSettings()
+        environment?.flashHUD()
         return true
     }
 

@@ -225,8 +225,8 @@ Kliknięcie nie pokazuje już żadnych liczb w samym menu — podnosi pigułkę 
 przed otwarciem menu zostaje, bo przy ukrytym HUD ostatni bywa piętnaście sekund stary, a tytuł
 przycisku jest widoczny przez cały czas rozwinięcia. Zasada „nie polegamy na menu barze” zostaje
 nienaruszona: pasek bywa ukryty, więc HUD pozostaje jedynym gwarantowanym kanałem, a sam licznik da
-się wyłączyć jednym przełącznikiem. Do ustawień nadal prowadzą trzy drogi: menu paska, prawy klik na
-HUD i ponowne uruchomienie aplikacji (reopen otwiera ustawienia).
+się wyłączyć jednym przełącznikiem. Do ustawień prowadzą dwie drogi: menu paska i prawy klik na
+HUD — reopen od §18 podnosi pigułkę, a nie okno ustawień.
 
 **Dwa strażniki obecności, których specyfikacja nie przewidywała, a które okazały się obowiązkowe:**
 ekran blokady (wpisanie hasła to input HID, więc zerowałoby bezczynność) oraz przełączenie użytkownika
@@ -751,3 +751,48 @@ wysyłana aplikacja pisze do piaskownicy i przy starcie wygląda, jakby wszystko
 **Przebieg, który pisze gdzie indziej, mówi o tym na głos.** `StorageLocation.announce()` w
 `main.swift` loguje przy starcie ścieżkę i domenę. Proces po cichu prowadzący drugi komplet ksiąg
 jest gorszy niż taki, który nie prowadzi żadnych.
+
+## 18. Uruchomienie jako pytanie o czas (2026-09-19)
+
+**Reopen przestaje otwierać ustawienia.** Elapse nie ma ikony w Docku, więc drugie uruchomienie nie
+tworzy drugiej instancji — Launch Services wysyła reopen do działającego procesu. Dotąd odpowiedzią
+było okno ustawień, na zasadzie „żeby skonfigurować Elapse, otwórz Elapse”: afordancja, której nie
+trzeba nigdzie odkrywać. Dzień używania pokazał, że odpowiada na inne pytanie, niż się zadaje.
+⌘Space, cztery litery i Return to gest, którym pyta się *ile już przy tym siedzę*, a nie którym idzie
+się zmieniać próg — te są w menu paska i pod prawym klikiem na pigułce, czyli tam, gdzie i tak się
+po nie sięga. Reopen podnosi więc pigułkę na cztery sekundy i nic poza tym. Zimny start robi to samo,
+bo bez ikony w Docku pigułka jest jedynym znakiem, że cokolwiek się wydarzyło.
+
+**Cztery sekundy, nie trzy.** `peekGrace` to ogon zdarzenia — tyle zostaje po zamknięciu okna, które
+pigułkę trzymało. Tu całym zdarzeniem jest rzut oka, a użytkownik dopiero po Return zaczyna szukać
+wzrokiem rogu ekranu. Osobna stała, `flashDuration`, bo to osobna wielkość i zbieżność liczb byłaby
+przypadkiem.
+
+**Podgląd bez uchwytu.** Pozostałe powierzchnie trzymają pigułkę tak długo, jak są otwarte, i mają
+gdzie odłożyć uchwyt. Uruchomienie nie ma: kończy się, zanim pigułka zdąży się pojawić. Stąd
+`HUDPeek.flash(at:duration:)` — sam termin, żadnego uchwytu. Termin bierze `max` z istniejącym, więc
+drugie odpalenie w trakcie przedłuża rzut oka, a nie ucina trwającego; a pod uchwytem nie robi nic,
+bo termin schowany pod uchwytem to termin, który wypali dokładnie w chwili, gdy uchwyt puści.
+
+**Pigułka nie ucieka spod kursora — i to był błąd, nie brakująca funkcja.** Karencja podglądu
+wygasała w trakcie trzymanego menu kontekstowego i zdejmowała pigułkę razem z nim; to samo działo
+się pod nieruchomym kursorem. `HUDPeek` znał dwie powierzchnie zewnętrzne (`.settings`, `.menu`)
+i ani jednej rzeczy dziejącej się na samej pigułce. Doszły dwa uchwyty: `.hover` i `.contextMenu`.
+Uchwyt menu zapada **przed** `popUp`, nie w `menuWillOpen` — między jednym a drugim jest tracking,
+w który timer zdąży wejść. Puszcza go `menuDidClose`, a nie linijka po `popUp`, bo akcja pozycji nie
+musi się wykonać przed powrotem z trackingu; „ukryj do następnej sesji” robi w tej akcji
+`releaseAll()`, a spóźnione puszczenie uchwytu jest wtedy no-opem — `release` nie startuje karencji
+dla czegoś, czego nikt nie trzymał.
+
+**Hover wisi na dwelli, nie na pozycji kursora.** `isInteractive`, a nie `pointerIsInside()`:
+pigułka, która pojawiła się pod kursorem akurat tam odłożonym, ma `dwellSuppressed` i nie łapie
+uchwytu — inaczej odłożona myszka przypięłaby ją na resztę dnia. Kursor na pigułce znaczy więc to
+samo, co znaczył dotąd: że ktoś na nią *najechał*.
+
+**`setPeek` rozpada się na dwoje.** Uchwyt hover zapada w `setInteractive`, a to jest wołane z
+`hide()`, do którego prowadzi `refresh()` — czyli rekurencja. `holdPeek` rusza wyłącznie stan
+podglądu i jego timer; `setPeek` to `holdPeek` plus `refresh()`. Hover odświeżenia nie potrzebuje,
+bo najechać można tylko na pigułkę, która i tak jest na ekranie. Do tego `hide()` puszcza uchwyt
+hover z zerową karencją, zanim cokolwiek zacznie animować: trzysekundowa karencja rozpoczęta w
+połowie znikania jest dla najbliższego ticku poleceniem „pokaż” i pigułka wraca w chwili, w której
+skończyła wychodzić.

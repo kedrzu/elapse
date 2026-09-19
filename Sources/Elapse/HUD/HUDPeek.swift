@@ -3,9 +3,11 @@ import Foundation
 /// The pill, on screen because something else is open.
 ///
 /// The HUD earns its place after forty-five minutes, which leaves three quarters
-/// of an hour in which the two surfaces that *talk about* it — the settings
-/// window and the menu bar's menu — have nothing to point at. Both raise the
-/// pill for as long as they are up, and for a moment after.
+/// of an hour in which the surfaces that *talk about* it — the settings window,
+/// the menu bar's menu — have nothing to point at. Each raises the pill for as
+/// long as it is up, and for a moment after. Two more holders are about the pill
+/// itself rather than about another window: a pointer resting on it, and its own
+/// context menu. Neither summons it; both refuse to let it leave.
 ///
 /// A set of holders rather than a count. The menu can be opened from inside an
 /// open settings window, so the two overlap freely; and AppKit will happily call
@@ -21,6 +23,11 @@ struct HUDPeek: Equatable, Sendable {
     enum Reason: Hashable, Sendable {
         case settings
         case menu
+        /// The pointer has settled on the pill. Held by the same dwell that makes
+        /// the pill grabbable, not by mere position — see `HUDController`.
+        case hover
+        /// The pill's own right-click menu is open.
+        case contextMenu
     }
 
     private(set) var holders: Set<Reason> = []
@@ -46,6 +53,19 @@ struct HUDPeek: Equatable, Sendable {
         // still arrives afterwards, and it has to be a no-op.
         guard holders.remove(reason) != nil else { return }
         if holders.isEmpty { expiresAt = now + grace }
+    }
+
+    /// A glance asked for out of nowhere: nobody is holding the pill, there is
+    /// only a deadline. Relaunching Elapse from Spotlight is the one gesture that
+    /// has no window to pair a hold with — it is over before the pill is up.
+    ///
+    /// `max` rather than assignment, so asking twice extends the glance instead of
+    /// cutting a longer one short. Held means the pill is already up for a reason
+    /// that outlives this, and a deadline underneath a hold is a deadline that
+    /// would fire the moment the hold let go.
+    mutating func flash(at now: Double, duration: TimeInterval) {
+        guard holders.isEmpty else { return }
+        expiresAt = max(expiresAt ?? 0, now + duration)
     }
 
     /// Drop every hold at once, grace included. For the one case that outranks a

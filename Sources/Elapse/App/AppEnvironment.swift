@@ -160,6 +160,12 @@ final class AppEnvironment {
         observer.start()
         scheduler.start()
 
+        // After `scheduler.start()`: the flash re-decides the tick interval
+        // through `onPeekChanged`, and `reschedule()` on a scheduler that has not
+        // started yet is a no-op — the pill would spend its glance frozen on the
+        // seed snapshot.
+        flashHUD()
+
         if !settings.hasLaunchedBefore {
             // One deliberate interaction, at install time, never again — and the
             // one moment the pill is worth showing on sight, since it is the
@@ -202,6 +208,13 @@ final class AppEnvironment {
 
     func flush() {
         store.flush(persistentState())
+    }
+
+    /// A glance at the counters, asked for by launching an app that is already
+    /// running — or by launching it at all. On a cold start the pill is the only
+    /// sign that anything happened, since there is no Dock icon to bounce.
+    func flashHUD() {
+        hud.flash()
     }
 
     // MARK: Settings
