@@ -25,9 +25,8 @@ final class EventLog {
     private var handle: FileHandle?
 
     init(directory: URL? = nil, retention: TimeInterval = 14 * 86_400) {
-        let base = directory ?? FileManager.default
-            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Elapse", isDirectory: true)
+        // Never the real log under `ELAPSE_FAST` — see `StorageLocation`.
+        let base = directory ?? StorageLocation.supportDirectory
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         self.url = base.appendingPathComponent("events.jsonl")
         self.retention = retention

@@ -19,9 +19,8 @@ final class StateStore {
     private(set) var loadFailure: String?
 
     init(directory: URL? = nil, periodicInterval: TimeInterval = 60) {
-        let base = directory ?? FileManager.default
-            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Elapse", isDirectory: true)
+        // Never the real store under `ELAPSE_FAST` — see `StorageLocation`.
+        let base = directory ?? StorageLocation.supportDirectory
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         self.url = base.appendingPathComponent("state.json")
         self.periodicInterval = periodicInterval

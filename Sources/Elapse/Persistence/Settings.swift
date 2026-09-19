@@ -11,7 +11,7 @@ final class Settings {
 
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = StorageLocation.defaults) {
         self.defaults = defaults
         defaults.register(defaults: [
             Key.showHUDAfterMinutes: 45.0,
@@ -124,9 +124,11 @@ final class Settings {
     }
 
     /// `ELAPSE_FAST=1` shrinks every threshold by 60x so a full session cycle can
-    /// be walked through by hand in about a minute.
+    /// be walked through by hand in about a minute. Such a run also keeps its
+    /// counters, its log and these preferences somewhere else entirely — see
+    /// `StorageLocation` for why that is not optional.
     static var accelerationFactor: Double {
-        ProcessInfo.processInfo.environment["ELAPSE_FAST"] == "1" ? 60 : 1
+        StorageLocation.isAccelerated ? 60 : 1
     }
 
     var timeFormatter: TimeFormatter {

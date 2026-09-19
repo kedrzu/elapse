@@ -33,6 +33,11 @@ mainMenu.addItem(windowMenuItem)
 
 application.mainMenu = mainMenu
 
+// Says so out loud when this run is writing somewhere other than the real
+// store. A process that quietly keeps a second set of books is worse than one
+// that keeps none.
+StorageLocation.announce()
+
 let delegate = AppDelegate()
 application.delegate = delegate
 

@@ -719,3 +719,35 @@ dwa zestawy testów. Przestały istnieć: `HUDContentView.update(_:)` i animowan
 `HUDController.resizeToFit(animated:)`. `make hud-preview` rysuje trzecie pasmo — pięć klatek
 przejścia `PRACA → PAUZA` przepuszczonych przez tę samą czystą funkcję, którą aplikacja woła
 sześćdziesiąt razy na sekundę.
+
+## 17. Tryb szybki nie dotyka prawdziwych danych (2026-09-19)
+
+**`ELAPSE_FAST=1` zniszczył użytkownikowi sesję i to nie był wypadek, tylko brakująca granica.**
+Tryb szybki dzieli każdy próg przez sześćdziesiąt, żeby dało się przejść cały dzień w minutę —
+czyli jest **inną aplikacją**: kończy sesję po pięciu sekundach ciszy, liczy przerwy, których nie
+było, i zapisuje to wszystko, bo przetrwanie restartu to cała robota `StateStore`. Wskazany na
+prawdziwy magazyn, a tak było, jeden przebieg debugowy sięga w realny dzień użytkownika i go kasuje.
+19 września o 12:14 uruchomienie w trybie szybkim zamknęło żywą, 68-minutową sesję dziewięć sekund
+po starcie — `sessionEnded reason:break seconds:4058.67` — a potem przez minutę dopisywało
+kilkunastosekundowe sesje i przerwy. Cofnięcia nie ma, bo te dane są z definicji tym, co przeżywa.
+
+**Reguła jest jedna i bez wyjątków: przebieg przyspieszony nie dzieli z prawdziwym niczego.**
+`StorageLocation` to jedyne miejsce, które o tym decyduje, i pytają go wszystkie trzy magazyny:
+liczniki (`state.json`) i dziennik (`events.jsonl`) idą do `~/Library/Application Support/
+Elapse (fast)`, a preferencje do suity `dev.kedrzu.Elapse.fast`. Katalog jest rodzeństwem, a nie
+tymczasowym, bo stan trybu szybkiego ma przeżywać własny restart — to połowa tego, co w tym trybie
+jest do sprawdzenia. Preferencje idą osobno, żeby przebieg debugowy nie przeparkował prawdziwej
+pigułki, nie zmienił rozmiaru pisma i nie odpowiedział za użytkownika na pytanie pierwszego
+uruchomienia. Kosztem jest to, że tryb szybki startuje z ustawień fabrycznych — co i tak jest
+właściwym domyślnym zachowaniem, gdy celem jest odtworzenie błędu.
+
+**Gałąź jest jawnym argumentem, nie tylko odczytem środowiska.** Bundle testów dziedziczy
+`ELAPSE_FAST` ze schematu `run`, więc test widzący wyłącznie tryb, w którym akurat leci, nie
+powiedziałby nic o tym, który się wysyła. `supportDirectory(accelerated:)` i `defaults(accelerated:)`
+są czyste i obie gałęzie da się sprawdzić z jednego procesu; wariant bez argumentu to cienka
+nakładka nad `isAccelerated`. Przełącznik musi być opt-in — domyślne `true` znaczyłoby, że
+wysyłana aplikacja pisze do piaskownicy i przy starcie wygląda, jakby wszystko zgubiła.
+
+**Przebieg, który pisze gdzie indziej, mówi o tym na głos.** `StorageLocation.announce()` w
+`main.swift` loguje przy starcie ścieżkę i domenę. Proces po cichu prowadzący drugi komplet ksiąg
+jest gorszy niż taki, który nie prowadzi żadnych.
