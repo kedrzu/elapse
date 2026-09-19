@@ -434,3 +434,91 @@ nikt inny tego nie zapisze, a dziennik bez końca sesji kłamie.
 Kosztowało to liczniki i było do zniesienia; z dziennikiem przestało być — błędna para
 `appStarted`/`appStopped` wpływa na to, czy prawdziwa sesja przeżyje następny restart.
 `AppDelegate` rozpoznaje przebieg testowy po `XCTestConfigurationFilePath` i nie buduje środowiska.
+
+---
+
+## 13. Powrót z pauzy nie jest przerwą (2026-09-19)
+
+**Ruch myszą po pauzie wracał na ekran słowem `PRZERWA`.** Po dwóch minutach ciszy pigułka
+przełączała się na `PAUZA`, a pierwszy input ustawiał `breakEndedAt` — i `publish()` bezwarunkowo
+wybierał `BreakKind.returned`, który rysuje się etykietą przerwy, glifem `footprints` i chłodnym
+akcentem. W chwili powrotu użytkownik dostawał więc zmianę słowa, ikony i koloru na „przerwa",
+stojącą osiem sekund (`breakLinger`), podczas gdy licznik za nią już znowu rósł.
+
+Podsumowanie ma sens tylko wtedy, gdy przerwa faktycznie **zamknęła sesję**. Pauza jej nie zamyka —
+z definicji: dwie minuty czytania to nie przerwa, a łaska poniżej progu jest zaliczana jako praca.
+Powrót z pauzy nie jest więc końcem czegoś, tylko po prostu dalszym ciągiem. Pigułka wraca na
+`PRACA` w chwili inputu, liczy dalej i schodzi z ekranu po `resumeLinger` (4 s) zamiast po
+`breakLinger` (8 s) — tyle, żeby nie zniknęła w tej samej klatce, w której dotknięto klawiatury.
+
+**Kryterium to „sesja przeżyła", a nie „to była bezczynność".** Krótkie uśpienie ekranu albo
+blokada poniżej `realBreak` też niczego nie zamknęły, więc wracają tą samą drogą. Jedna reguła
+zamiast dwóch, i ta, która jest prawdziwa.
+
+**Nic z istniejącego stanu nie odróżniało obu przypadków, stąd `breakClosedSession`.**
+`sessionBeforeBreak` jest zasiewane z żywego licznika także dla zwykłej pauzy, a sesja złożona
+z samej łaski kończy się długością zero — myli się więc w obie strony. `continuousWorkSeconds`
+zaczyna rosnąć w tym samym ticku, który zauważa powrót, więc przełączałoby stan w środku lingera.
+Flaga jest ustawiana w `endSessionIfAny`, **po** `beginBreakDisplay()` — bo pauza, która urosła
+w przerwę, bierze wczesny powrót z tego wywołania i i tak musi zostać oznaczona.
+
+Drugi człon predykatu, `sessionBeforeBreak > 0`, nie jest powtórzeniem pierwszego: cisza, za którą
+nie ma żadnej sesji — start aplikacji na maszynie stojącej od dziesięciu minut — też niczego nie
+zamyka, a tam przerwa jest jedyną rzeczą, którą jest co powiedzieć. Taki przypadek zachowuje
+podsumowanie.
+
+**Pigułka powrotu jest podłogowana na `.normal`, a nie publikowana w swoim własnym tierze.**
+To wygląda na złamanie zasady „poniżej progu nie ma nic", ale nią nie jest: pigułka przerwy
+z założenia pojawia się poniżej `hudShow` (§11), więc to ogon obecności, która już trwa, a nie
+przybycie przed czasem. Sesja, która zdążyła zarobić głośniejszy tier, zachowuje swój.
+
+**`resumeLinger` jest zwolniony z `ELAPSE_FAST`,** tak jak `breakLinger` i z tego samego powodu:
+to czas czytania dla człowieka, nie próg pracy.
+
+**Dziennik się nie zmienia.** Para `breakStarted`/`breakEnded` jest zapisywana także dla pauzy —
+dziennik notuje, co się stało, a nie co narysowano, a silnik w chwili `beginBreakDisplay` i tak
+nie wie, czy cisza urośnie w przerwę. `breaksToday` nadal liczy wyłącznie te prawdziwe.
+
+---
+
+## 14. Jeden kolor sesji, jeden układ pigułki (2026-09-19)
+
+**Rampa barwy sesji znika — to odwrócenie części §11.** Kolor sesji wspinał się biel → `#F2C275`
+→ `#FF8A55` wraz z tierem (`normal` / `elevated` / `insistent`), a krycie tła kafla szło za nim
+(0.10 → 0.12 → 0.14). Rampa prosiła użytkownika, żeby odczytał **barwę jako ilość** — a to jedyna
+rzecz, w której barwa jest słaba: żeby stwierdzić, czy pigułka jest dziś biała czy kremowa, trzeba
+ją pamiętać sprzed pół godziny. Dwa niższe stopnie i tak były w widzeniu peryferyjnym nie do
+odróżnienia, a najwyższy zamieniał spokojny odczyt w ostrzeżenie. Ile się siedzi, mówi liczba —
+po to tam jest.
+
+Zostaje **jeden ciepły bursztyn `#F2C275` przez całą sesję**, z kryciem kafla 0.12. Granice z §11
+obowiązują bez zmian: kolor tylko na kaflu, jego ikonie i liczbie głównej, szkło neutralnie ciemne,
+nigdy czerwień. Przerwa nadal wychodzi w chłodny błękit, pauza nadal jest wygaszeniem do szarości —
+te trzy kolory rozróżniają **stany**, a nie stopnie tego samego stanu, i to jest robota, do której
+barwa się nadaje.
+
+**Razem z rampą znika cała eskalacja — to odwrócenie progresji z §5.** Po odjęciu koloru tierom
+zostały dwie rzeczy: drabinka krycia okna (0.95 → 0.98 → 1.00, czyli różnica, której nie widać
+nawet obok siebie) i „oddech” — powolne pulsowanie krycia co pięć minut po 75 minutach sesji.
+Ukryty stan, którego nie da się zobaczyć, jest tylko ukrytym stanem; pulsowanie zaś jest ruchem,
+a ruch na peryferiach wzroku to dokładnie ta waluta, której ta aplikacja postanowiła nie wydawać.
+Pigułka wygląda i zachowuje się identycznie od pierwszej minuty sesji do ostatniej.
+
+`HUDIntensity` przestało istnieć, a `HUDPresentation.session` nie ma już parametru. Progi
+`elevated` i `insistent` odpadły z `Thresholds` i z `Settings`, `EngineSnapshot.intensity` też —
+`Thresholds.intensity(forSession:)` zastąpił predykat `showsHUD(forSession:)`, bo to jedyne
+pytanie, które zostało. `HUDAccent` ma trzy przypadki (`session`, `paused`, `rest`) zamiast pięciu,
+a krycie pigułki to jedna stała (`baseAlpha`) plus podbicie przy najechaniu kursorem.
+
+**Układ lustrzany przy prawej krawędzi znika — to odwrócenie §11.** Pigułka przy prawym rogu
+odbijała swoją zawartość: kafel przy krawędzi, kolumny czytane do środka, tekst dosunięty w prawo.
+Argument był o kotwiczeniu liczby głównej. W praktyce kosztowało to więcej, niż kupowało: ta sama
+pigułka wyglądała jak dwa różne obiekty zależnie od rogu, w którym stoi, a przeciągnięcie jej przez
+oś ekranu przebudowywało jej kompozycję w locie — ruch dokładnie tam, gdzie aplikacja go unika.
+
+Układ jest teraz jeden: kafel na krawędzi wiodącej, kolumny w prawo, obie linie w kolumnie dosunięte
+do lewej. Obietnica „liczba główna nie drga” zostaje — jej odległość od krawędzi wiodącej to wciąż
+padding + kafel + odstęp, niezależnie od liczby kolumn — a przypięcie prawej krawędzi okna przy
+zmianie szerokości robi `HUDPlacement`, czyli ramka, a nie zawartość. `HUDPlacement.mirrored`,
+`HUDContentView.Model.mirrored` i `HUDController.remirror()` przestały istnieć, razem z lustrzanym
+pasmem w `make hud-preview`.

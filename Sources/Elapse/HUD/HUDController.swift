@@ -18,6 +18,11 @@ final class HUDController: NSObject, HUDPanelDelegate {
     private let exitGrace: TimeInterval = 0.4
     private let hoverPollInterval: TimeInterval = 0.1
     private let wakeAlphaBoost: Double = 0.15
+    /// The pill's alpha, in every state it has. Window alpha dims the *text* as
+    /// much as the glass, so it is a poor lever for anything but "present" —
+    /// at 0.7 the numbers wash out against their own backing. One value, then,
+    /// and the hover boost on top of it.
+    private let baseAlpha: Double = 0.95
 
     // MARK: State
 
@@ -40,9 +45,6 @@ final class HUDController: NSObject, HUDPanelDelegate {
 
     private var dragMouseStart: NSPoint?
     private var dragFrameStart: NSRect?
-
-    private var breathTimer: Timer?
-    private var lastBreath: Date = .distantPast
 
     var onRequestSettings: (() -> Void)?
     var onRequestResetSession: (() -> Void)?
@@ -94,71 +96,36 @@ final class HUDController: NSObject, HUDPanelDelegate {
         setPresentation(target)
     }
 
-    /// The composition, wired to the two settings and the corner it lives in.
+    /// The composition, wired to the two settings.
     private var builder: HUDModel {
         HUDModel(scale: CGFloat(settings.fontSize),
-                 showsTodayTotal: settings.showTodayTotal,
-                 mirrored: isMirrored)
+                 showsTodayTotal: settings.showTodayTotal)
     }
-
-    /// A pill anchored to the right edge is pinned by that edge, so its
-    /// contents run the other way: tile against the edge, columns reading
-    /// inward. See `HUDPlacement.mirrored`.
-    private var isMirrored: Bool { placement.mirrored }
 
     private func render(_ model: HUDContentView.Model) {
         if content.update(model) { resizeToFit(animated: isVisible) }
-    }
-
-    /// Flips the pill after a drag carried it across the screen's centre line.
-    ///
-    /// The model on screen is re-used rather than rebuilt from a snapshot: the
-    /// engine has said nothing new, only the corner changed, and mirroring
-    /// cannot change the pill's size — so this redraws in place and the window
-    /// stays exactly where the user let go of it.
-    private func remirror() {
-        var model = content.model
-        guard model.mirrored != isMirrored else { return }
-        model.mirrored = isMirrored
-        render(model)
     }
 
     // MARK: Visibility
 
     private func setPresentation(_ new: HUDPresentation) {
         guard new != presentation else { return }
-        let wasVisible = isVisible
         presentation = new
 
+        // Nothing in between: every visible state wears the same alpha, so a
+        // session turning into a break and back is a change of *content*, which
+        // `apply` has already rendered.
         if new == .hidden {
             hide()
-        } else if !wasVisible {
-            show()
         } else {
-            // Tier step. `alphaValue` is a window-server property, so this
-            // forces no redraw at all.
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.6
-                ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-                panel.animator().alphaValue = displayAlpha
-            }
+            show()
         }
-        updateBreathTimer()
     }
 
-    /// The wake boost is folded in here so hovering never fights the tier.
+    /// The wake boost is folded in here so hovering is the only thing that ever
+    /// moves the pill's alpha while it is on screen.
     private var displayAlpha: Double {
-        min(1.0, tierAlpha + (isInteractive ? wakeAlphaBoost : 0))
-    }
-
-    /// A break speaks at the same volume as a session that has just arrived: it
-    /// is information, not escalation, and has no ramp of its own.
-    private var tierAlpha: Double {
-        switch presentation {
-        case .hidden:            return HUDIntensity.hidden.alpha
-        case .session(let tier): return tier.alpha
-        case .onBreak:           return HUDIntensity.normal.alpha
-        }
+        min(1.0, baseAlpha + (isInteractive ? wakeAlphaBoost : 0))
     }
 
     private func show() {
@@ -204,39 +171,6 @@ final class HUDController: NSObject, HUDPanelDelegate {
     func hideUntilNextSession() {
         hiddenUntilNextSession = true
         setPresentation(.hidden)
-    }
-
-    // MARK: The breath
-
-    private func updateBreathTimer() {
-        breathTimer?.invalidate()
-        breathTimer = nil
-        guard case .session(.insistent) = presentation,
-              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-        // One slow alpha ramp every five minutes. No scale component: it is
-        // meant to be felt peripherally, not seen.
-        breathTimer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.breathe() }
-        }
-        breathTimer?.tolerance = 30
-    }
-
-    private func breathe() {
-        guard isVisible, !isInteractive else { return }
-        let base = displayAlpha
-        NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = 1.2
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-            panel.animator().alphaValue = 1.0
-        }, completionHandler: { [weak self] in
-            MainActor.assumeIsolated {
-                NSAnimationContext.runAnimationGroup { ctx in
-                    ctx.duration = 1.2
-                    ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-                    self?.panel.animator().alphaValue = base
-                }
-            }
-        })
     }
 
     // MARK: Hover
@@ -340,7 +274,6 @@ final class HUDController: NSObject, HUDPanelDelegate {
     func resetPosition() {
         placement = .default(for: NSScreen.main)
         settings.placement = placement
-        remirror()
         reanchor()
     }
 
@@ -374,7 +307,6 @@ final class HUDController: NSObject, HUDPanelDelegate {
                 ?? NSScreen.main else { return }
         placement = HUDPlacement.from(frame: panel.frame, on: screen)
         settings.placement = placement
-        remirror()
     }
 
     func hudPanelDidRightClick(_ panel: HUDPanel, with event: NSEvent) {

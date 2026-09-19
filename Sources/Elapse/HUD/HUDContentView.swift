@@ -35,19 +35,14 @@ final class HUDContentView: NSView {
         /// that does not resolve degrades to an empty tile rather than crashing.
         var symbol: String?
         var columns: [Column] = []
-        var accent: HUDAccent = .calm
+        var accent: HUDAccent = .session
         /// What every metric scales from — `Settings.fontSize`.
         var scale: CGFloat = 20
-        /// Tile on the trailing edge and columns running right to left, for a
-        /// pill anchored to the screen's right edge. See `layout`.
-        var mirrored: Bool = false
 
         /// Whether the *shape* differs, as opposed to only the colours. A change
         /// of accent or glyph redraws; a change of width resizes the window,
         /// which is far more expensive and much more visible.
         ///
-        /// Mirroring is deliberately absent: it rearranges the pill without
-        /// changing its size, so the window must stay exactly where it is.
         func metricsDiffer(from other: Model) -> Bool {
             if scale != other.scale { return true }
             if (symbol == nil) != (other.symbol == nil) { return true }
@@ -224,12 +219,11 @@ final class HUDContentView: NSView {
     /// Two properties this has to hold, and which the tests pin down:
     ///
     /// * **The height never moves.** It comes from the tile, not the content.
-    /// * **The primary number never moves.** Its distance from the anchored edge
+    /// * **The primary number never moves.** Its distance from the leading edge
     ///   of the window is the padding, the tile and one gap — none of which
-    ///   depend on how many context columns happen to be present. Mirroring is
-    ///   what extends that to a pill living in a right-hand corner: the window
-    ///   is pinned by its right edge there, so the tile goes to the right edge
-    ///   and the columns read inward from it.
+    ///   depend on how many context columns happen to be present. The pill is
+    ///   laid out the same way in every corner of the screen; a pill anchored to
+    ///   the right edge is pinned there by its frame, not by its contents.
     static func layout(_ model: Model) -> Layout {
         let m = Metrics(scale: model.scale)
         let labelFont = m.labelFont
@@ -247,10 +241,10 @@ final class HUDContentView: NSView {
             + CGFloat(ruleCount) * (m.ruleWidth + m.gap * 2)
         if hasTile { content += m.tileSide + m.gap }
 
-        // The tile's side of the pill gets the tighter padding, and that
-        // asymmetry mirrors along with everything else.
-        let leadPad = model.mirrored ? m.padContent : m.padTile
-        let trailPad = model.mirrored ? m.padTile : m.padContent
+        // The tile's side of the pill gets the tighter padding: it brings its
+        // own visual weight, so the text side needs more air to balance it.
+        let leadPad = m.padTile
+        let trailPad = m.padContent
         let size = NSSize(width: (leadPad + content + trailPad).rounded(), height: m.height)
 
         // Both lines of every column sit on two shared baselines, so the row
@@ -266,23 +260,14 @@ final class HUDContentView: NSView {
         let valueBaseline = centreY - blockHeight / 2
         let labelBaseline = valueBaseline + valueCap + m.stackGap
 
-        // Visual order, left to right. Mirroring reverses the columns and moves
-        // the tile to the far side; nothing else in this function knows about it.
+        // Visual order, left to right: the tile, then the columns with a rule
+        // between each pair.
         enum Slot { case tile, column(Int), rule }
         var slots: [Slot] = []
-        let indices = Array(model.columns.indices)
-        if model.mirrored {
-            for index in indices.reversed() {
-                slots.append(.column(index))
-                if index > 0 { slots.append(.rule) }
-            }
-            if hasTile { slots.append(.tile) }
-        } else {
-            if hasTile { slots.append(.tile) }
-            for index in indices {
-                if index > 0 { slots.append(.rule) }
-                slots.append(.column(index))
-            }
+        if hasTile { slots.append(.tile) }
+        for index in model.columns.indices {
+            if index > 0 { slots.append(.rule) }
+            slots.append(.column(index))
         }
 
         var tile = NSRect.zero
@@ -290,26 +275,20 @@ final class HUDContentView: NSView {
         var columns = [ColumnFrame?](repeating: nil, count: model.columns.count)
         var rules: [NSRect] = []
 
-        // Walked from the edge the window is pinned by, so that edge's spacing
-        // is exact and the rounding slack in the total width lands on the far
-        // side. Anchoring the primary number is the whole point of mirroring,
-        // and accumulating from the wrong end would leave it drifting by a
-        // fraction of a point every time a column came or went.
-        let order = model.mirrored ? Array(slots.reversed()) : slots
-        var cursor = model.mirrored ? size.width - trailPad : leadPad
+        // Walked from the leading edge, so that edge's spacing is exact and the
+        // rounding slack in the total width lands on the far side — the primary
+        // number sits a fixed distance in and cannot drift as columns come and
+        // go.
+        var cursor = leadPad
 
         func take(_ span: CGFloat) -> CGFloat {
-            if model.mirrored {
-                cursor -= span
-                return cursor
-            }
             let start = cursor
             cursor += span
             return start
         }
 
-        for (position, slot) in order.enumerated() {
-            if position > 0 { cursor += model.mirrored ? -m.gap : m.gap }
+        for (position, slot) in slots.enumerated() {
+            if position > 0 { cursor += m.gap }
             switch slot {
             case .tile:
                 tile = NSRect(x: take(m.tileSide), y: centreY - m.tileSide / 2,
@@ -320,28 +299,20 @@ final class HUDContentView: NSView {
                 rules.append(NSRect(x: take(m.ruleWidth), y: centreY - m.ruleHeight / 2,
                                     width: m.ruleWidth, height: m.ruleHeight))
             case .column(let index):
-                let column = model.columns[index]
                 let font = valueFonts[index]
                 let boxWidth = columnWidths[index]
                 let box = take(boxWidth)
 
-                // Aligned to the edge the window is anchored by, so the edge of
-                // the number that matters is the one that cannot drift.
-                let labelWidth = width(column.label, font: labelFont, tracking: m.labelTracking)
-                let valueWidth = width(column.value, font: font, tracking: m.valueTracking)
-
+                // Both lines are flush with the column's leading edge, so the
+                // left edge of the number that matters is the one that cannot
+                // drift.
                 columns[index] = ColumnFrame(
                     x: box,
                     width: boxWidth,
-                    labelOrigin: NSPoint(x: model.mirrored ? box + boxWidth - labelWidth : box,
-                                         y: labelBaseline + labelFont.descender),
-                    valueOrigin: NSPoint(x: model.mirrored ? box + boxWidth - valueWidth : box,
-                                         y: valueBaseline + font.descender))
+                    labelOrigin: NSPoint(x: box, y: labelBaseline + labelFont.descender),
+                    valueOrigin: NSPoint(x: box, y: valueBaseline + font.descender))
             }
         }
-
-        // Rules come out back to front when the walk does.
-        if model.mirrored { rules.reverse() }
 
         return Layout(size: size,
                       tile: tile,

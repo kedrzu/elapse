@@ -61,9 +61,6 @@ struct HUDModel {
     /// What every metric scales from — `Settings.fontSize`.
     var scale: CGFloat
     var showsTodayTotal: Bool
-    /// Set when the pill is anchored to the screen's right edge. See
-    /// `HUDContentView.layout`.
-    var mirrored: Bool = false
 
     /// `nil` when there is nothing to draw, which the caller reads as "leave
     /// whatever is on screen alone while it fades".
@@ -73,15 +70,14 @@ struct HUDModel {
         switch presentation {
         case .hidden:
             return nil
-        case .session(let tier):
-            return sessionModel(snapshot, tier: tier, formatter: formatter)
+        case .session:
+            return sessionModel(snapshot, formatter: formatter)
         case .onBreak(let kind):
             return breakModel(snapshot, kind: kind, formatter: formatter)
         }
     }
 
     private func sessionModel(_ snapshot: EngineSnapshot,
-                              tier: HUDIntensity,
                               formatter: TimeFormatter) -> HUDContentView.Model {
         let session = formatter.session(snapshot.continuousWorkSeconds)
         var columns = [HUDContentView.Column(
@@ -92,7 +88,7 @@ struct HUDModel {
 
         appendToday(&columns, snapshot: snapshot, formatter: formatter)
         return model(symbol: "hourglass", columns: columns,
-                     accent: HUDAccent(.session(tier)))
+                     accent: HUDAccent(.session))
     }
 
     private func breakModel(_ snapshot: EngineSnapshot,
@@ -142,12 +138,14 @@ struct HUDModel {
     private func model(symbol: String, columns: [HUDContentView.Column],
                        accent: HUDAccent) -> HUDContentView.Model {
         HUDContentView.Model(symbol: symbol, columns: columns, accent: accent,
-                             scale: scale, mirrored: mirrored)
+                             scale: scale)
     }
 
     private func symbol(for kind: BreakKind) -> String {
-        // The glyph does not change when the user comes back: it is still the
-        // same break, and a swap at that instant would read as a new event.
+        // The glyph does not change when the user comes back from a *break*: it
+        // is still the same break, and a swap at that instant would read as a
+        // new event. Coming back from a pause is the opposite case — there the
+        // return is the event, and the engine drops the break pill entirely.
         kind == .paused ? "pause" : "footprints"
     }
 }

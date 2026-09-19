@@ -85,22 +85,21 @@ struct ActivityEngineTests {
         #expect(abs(h.counters.todayActiveSeconds - 601) < 1e-6)
     }
 
-    // MARK: Intensity
+    // MARK: Visibility
 
-    @Test("The HUD stays hidden until the threshold, then arrives whole")
-    func intensityProgression() {
+    /// One state, not a ladder: what the pill says changes every second, what
+    /// it *is* never changes for as long as the session runs.
+    @Test("The HUD stays hidden until the threshold, then arrives whole and stays")
+    func theHUDArrivesOnceAndDoesNotEscalate() {
         let h = Harness()
-        #expect(h.snapshot.intensity == .hidden)
+        #expect(h.presentation == .hidden)
         h.work(2699)
-        #expect(h.snapshot.intensity == .hidden)
-        #expect(!h.snapshot.shouldShowHUD)
+        #expect(h.presentation == .hidden)
         h.work(1)
-        #expect(h.snapshot.intensity == .normal)
+        #expect(h.presentation == .session)
         #expect(h.snapshot.shouldShowHUD)
-        h.work(900)
-        #expect(h.snapshot.intensity == .elevated)
-        h.work(900)
-        #expect(h.snapshot.intensity == .insistent)
+        h.work(1800)                                   // past the old elevated and insistent
+        #expect(h.presentation == .session)
     }
 
     /// The settings minimum. While the HUD arrived early, this threshold made
@@ -116,7 +115,7 @@ struct ActivityEngineTests {
         h.work(299)
         #expect(!h.snapshot.shouldShowHUD)
         h.work(1)
-        #expect(h.snapshot.intensity == .normal)
+        #expect(h.presentation == .session)
     }
 
     // MARK: Absence
@@ -519,6 +518,19 @@ struct ActivityEngineTests {
         #expect(h.engine.suggestedInterval == 1)
     }
 
+    /// The pill that survives a pause is a live counter like any other, so it
+    /// has to be redrawn every second while it is still on screen.
+    @Test("The pill left over from a pause asks for second ticks")
+    func aResumedSessionAsksForSecondTicks() {
+        let h = Harness()
+        h.work(600)
+        h.step(120, idleAfter: 120)
+        h.step(1, idleAfter: 0)
+
+        #expect(h.presentation == .session)
+        #expect(h.engine.suggestedInterval == 1)
+    }
+
     // MARK: Break display
 
     /// Shown after a ten-minute session, which never came near the threshold:
@@ -600,6 +612,104 @@ struct ActivityEngineTests {
         h.step(8, idleAfter: 0)
         #expect(h.presentation == .hidden)
         #expect(h.snapshot.breakSeconds == 0)
+    }
+
+    /// The bug this behaviour was written for: the pill used to answer a moved
+    /// mouse with the word "PRZERWA", a footprint and eight seconds of a break
+    /// that never happened — while the counter behind it was already running.
+    @Test("Coming back from a pause says PRACA again, not PRZERWA")
+    func returningFromAPauseGoesBackToWorkAtOnce() {
+        let h = Harness()
+        h.work(600)
+        h.step(120, idleAfter: 120)
+        #expect(h.presentation == .onBreak(.paused))
+
+        h.step(1, idleAfter: 0)
+        #expect(h.presentation == .session)
+        #expect(h.snapshot.breakSeconds == 0)
+        #expect(h.snapshot.sessionBeforeBreak == 0)
+        // The session never died, and the two minutes of silence stay credited.
+        #expect(abs(h.snapshot.continuousWorkSeconds - 720) < 1e-6)
+        #expect(h.counters.breaksToday == 0)
+    }
+
+    @Test("The resumed pill goes after a short linger, not the break's eight seconds")
+    func theResumePillGoesAfterTheShortLinger() {
+        let h = Harness()
+        h.work(600)
+        h.step(120, idleAfter: 120)
+        h.step(1, idleAfter: 0)
+
+        h.step(3, idleAfter: 0)
+        #expect(h.presentation == .session)
+
+        h.step(1, idleAfter: 0)
+        #expect(h.presentation == .hidden)
+    }
+
+    /// A session that had already earned its pill keeps it when the resume
+    /// linger runs out — the linger only ever adds time, never takes it away.
+    @Test("A session past its threshold keeps its pill through a pause")
+    func aVisibleSessionKeepsItsPillThroughAPause() {
+        let h = Harness()
+        h.work(3600)
+        h.step(120, idleAfter: 120)
+        h.step(1, idleAfter: 0)
+        #expect(h.presentation == .session)
+
+        h.step(5, idleAfter: 0)
+        #expect(h.presentation == .session)
+    }
+
+    @Test("A pause that grew into a real break still shows its summary")
+    func aPauseThatGrowsIntoARealBreakStillShowsItsSummary() {
+        let h = Harness()
+        h.work(600)
+        h.step(120, idleAfter: 120)
+        h.step(181, idleAfter: 301)
+        #expect(h.presentation == .onBreak(.away))
+
+        h.step(1, idleAfter: 0)
+        #expect(h.presentation == .onBreak(.returned))
+        #expect(abs(h.snapshot.breakSeconds - 302) < 1e-6)
+        #expect(abs(h.snapshot.sessionBeforeBreak - 600) < 1e-6)
+
+        // Still the full eight seconds: there is a number to read here.
+        h.step(7, idleAfter: 0)
+        #expect(h.presentation == .onBreak(.returned))
+        h.step(1, idleAfter: 0)
+        #expect(h.presentation == .hidden)
+    }
+
+    /// The test says the rule is "did the session survive", not "was it idle":
+    /// a screen that slept for two minutes killed nothing either.
+    @Test("A screen that slept briefly returns to work, not to a summary")
+    func aScreenThatSleptBrieflyReturnsToWorkNotToASummary() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.displaySleep, true)
+        h.skip(130)
+        h.observe(idleAfter: 130)
+        #expect(h.presentation == .onBreak(.screenOff))
+
+        h.engine.setAbsence(.displaySleep, false)
+        h.observe(idleAfter: 0)
+        #expect(h.presentation == .session)
+        #expect(abs(h.snapshot.continuousWorkSeconds - 600) < 1e-6)
+        #expect(h.counters.breaksToday == 0)
+    }
+
+    /// Nothing was closed here either — there was nothing to close. The silence
+    /// is still the only thing worth saying, so it keeps its summary.
+    @Test("A break with no session behind it is still a summary")
+    func aBreakWithNoSessionBehindItIsStillASummary() {
+        let h = Harness(idle: 600)
+        #expect(h.presentation == .onBreak(.away))
+
+        h.step(1, idleAfter: 0)
+        #expect(h.presentation == .onBreak(.returned))
+        #expect(abs(h.snapshot.breakSeconds - 601) < 1e-6)
+        #expect(h.snapshot.sessionBeforeBreak == 0)
     }
 
     /// The case the whole design exists for. The absence is resolved, booked and

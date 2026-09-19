@@ -138,8 +138,6 @@ final class Settings {
         t.pause = pauseAfterIdleMinutes * 60
         t.realBreak = resetAfterIdleMinutes * 60
         t.hudShow = showHUDAfterMinutes * 60
-        t.elevated = t.hudShow + 15 * 60
-        t.insistent = t.hudShow + 30 * 60
         t.dayStartHour = dayStartHour
         return t.accelerated(by: Settings.accelerationFactor)
     }

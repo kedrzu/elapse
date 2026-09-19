@@ -130,15 +130,6 @@ struct HUDPlacementTests {
         }
     }
 
-    // MARK: Mirroring
-
-    @Test("Only a right-edge anchor flips the pill's contents")
-    func onlyTrailingMirrors() {
-        #expect(placement(.leading).mirrored == false)
-        #expect(placement(.centre).mirrored == false)
-        #expect(placement(.trailing).mirrored == true)
-    }
-
     // MARK: Persistence
 
     /// A failed decode throws the user's HUD back to the default corner. The

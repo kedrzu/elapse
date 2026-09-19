@@ -100,15 +100,18 @@ pionowymi włosowymi kreskami.
   w tę stronę, która nie rusza tego, co ustawiłeś: przy lewej krawędzi w prawo, przy prawej w lewo,
   a na środku ekranu w obie strony naraz — wycentrowana pigułka zostaje wycentrowana. O przydział
   decyduje podział ekranu na trzy części,
-- przy prawej krawędzi układ jest **lustrzany** (kafel przy krawędzi, kolumny czytane do środka),
-  więc liczba główna nie drgnie, gdy obok dojdzie albo zniknie kolumna,
+- układ czyta się **tak samo w każdym rogu ekranu** (kafel po lewej, kolumny w prawo), a liczba
+  główna stoi w stałej odległości od krawędzi wiodącej, więc nie drgnie, gdy obok dojdzie albo
+  zniknie kolumna,
 - **licznik przerwy**: gdy licznik sesji zamarza (cisza ≥ `IDLE_PAUSE`), kolumna główna przełącza się
   na czas przerwy — inna ikona, inny kolor, inna etykieta — a przerwana sesja zostaje obok jako
-  kolumna `PRACA`. Po przekroczeniu `REAL_BREAK` kolor dochodzi do pełni. Po powrocie podsumowanie
-  wisi jeszcze osiem sekund,
+  kolumna `PRACA`. Po przekroczeniu `REAL_BREAK` kolor dochodzi do pełni,
+- **powrót**: z prawdziwej przerwy zostaje podsumowanie wiszące jeszcze osiem sekund; z samej pauzy
+  (sesja nigdy nie umarła) pigułka wraca od razu na `PRACA`, liczy dalej i chowa się po czterech
+  sekundach,
 - **kolor stanu siedzi tylko na kaflu, jego ikonie i liczbie głównej**; szkło zostaje neutralnie
-  ciemne w każdym stanie. Eskalacja to ocieplenie barwy (biel → bursztyn → pomarańcz), nigdy czerwień;
-  przerwa wychodzi z tej rampy w chłodny błękit, pauza to wygaszenie do szarości,
+  ciemne w każdym stanie. Sesja ma jeden kolor przez cały swój czas — ciepły bursztyn; przerwa
+  wychodzi z niego w chłodny błękit, pauza to wygaszenie do szarości,
 - ikony z [Lucide](https://lucide.dev) (jedna siatka, jeden kontur), liczby w JetBrains Mono,
 - always-on-top (poziom status bara), obecny na wszystkich Spaces, nie przejmuje focusu,
 - **domyślnie przezroczysty dla kliknięć**; zatrzymaj na nim kursor na 180 ms, a da się go chwycić

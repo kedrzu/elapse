@@ -25,26 +25,25 @@ struct HUDLayoutTests {
                        session: TimeInterval = 0,
                        today: TimeInterval = 14820,
                        breakSeconds: TimeInterval = 0,
-                       before: TimeInterval = 0,
-                       mirrored: Bool = false) -> HUDContentView.Model {
+                       before: TimeInterval = 0) -> HUDContentView.Model {
         var snapshot = EngineSnapshot()
         snapshot.continuousWorkSeconds = session
         snapshot.todayActiveSeconds = today
         snapshot.breakSeconds = breakSeconds
         snapshot.sessionBeforeBreak = before
 
-        let builder = HUDModel(scale: scale, showsTodayTotal: true, mirrored: mirrored)
+        let builder = HUDModel(scale: scale, showsTodayTotal: true)
         return builder.build(snapshot, presentation: presentation, formatter: TimeFormatter())!
     }
 
-    private func everyState(mirrored: Bool = false) -> [HUDContentView.Model] {
-        [built(.session(.normal), session: 2700, mirrored: mirrored),
-         built(.session(.elevated), session: 3877, mirrored: mirrored),
-         built(.session(.insistent), session: 4920, mirrored: mirrored),
-         built(.onBreak(.paused), breakSeconds: 150, before: 3133, mirrored: mirrored),
-         built(.onBreak(.away), breakSeconds: 754, before: 3133, mirrored: mirrored),
-         built(.onBreak(.away), breakSeconds: 4500, before: 4059, mirrored: mirrored),
-         built(.session(.normal), session: 2700, today: 0, mirrored: mirrored)]
+    private func everyState() -> [HUDContentView.Model] {
+        [built(.session, session: 2700),
+         built(.session, session: 3877),
+         built(.session, session: 4920),
+         built(.onBreak(.paused), breakSeconds: 150, before: 3133),
+         built(.onBreak(.away), breakSeconds: 754, before: 3133),
+         built(.onBreak(.away), breakSeconds: 4500, before: 4059),
+         built(.session, session: 2700, today: 0)]
     }
 
     private func column(_ label: String, _ value: String,
@@ -54,10 +53,9 @@ struct HUDLayoutTests {
     }
 
     private func model(_ columns: [HUDContentView.Column],
-                       symbol: String? = "hourglass",
-                       mirrored: Bool = false) -> HUDContentView.Model {
+                       symbol: String? = "hourglass") -> HUDContentView.Model {
         HUDContentView.Model(symbol: symbol, columns: columns,
-                             accent: .calm, scale: scale, mirrored: mirrored)
+                             accent: .session, scale: scale)
     }
 
     // MARK: The two promises
@@ -67,8 +65,7 @@ struct HUDLayoutTests {
     /// height comes from the tile, so nothing in the content can touch it.
     @Test("Every state is exactly as tall as every other")
     func heightIsConstant() throws {
-        let heights = (everyState() + everyState(mirrored: true))
-            .map { HUDContentView.layout($0).size.height }
+        let heights = everyState().map { HUDContentView.layout($0).size.height }
         let first = try #require(heights.first)
         #expect(heights.allSatisfy { $0 == first })
         // Padding plus the tile, and nothing else: 12 + 40 + 13 at scale 20.
@@ -86,31 +83,14 @@ struct HUDLayoutTests {
         #expect(first == 68)   // 14 leading pad + 40 tile + 14 gap
     }
 
-    /// Mirroring extends that promise to a pill in a right-hand corner, where
-    /// the window is pinned by its trailing edge. The tile moves to that edge
-    /// and the columns read inward from it, so the number's distance from the
-    /// pinned edge is the constant instead.
-    @Test("Mirrored, the primary number is anchored to the trailing edge")
-    func mirroredAnchorsToTheTrailingEdge() throws {
-        let layouts = everyState(mirrored: true).map { HUDContentView.layout($0) }
-        let insets = layouts.map { $0.size.width - ($0.columns[0].x + $0.columns[0].width) }
-        let first = try #require(insets.first)
-        #expect(insets.allSatisfy { $0 == first })
-        #expect(first == 68)
-
-        // And the tile really is against that edge, not the other one.
-        for layout in layouts {
-            #expect(layout.size.width - layout.tile.maxX == 14)
-        }
-    }
-
-    /// Mirroring rearranges the pill without resizing it, so the window must
-    /// not move when a drag carries the HUD across the screen's centre line.
-    @Test("Mirroring costs no width")
-    func mirroringDoesNotResize() {
-        for (plain, flipped) in zip(everyState(), everyState(mirrored: true)) {
-            #expect(HUDContentView.layout(plain).size == HUDContentView.layout(flipped).size)
-            #expect(!plain.metricsDiffer(from: flipped))
+    /// The pill reads left to right in every corner of the screen. A HUD
+    /// dragged to the right-hand corner is pinned there by its frame; nothing
+    /// about its contents changes, so the tile stays on the leading edge.
+    @Test("The tile is always on the leading edge")
+    func theTileIsAlwaysOnTheLeadingEdge() {
+        for layout in everyState().map({ HUDContentView.layout($0) }) {
+            #expect(layout.tile.minX == 14)
+            #expect(layout.tile.maxX < layout.columns[0].x)
         }
     }
 
@@ -202,7 +182,7 @@ struct HUDLayoutTests {
         let base = model([column("PRACA", "52:13", primary: true), column("DZIŚ", "4h 07m")])
 
         var recoloured = base
-        recoloured.accent = .insistent
+        recoloured.accent = .rest
         #expect(recoloured != base)
         #expect(!recoloured.metricsDiffer(from: base))
 
@@ -251,13 +231,13 @@ struct HUDLayoutTests {
 
     @Test("A break keeps the session it interrupted, and the daily total can be turned off")
     func columnSets() {
-        #expect(built(.session(.normal), session: 2700).columns.map(\.label)
+        #expect(built(.session, session: 2700).columns.map(\.label)
             == [HUDStrings.work, HUDStrings.today])
         #expect(built(.onBreak(.away), breakSeconds: 754, before: 3133).columns.map(\.label)
             == [HUDStrings.restBreak, HUDStrings.work, HUDStrings.today])
         #expect(built(.onBreak(.paused), breakSeconds: 150, before: 3133).columns.first?.label
             == HUDStrings.paused)
-        #expect(built(.session(.normal), session: 2700, today: 0).columns.map(\.label)
+        #expect(built(.session, session: 2700, today: 0).columns.map(\.label)
             == [HUDStrings.work])
     }
 }

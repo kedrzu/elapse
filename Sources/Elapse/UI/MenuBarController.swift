@@ -45,8 +45,8 @@ final class MenuBarController: NSObject {
             let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
             status.button?.image = sessionGlyph
             status.button?.font = MenuBarController.barFont()
-            // `imageLeading`, not `imageLeft`: the glyph belongs before the text
-            // in reading order, which is the right edge in a mirrored layout.
+            // `imageLeading`, not `imageLeft`: the glyph belongs before the
+            // text in reading order, whichever way the system reads.
             status.button?.imagePosition = .imageLeading
             status.button?.imageHugsTitle = true
             status.button?.toolTip = "Elapse"

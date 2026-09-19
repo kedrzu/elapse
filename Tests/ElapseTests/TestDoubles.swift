@@ -70,12 +70,15 @@ struct Harness {
     let engine: ActivityEngine
     let events = EventRecorder()
 
+    /// `idle` is what the HID counter already reads when the engine is built —
+    /// non-zero for a launch onto a machine that has been standing quiet.
     init(thresholds: Thresholds = .default,
          wall date: Date = .local(2026, 9, 17, 10, 0),
+         idle startIdle: TimeInterval = 0,
          restoring: Counters? = nil,
          sessionStartedWall: Date? = nil) {
         let clock = TestClock(1000)
-        let idle = FakeIdleSource(0)
+        let idle = FakeIdleSource(startIdle)
         let session = FakeSessionState()
         let wall = FixedWallClock(date)
         self.clock = clock

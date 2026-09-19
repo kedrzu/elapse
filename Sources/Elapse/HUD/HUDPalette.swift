@@ -5,12 +5,8 @@ import AppKit
 /// is free only because that diff is — and so colour policy lives in exactly one
 /// file.
 enum HUDAccent: Equatable, Sendable {
-    /// Sitting, under the first threshold worth mentioning.
-    case calm
-    /// Past an hour.
-    case elevated
-    /// Past seventy-five minutes.
-    case insistent
+    /// Sitting. One colour for the whole session, however long it has run.
+    case session
     /// Idle long enough to stop the counter, not long enough to be a break.
     case paused
     /// A real break.
@@ -18,14 +14,8 @@ enum HUDAccent: Equatable, Sendable {
 
     init(_ presentation: HUDPresentation) {
         switch presentation {
-        case .hidden:
-            self = .calm
-        case .session(let tier):
-            switch tier {
-            case .hidden, .normal: self = .calm
-            case .elevated:        self = .elevated
-            case .insistent:       self = .insistent
-            }
+        case .hidden, .session:
+            self = .session
         case .onBreak(let kind):
             self = kind == .paused ? .paused : .rest
         }
@@ -40,11 +30,17 @@ enum HUDAccent: Equatable, Sendable {
 /// else's purpose, and this ramp has to stay calm at seventy-five minutes.
 /// Designing it means owning it.
 ///
-/// The ramp is a shift in temperature, never towards red: white, then warm
-/// cream, then amber. A break steps out of that ramp entirely into a cool blue,
-/// because it is not a further stage of sitting — it is the opposite of one. A
-/// pause is not a fourth hue but a draining of saturation out of the same
-/// construction: grey, dimmer, still obviously the same object.
+/// Three states, three colours, and the session keeps one of them from its
+/// first minute to its last: warm amber. The ramp that used to climb white →
+/// cream → amber across the session is gone — it asked the user to read a hue
+/// as a quantity, which is the one thing hue is bad at, and the two lower steps
+/// were indistinguishable in peripheral vision anyway. How long you have been
+/// sitting is what the number is for.
+///
+/// A break steps out into a cool blue, because it is not a further stage of
+/// sitting — it is the opposite of one. A pause is not a third hue but a
+/// draining of saturation out of the same construction: grey, dimmer, still
+/// obviously the same object.
 ///
 /// The accent lands on three things and nothing else — the status tile, the
 /// glyph inside it, and the number it belongs to. The glass itself stays the
@@ -65,11 +61,9 @@ enum HUDPalette {
     static func accent(_ accent: HUDAccent) -> NSColor {
         guard !increasedContrast else { return NSColor(white: 1, alpha: 1) }
         switch accent {
-        case .calm:      return NSColor(srgbRed: 1.00, green: 1.00, blue: 1.00, alpha: 1)
-        case .elevated:  return NSColor(srgbRed: 0.949, green: 0.761, blue: 0.459, alpha: 1)
-        case .insistent: return NSColor(srgbRed: 1.00, green: 0.541, blue: 0.333, alpha: 1)
-        case .paused:    return NSColor(srgbRed: 0.604, green: 0.604, blue: 0.627, alpha: 1)
-        case .rest:      return NSColor(srgbRed: 0.357, green: 0.784, blue: 0.980, alpha: 1)
+        case .session: return NSColor(srgbRed: 0.949, green: 0.761, blue: 0.459, alpha: 1)
+        case .paused:  return NSColor(srgbRed: 0.604, green: 0.604, blue: 0.627, alpha: 1)
+        case .rest:    return NSColor(srgbRed: 0.357, green: 0.784, blue: 0.980, alpha: 1)
         }
     }
 
@@ -77,17 +71,15 @@ enum HUDPalette {
     /// not just a stroke of colour, which is why it reads from the corner of the
     /// eye without the number having to shout.
     ///
-    /// The alpha climbs with the tier — 0.10, 0.12, 0.14 — which is far too
-    /// small a step to notice on its own and exactly right underneath a hue that
-    /// is itself getting warmer.
+    /// A twelfth of an alpha, and less for the pause: enough surface to read
+    /// the state from the corner of the eye, not enough to become a colour
+    /// field on a white editor.
     static func tileBackground(_ accent: HUDAccent) -> NSColor {
         guard !increasedContrast else { return NSColor(white: 1, alpha: 0.22) }
         switch accent {
-        case .calm:      return self.accent(.calm).withAlphaComponent(0.10)
-        case .elevated:  return self.accent(.elevated).withAlphaComponent(0.12)
-        case .insistent: return self.accent(.insistent).withAlphaComponent(0.14)
-        case .paused:    return self.accent(.paused).withAlphaComponent(0.10)
-        case .rest:      return self.accent(.rest).withAlphaComponent(0.12)
+        case .session: return self.accent(.session).withAlphaComponent(0.12)
+        case .paused:  return self.accent(.paused).withAlphaComponent(0.10)
+        case .rest:    return self.accent(.rest).withAlphaComponent(0.12)
         }
     }
 

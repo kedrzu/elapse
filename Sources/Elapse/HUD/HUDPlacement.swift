@@ -50,14 +50,6 @@ struct HUDPlacement: Codable, Equatable, Sendable {
                      dy: -Double(defaultInset))
     }
 
-    /// Which way the pill's contents should read.
-    ///
-    /// Only a trailing anchor flips them. A leading anchor already pins the
-    /// edge the tile sits against, and a centred pill pins neither edge — there
-    /// is nothing for a mirrored arrangement to buy, and flipping it as the
-    /// user dragged past the midline would be motion for its own sake.
-    var mirrored: Bool { horizontal == .trailing }
-
     // MARK: Screens
 
     static func uuid(of screen: NSScreen?) -> String? {

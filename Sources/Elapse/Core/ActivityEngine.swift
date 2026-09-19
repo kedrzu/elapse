@@ -97,6 +97,15 @@ final class ActivityEngine {
     private var breakEndedAt: Double?
     /// The interrupted session, trimmed to the last real input.
     private var sessionBeforeBreak: TimeInterval = 0
+    /// Whether the break on display took its session with it.
+    ///
+    /// A pause and a real break are the same three values above right up to the
+    /// moment the user comes back, and then they are opposite events: one has a
+    /// number worth reading, the other is simply over. Nothing already here can
+    /// tell them apart — `beginBreakDisplay` seeds `sessionBeforeBreak` from the
+    /// live counter for a plain pause too, and the counter itself starts growing
+    /// again inside the very tick that notices the return.
+    private var breakClosedSession = false
 
     /// A second of slack, because `now - idleSeconds()` is two clocks subtracted
     /// from one another and drifts by milliseconds between readings. Without it
@@ -193,6 +202,10 @@ final class ActivityEngine {
         if case .onBreak(let kind) = snapshot.presentation {
             switch kind {
             case .returned:
+                // `.returned` is now published only for a break that closed its
+                // session, so `breakLinger` is still the deadline here. A pause
+                // the user came back from presents as a session and takes the
+                // one-second cadence below.
                 let remaining = (breakEndedAt ?? 0) + thresholds.breakLinger - clock.nowSeconds()
                 return max(0.25, min(remaining, 1))
             case .paused, .away:
@@ -450,6 +463,7 @@ final class ActivityEngine {
         guard breakSince == nil else { return }
         breakSince = lPrev
         breakEndedAt = nil
+        breakClosedSession = false
         sessionBeforeBreak = counters.continuousWorkSeconds
         // `lastInputWall` is the wall twin of `lPrev`, the anchor just taken:
         // the break began at the last real input, not at the tick that noticed.
@@ -471,7 +485,20 @@ final class ActivityEngine {
     private func clearBreakDisplay() {
         breakSince = nil
         breakEndedAt = nil
+        breakClosedSession = false
         sessionBeforeBreak = 0
+    }
+
+    /// The break on display is a pause the user has come back from: the session
+    /// it interrupted never died, so there is nothing to summarise — the pill
+    /// goes back to counting work and then gets out of the way.
+    ///
+    /// `sessionBeforeBreak > 0` is the second half of the test, not a restatement
+    /// of the first. A silence with no session behind it — a launch onto a
+    /// machine that has been idle ten minutes — closes nothing either, and there
+    /// the break is the only thing there is to say.
+    private var breakResumedLiveSession: Bool {
+        breakEndedAt != nil && !breakClosedSession && sessionBeforeBreak > 0
     }
 
     /// The first credit a session receives is its beginning.
@@ -523,6 +550,9 @@ final class ActivityEngine {
         // — figure overwrites it. A break already on display keeps its anchor.
         beginBreakDisplay()
         sessionBeforeBreak = length
+        // After `beginBreakDisplay`, which clears it: a pause that grew into a
+        // break takes that call's early return and must still be marked.
+        breakClosedSession = true
         counters.continuousWorkSeconds = 0
         counters.breaksToday += 1
         trimToday(by: trimmed)
@@ -594,7 +624,11 @@ final class ActivityEngine {
         // in the HUD — cannot work: an absence that lasted all night is resolved
         // and booked inside a single `tick()`, which no observer of transitions
         // would ever see.
-        if let ended = breakEndedAt, now - ended >= thresholds.breakLinger {
+        //
+        // Read before the clear, which takes `sessionBeforeBreak` with it.
+        let resuming = breakResumedLiveSession
+        let linger = resuming ? thresholds.resumeLinger : thresholds.breakLinger
+        if let ended = breakEndedAt, now - ended >= linger {
             clearBreakDisplay()
         }
 
@@ -624,30 +658,43 @@ final class ActivityEngine {
         let away = max(0, now - lPrev)
         if breakEndedAt == nil, away >= thresholds.pause { beginBreakDisplay() }
 
-        let intensity = thresholds.intensity(forSession: counters.continuousWorkSeconds)
+        let earnedPill = thresholds.showsHUD(forSession: counters.continuousWorkSeconds)
         var breakElapsed: TimeInterval = 0
         var interrupted: TimeInterval = 0
         let presentation: HUDPresentation
 
         if showsBreakTimer, let since = breakSince {
-            // Frozen at the moment of return, so the number read is the length
-            // of the break actually taken and not one still growing while the
-            // user types.
-            breakElapsed = max(0, (breakEndedAt ?? now) - since)
-            interrupted = sessionBeforeBreak
-            let kind: BreakKind
-            if breakEndedAt != nil {
-                kind = .returned
-            } else if screenIsOff {
-                kind = .screenOff
-            } else if state == .realBreak {
-                kind = .away
+            if resuming {
+                // Back at work, and the pill says so in the same breath: word,
+                // glyph and number all return to the session that was never
+                // interrupted. `breakElapsed` and `interrupted` stay at zero, so
+                // the menu bar follows without a rule of its own.
+                //
+                // Published whether or not the session has earned the pill on
+                // its own: it is already on screen — a break pill appears below
+                // `hudShow` by design — so this is the tail of an appearance,
+                // not an arrival before the threshold.
+                presentation = .session
             } else {
-                kind = .paused
+                // Frozen at the moment of return, so the number read is the
+                // length of the break actually taken and not one still growing
+                // while the user types.
+                breakElapsed = max(0, (breakEndedAt ?? now) - since)
+                interrupted = sessionBeforeBreak
+                let kind: BreakKind
+                if breakEndedAt != nil {
+                    kind = .returned
+                } else if screenIsOff {
+                    kind = .screenOff
+                } else if state == .realBreak {
+                    kind = .away
+                } else {
+                    kind = .paused
+                }
+                presentation = .onBreak(kind)
             }
-            presentation = .onBreak(kind)
-        } else if intensity > .hidden {
-            presentation = .session(intensity)
+        } else if earnedPill {
+            presentation = .session
         } else {
             presentation = .hidden
         }
@@ -658,7 +705,6 @@ final class ActivityEngine {
             todayActiveSeconds: counters.todayActiveSeconds,
             longestSessionToday: counters.longestSessionToday,
             breaksToday: counters.breaksToday,
-            intensity: intensity,
             breakSeconds: breakElapsed,
             sessionBeforeBreak: interrupted,
             presentation: presentation

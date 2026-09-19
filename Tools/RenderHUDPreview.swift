@@ -12,10 +12,9 @@
 //
 //  Drawn over a light backdrop and a dark one, because the pill floats over a
 //  white editor at 10:00 and a black terminal at 10:01, and a colour ramp that
-//  reads on one can disappear into the other. A third band shows the mirrored
-//  arrangement the pill wears in a right-hand corner. The glass is approximated
-//  with a flat translucent fill: close enough to judge contrast and colour, and
-//  it keeps the tool free of the window server.
+//  reads on one can disappear into the other. The glass is approximated with a
+//  flat translucent fill: close enough to judge contrast and colour, and it
+//  keeps the tool free of the window server.
 //
 
 import AppKit
@@ -59,9 +58,9 @@ func pill(_ model: HUDContentView.Model) -> NSImage {
 }
 
 @MainActor
-func states(mirrored: Bool) -> [(String, HUDContentView.Model)] {
+func states() -> [(String, HUDContentView.Model)] {
     let formatter = TimeFormatter()
-    let builder = HUDModel(scale: previewScale, showsTodayTotal: true, mirrored: mirrored)
+    let builder = HUDModel(scale: previewScale, showsTodayTotal: true)
 
     func snapshot(session: TimeInterval = 0,
                   today: TimeInterval = 14820,
@@ -76,13 +75,14 @@ func states(mirrored: Bool) -> [(String, HUDContentView.Model)] {
     }
 
     let cases: [(String, EngineSnapshot, HUDPresentation)] = [
-        ("próg osiągnięty — 45:00", snapshot(session: 2700), .session(.normal)),
-        ("podniesiony — 1:04:37", snapshot(session: 3877), .session(.elevated)),
-        ("natarczywy — 1:22:00", snapshot(session: 4920), .session(.insistent)),
+        ("próg osiągnięty — 45:00", snapshot(session: 2700), .session),
+        ("godzina — 1:04:37", snapshot(session: 3877), .session),
+        ("ponad godzina — 1:22:00", snapshot(session: 4920), .session),
         ("pauza — 2:30", snapshot(breakSeconds: 150, before: 3133), .onBreak(.paused)),
         ("przerwa — 12:34", snapshot(breakSeconds: 754, before: 3133), .onBreak(.away)),
         ("przerwa ponad godzinę", snapshot(breakSeconds: 4500, before: 4059), .onBreak(.away)),
-        ("bez sumy dziennej", snapshot(session: 2700, today: 0), .session(.normal)),
+        ("powrót z pauzy — 12:03", snapshot(session: 723), .session),
+        ("bez sumy dziennej", snapshot(session: 2700, today: 0), .session),
     ]
 
     return cases.compactMap { name, snap, presentation in
@@ -97,19 +97,16 @@ func render() throws {
         let backdrop: NSColor
         let ink: NSColor
         let caption: String
-        let mirrored: Bool
     }
 
     let bands = [
         Band(backdrop: NSColor(white: 0.97, alpha: 1), ink: NSColor(white: 0.25, alpha: 1),
-             caption: "NA JASNYM EDYTORZE", mirrored: false),
+             caption: "NA JASNYM EDYTORZE"),
         Band(backdrop: NSColor(white: 0.08, alpha: 1), ink: NSColor(white: 0.75, alpha: 1),
-             caption: "NA CZARNYM TERMINALU", mirrored: false),
-        Band(backdrop: NSColor(white: 0.08, alpha: 1), ink: NSColor(white: 0.75, alpha: 1),
-             caption: "LUSTRZANY — PRAWY RÓG EKRANU", mirrored: true),
+             caption: "NA CZARNYM TERMINALU"),
     ]
 
-    let rendered = bands.map { band in states(mirrored: band.mirrored).map { ($0.0, pill($0.1)) } }
+    let rendered = bands.map { _ in states().map { ($0.0, pill($0.1)) } }
     let all = rendered.flatMap { $0 }
 
     let label = NSFont.systemFont(ofSize: 11, weight: .medium)
