@@ -1,0 +1,128 @@
+import Testing
+@testable import Elapse
+
+/// The peek is the one place where the pill appears against the engine's own
+/// judgement, so what it overrides — and what it leaves alone — is worth pinning
+/// down. Time is a plain `Double` here, so none of this touches a clock.
+@Suite("HUD peek")
+struct HUDPeekTests {
+
+    private let grace: Double = 3
+    private let t0: Double = 1_000
+
+    // MARK: Nothing held
+
+    @Test("With nothing holding it, the engine has the last word")
+    func idlePassesTheEngineThrough() {
+        let peek = HUDPeek()
+
+        #expect(peek.presentation(for: .hidden, latched: false, at: t0) == .hidden)
+        #expect(peek.presentation(for: .session, latched: false, at: t0) == .session)
+        #expect(peek.isActive(at: t0) == false)
+    }
+
+    @Test("With nothing holding it, the latch still silences the pill")
+    func idleRespectsTheLatch() {
+        let peek = HUDPeek()
+
+        #expect(peek.presentation(for: .session, latched: true, at: t0) == .hidden)
+    }
+
+    // MARK: Held
+
+    @Test("A hold raises the pill before the threshold has been reached")
+    func holdBeatsTheThreshold() {
+        var peek = HUDPeek()
+        peek.hold(.settings)
+
+        #expect(peek.isActive(at: t0))
+        #expect(peek.presentation(for: .hidden, latched: false, at: t0) == .session)
+    }
+
+    @Test("A hold beats the latch, and the latch survives the peek")
+    func holdBeatsTheLatchWithoutClearingIt() {
+        var peek = HUDPeek()
+        peek.hold(.settings)
+        #expect(peek.presentation(for: .session, latched: true, at: t0) == .session)
+
+        peek.release(.settings, at: t0, grace: grace)
+        // Still up through the grace, gone after it — and hidden because the
+        // latch was never touched, not because the engine changed its mind.
+        #expect(peek.presentation(for: .session, latched: true, at: t0 + 2.9) == .session)
+        #expect(peek.presentation(for: .session, latched: true, at: t0 + 3.1) == .hidden)
+    }
+
+    @Test("A peek during a break shows the break, not a fictional session")
+    func holdDuringABreakPassesTheBreakThrough() {
+        var peek = HUDPeek()
+        peek.hold(.menu)
+
+        #expect(peek.presentation(for: .onBreak(.away), latched: false, at: t0) == .onBreak(.away))
+        #expect(peek.presentation(for: .onBreak(.paused), latched: true, at: t0) == .onBreak(.paused))
+    }
+
+    // MARK: Overlap
+
+    @Test("The grace only starts once the last holder has let go")
+    func overlappingHoldsDoNotStartTheGraceEarly() {
+        var peek = HUDPeek()
+        peek.hold(.settings)
+        peek.hold(.menu)
+
+        peek.release(.menu, at: t0, grace: grace)
+        #expect(peek.isActive(at: t0 + 10))
+        #expect(peek.secondsUntilEnd(at: t0) == nil)
+
+        peek.release(.settings, at: t0, grace: grace)
+        #expect(peek.isActive(at: t0 + 2.9))
+        #expect(peek.isActive(at: t0 + 3.1) == false)
+    }
+
+    @Test("The same surface announcing itself twice leaves one hold")
+    func holdsAreIdempotent() {
+        var peek = HUDPeek()
+        peek.hold(.settings)
+        peek.hold(.settings)
+
+        peek.release(.settings, at: t0, grace: grace)
+        #expect(peek.isActive(at: t0 + 3.1) == false)
+    }
+
+    @Test("Coming back during the grace cancels it")
+    func reholdingClearsTheDeadline() {
+        var peek = HUDPeek()
+        peek.hold(.menu)
+        peek.release(.menu, at: t0, grace: grace)
+        #expect(peek.secondsUntilEnd(at: t0) == grace)
+
+        peek.hold(.menu)
+        #expect(peek.secondsUntilEnd(at: t0) == nil)
+        #expect(peek.isActive(at: t0 + 100))
+    }
+
+    @Test("Releasing a surface that was never held changes nothing")
+    func unpairedReleaseIsANoOp() {
+        var peek = HUDPeek()
+        peek.hold(.settings)
+
+        peek.release(.menu, at: t0, grace: grace)
+        #expect(peek.isActive(at: t0 + 100))
+        #expect(peek.holders == [.settings])
+    }
+
+    @Test("Dropping every hold ends the peek now, and no callback revives it")
+    func releaseAllEndsThePeekImmediately() {
+        var peek = HUDPeek()
+        peek.hold(.settings)
+        peek.hold(.menu)
+
+        peek.releaseAll()
+        #expect(peek.isActive(at: t0) == false)
+        #expect(peek.secondsUntilEnd(at: t0) == nil)
+
+        // The window the user dismissed the pill from still closes afterwards.
+        peek.release(.settings, at: t0, grace: grace)
+        #expect(peek.isActive(at: t0) == false)
+        #expect(peek.secondsUntilEnd(at: t0) == nil)
+    }
+}

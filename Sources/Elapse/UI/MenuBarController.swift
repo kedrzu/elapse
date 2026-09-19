@@ -13,6 +13,11 @@ import CoreText
 /// the eye returns to all day is precisely the pull the HUD exists to avoid. And
 /// it stays an addition, never the channel — the bar is often hidden behind a
 /// notch or auto-hide, so the HUD remains the only thing guaranteed to be seen.
+///
+/// The menu itself carries no numbers at all. It used to carry two, and they
+/// were a worse copy of what the pill says better: minutes only, no break
+/// context, no colour, and two surfaces to keep in agreement. Opening the menu
+/// now raises the pill instead, which is where the reading belongs.
 /// `NSObject` only because `NSMenuDelegate` refines `NSObjectProtocol`, which
 /// Swift will not let a plain class conform to.
 @MainActor
@@ -30,14 +35,18 @@ final class MenuBarController: NSObject {
     private lazy var sessionGlyph = MenuBarController.glyph()
     private lazy var breakGlyph = MenuBarController.breakGlyph()
 
-    private let sessionRow = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    private let todayRow = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-
     var onRequestSettings: (() -> Void)?
     var onRequestResetSession: (() -> Void)?
     var onRequestQuit: (() -> Void)?
     /// Asked for a fresh reading just before the menu opens.
     var onWillOpenMenu: (() -> Void)?
+    /// The menu popped up, and then went away.
+    ///
+    /// A pair, which is why it is these two callbacks and not `menuNeedsUpdate`:
+    /// AppKit guarantees a close for every open, and a hold that is never
+    /// released would leave the pill on screen for the rest of the day — the one
+    /// failure this app cannot afford.
+    var onMenuOpenChanged: ((Bool) -> Void)?
 
     func setVisible(_ visible: Bool) {
         if visible {
@@ -122,13 +131,8 @@ final class MenuBarController: NSObject {
     private func buildMenu() -> NSMenu {
         let menu = NSMenu()
         menu.delegate = self
-        // Both readings, since the bar itself only has room for one of them.
-        sessionRow.isEnabled = false
-        todayRow.isEnabled = false
-        refreshRows()
-        menu.addItem(sessionRow)
-        menu.addItem(todayRow)
-        menu.addItem(.separator())
+        // Actions only. The numbers live on the pill, which opening this menu
+        // raises for as long as it is up.
         menu.addItem(withTitle: "Settings…", action: #selector(settings), keyEquivalent: ",")
             .target = self
         menu.addItem(withTitle: "Reset Session", action: #selector(resetSession), keyEquivalent: "")
@@ -137,16 +141,6 @@ final class MenuBarController: NSObject {
         menu.addItem(withTitle: "Quit Elapse", action: #selector(quit), keyEquivalent: "q")
             .target = self
         return menu
-    }
-
-    /// Minutes in the menu too, and `today` via `compact` rather than
-    /// `TimeFormatter.today`, which returns nil below a minute: a row that
-    /// disappeared would change the height of the menu under the cursor.
-    private func refreshRows() {
-        sessionRow.title = lastSnapshot.presentation.isBreak
-            ? "Break: \(TimeFormatter.compact(lastSnapshot.breakSeconds))"
-            : "Session: \(TimeFormatter.compact(lastSnapshot.continuousWorkSeconds))"
-        todayRow.title = "Today: \(TimeFormatter.compact(lastSnapshot.todayActiveSeconds))"
     }
 
     @objc private func settings() { onRequestSettings?() }
@@ -233,14 +227,19 @@ final class MenuBarController: NSObject {
 extension MenuBarController: NSMenuDelegate {
 
     /// With the HUD hidden the engine ticks once every fifteen seconds, so the
-    /// cached snapshot can be that stale at the moment someone opens the menu to
-    /// ask for the number. Take a fresh reading first.
+    /// cached snapshot can be that stale at the moment someone reaches for the
+    /// menu. The rows it used to fill are gone, but the *button title* is on
+    /// screen the whole time the menu is open, and a tick that rolls the minute
+    /// over afterwards would resize the status item under an open menu. Take the
+    /// fresh reading first.
     ///
-    /// `menuNeedsUpdate` rather than `menuWillOpen`: this is the documented
-    /// point for filling items in, and it runs before the menu is displayed
-    /// rather than after tracking has already begun.
+    /// `menuNeedsUpdate` rather than `menuWillOpen` for exactly that reason: it
+    /// runs before the menu is displayed rather than after tracking has begun.
     func menuNeedsUpdate(_ menu: NSMenu) {
         onWillOpenMenu?()
-        refreshRows()
     }
+
+    func menuWillOpen(_ menu: NSMenu) { onMenuOpenChanged?(true) }
+
+    func menuDidClose(_ menu: NSMenu) { onMenuOpenChanged?(false) }
 }

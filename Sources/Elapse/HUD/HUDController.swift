@@ -17,6 +17,11 @@ final class HUDController: NSObject, HUDPanelDelegate {
     /// have to re-earn the dwell.
     private let exitGrace: TimeInterval = 0.4
     private let hoverPollInterval: TimeInterval = 0.1
+    /// How long the pill lingers after the window or menu that summoned it
+    /// closes. Long enough that shutting Settings and glancing at the corner
+    /// still finds something there; short enough that it reads as a peek rather
+    /// than as a new rule about when the pill shows up.
+    private let peekGrace: TimeInterval = 3
     private let wakeAlphaBoost: Double = 0.15
     /// The pill's alpha, in every state it has. Window alpha dims the *text* as
     /// much as the glass, so it is a poor lever for anything but "present" —
@@ -34,6 +39,14 @@ final class HUDController: NSObject, HUDPanelDelegate {
     private var isVisible = false
     private var presentation: HUDPresentation = .hidden
     private var hiddenUntilNextSession = false
+
+    private var peek = HUDPeek()
+    private var peekTimer: DispatchSourceTimer?
+    /// The last thing the engine said, kept so the pill can be re-derived without
+    /// it. A peek changes the *rule*, not the numbers, and with the HUD hidden
+    /// the engine has nothing new to say for fifteen seconds at a time.
+    private var lastSnapshot = EngineSnapshot()
+    private var lastFormatter = TimeFormatter()
 
     private var hoverTimer: DispatchSourceTimer?
     private var insideSince: Double?
@@ -80,10 +93,16 @@ final class HUDController: NSObject, HUDPanelDelegate {
     // MARK: Content
 
     func apply(_ snapshot: EngineSnapshot, formatter: TimeFormatter) {
+        lastSnapshot = snapshot
+        lastFormatter = formatter
+
         // The latch holds through a break as well: the break belongs to the
         // session the user asked to be left alone about. It lifts when the
-        // engine itself has nothing left to say.
-        let target: HUDPresentation = hiddenUntilNextSession ? .hidden : snapshot.presentation
+        // engine itself has nothing left to say. A peek outranks both it and
+        // the threshold — see `HUDPeek`.
+        let target = peek.presentation(for: snapshot.presentation,
+                                       latched: hiddenUntilNextSession,
+                                       at: now)
         if snapshot.presentation == .hidden { hiddenUntilNextSession = false }
 
         // Nothing is rebuilt on the way out. The pill takes most of a second
@@ -95,6 +114,14 @@ final class HUDController: NSObject, HUDPanelDelegate {
 
         setPresentation(target)
     }
+
+    /// Re-derive the pill from the last snapshot the engine handed over.
+    ///
+    /// `apply` is the engine's way in. This is the way in for everything that
+    /// changes the rule rather than the numbers, and which therefore has no
+    /// snapshot of its own to offer — during a break the counters are frozen and
+    /// `onChange` may not fire for minutes.
+    private func refresh() { apply(lastSnapshot, formatter: lastFormatter) }
 
     /// The composition, wired to the two settings.
     private var builder: HUDModel {
@@ -170,8 +197,68 @@ final class HUDController: NSObject, HUDPanelDelegate {
     /// Menu action: stand down until the current session ends.
     func hideUntilNextSession() {
         hiddenUntilNextSession = true
+        // An explicit dismissal outranks a peek. The window that summoned the
+        // pill may still be open, but the user has just answered the question it
+        // was asking on its behalf.
+        peek.releaseAll()
+        armPeekTimer()
         setPresentation(.hidden)
     }
+
+    // MARK: Peek
+
+    /// Fired when a peek begins or ends, so the composition root can re-decide
+    /// how often to tick. Deliberately not "something changed": by the time this
+    /// runs the pill has already been redrawn.
+    var onPeekChanged: (() -> Void)?
+
+    /// Whether another surface is holding the pill on screen right now.
+    var isPeeking: Bool { peek.isActive(at: now) }
+
+    /// The settings window opened or closed; the menu popped up or went away.
+    func setPeek(_ reason: HUDPeek.Reason, held: Bool) {
+        let wasActive = peek.isActive(at: now)
+        if held {
+            peek.hold(reason)
+        } else {
+            peek.release(reason, at: now, grace: peekGrace)
+        }
+        armPeekTimer()
+        refresh()
+        // Letting go of the last hold is not the end of the peek — the grace is
+        // still running and the pill is still on screen. That notification comes
+        // from `peekDidExpire`.
+        if peek.isActive(at: now) != wasActive { onPeekChanged?() }
+    }
+
+    /// One-shot, because the peek has exactly one deadline: the moment the grace
+    /// runs out. While anything is still holding it there is nothing to wait for.
+    private func armPeekTimer() {
+        peekTimer?.cancel()
+        peekTimer = nil
+        guard let remaining = peek.secondsUntilEnd(at: now) else { return }
+        let t = DispatchSource.makeTimerSource(queue: .main)
+        t.schedule(deadline: .now() + remaining, leeway: .milliseconds(100))
+        t.setEventHandler { [weak self] in
+            MainActor.assumeIsolated { self?.peekDidExpire() }
+        }
+        peekTimer = t
+        t.resume()
+    }
+
+    private func peekDidExpire() {
+        peekTimer = nil
+        // A timer is allowed to land a hair before its own deadline. Re-arm
+        // rather than take down a pill that is still being held to.
+        guard !peek.isActive(at: now) else { return armPeekTimer() }
+        refresh()
+        onPeekChanged?()
+    }
+
+    /// Wall time, the same reading `pollHover` takes. A three-second grace has
+    /// nothing to fear from a clock step, and the engine's monotonic arithmetic
+    /// is none of this file's business.
+    private var now: Double { Date().timeIntervalSinceReferenceDate }
 
     // MARK: Hover
 

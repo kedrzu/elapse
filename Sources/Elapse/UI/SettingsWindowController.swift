@@ -8,6 +8,13 @@ final class SettingsWindowController: NSWindowController {
     private let settings: Settings
     var onSettingsChanged: (() -> Void)?
     var onResetPosition: (() -> Void)?
+    /// Called when the window goes on screen and again when it closes.
+    ///
+    /// The pill peeks for as long as this window is open. Half these controls
+    /// describe it — size, the daily column, the material, where it sits — and a
+    /// pill that is invisible for the first forty-five minutes of every session
+    /// cannot be configured by looking at it.
+    var onVisibilityChanged: ((Bool) -> Void)?
 
     init(settings: Settings) {
         self.settings = settings
@@ -19,6 +26,7 @@ final class SettingsWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         window.center()
         super.init(window: window)
+        window.delegate = self
 
         let view = SettingsView(settings: settings,
                                 onChange: { [weak self] in self?.onSettingsChanged?() },
@@ -35,6 +43,19 @@ final class SettingsWindowController: NSWindowController {
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
         window?.orderFrontRegardless()
+        // Announced every time, including on an already-open window. The peek
+        // holds a set rather than a count, so saying it twice costs nothing.
+        onVisibilityChanged?(true)
+    }
+}
+
+extension SettingsWindowController: NSWindowDelegate {
+
+    /// The window is kept alive between openings (`isReleasedWhenClosed` is
+    /// false and the environment holds the controller), so this fires once per
+    /// close and pairs with every `present()`.
+    func windowWillClose(_ notification: Notification) {
+        onVisibilityChanged?(false)
     }
 }
 
@@ -88,7 +109,7 @@ private struct SettingsView: View {
                     .help("A handle for reaching these settings, and the session counter.")
                 Toggle("Show time in menu bar", isOn: $settings.showMenuBarTime)
                     .disabled(!settings.showMenuBarItem)
-                    .help("Minutes only, never seconds: the menu bar is the one strip of screen the eye keeps returning to. Click the icon for today's total as well.")
+                    .help("Minutes only, never seconds: the menu bar is the one strip of screen the eye keeps returning to. Clicking the icon raises the HUD, which carries both numbers.")
                 Toggle("Launch at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in
                         do {

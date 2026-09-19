@@ -70,7 +70,14 @@ final class AppEnvironment {
         hud = HUDController(settings: settings)
 
         scheduler = TickScheduler(
-            interval: { [engine] in engine.suggestedInterval },
+            // A peeked pill is a pill on screen, and the engine does not know
+            // that: its cadence is chosen for a *hidden* HUD and jumps in
+            // fifteens. Cap it here, in the one place that knows about both —
+            // `Core` has no business learning what a peek is. A peek is measured
+            // in seconds, so a second of ticking costs nothing worth naming.
+            interval: { [engine, hud] in
+                hud.isPeeking ? min(engine.suggestedInterval, 1) : engine.suggestedInterval
+            },
             onTick: { [weak self] in self?.tick() })
 
         observer = SystemEventObserver(engine: engine,
@@ -110,11 +117,21 @@ final class AppEnvironment {
         hud.onRequestSettings = { [weak self] in self?.showSettings() }
         hud.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
         hud.onRequestQuit = { NSApp.terminate(nil) }
+        // Only re-arms the timer; deliberately no tick. Ticking synchronously
+        // from inside a menu's tracking loop is what `refreshMenuBar` exists to
+        // avoid, and it buys nothing here: the pill has already been redrawn
+        // from the last snapshot, the next tick lands within a second, and the
+        // fade-in takes 1.2 s — so the first legible frame is a fresh one either
+        // way.
+        hud.onPeekChanged = { [weak self] in self?.scheduler.reschedule() }
 
         menuBar.onRequestSettings = { [weak self] in self?.showSettings() }
         menuBar.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
         menuBar.onRequestQuit = { NSApp.terminate(nil) }
         menuBar.onWillOpenMenu = { [weak self] in self?.refreshMenuBar() }
+        menuBar.onMenuOpenChanged = { [weak self] open in
+            self?.hud.setPeek(.menu, held: open)
+        }
     }
 
     /// A reading taken for the menu rather than by the clock.
@@ -126,7 +143,7 @@ final class AppEnvironment {
     ///
     /// The explicit `apply` matters: `publish` only calls `onChange` when the
     /// snapshot actually changed, and during a break the counter is frozen, so
-    /// the rows would otherwise never see the numbers they are asked for.
+    /// the button would otherwise never see the number it is asked for.
     private func refreshMenuBar() {
         tick()
         scheduler.reschedule()
@@ -137,11 +154,17 @@ final class AppEnvironment {
         menuBar.setShowsTime(settings.showMenuBarTime)
         menuBar.setVisible(settings.showMenuBarItem)
         menuBar.apply(engine.snapshot)
+        // Seeds the HUD's copy of the snapshot so a peek taken before the first
+        // tick has real numbers to draw rather than a blank `EngineSnapshot`.
+        hud.apply(engine.snapshot, formatter: settings.timeFormatter)
         observer.start()
         scheduler.start()
 
         if !settings.hasLaunchedBefore {
-            // One deliberate interaction, at install time, never again.
+            // One deliberate interaction, at install time, never again — and the
+            // one moment the pill is worth showing on sight, since it is the
+            // thing being configured and would not otherwise appear for
+            // forty-five minutes.
             settings.hasLaunchedBefore = true
             showSettings()
         }
@@ -188,6 +211,9 @@ final class AppEnvironment {
             let controller = SettingsWindowController(settings: settings)
             controller.onSettingsChanged = { [weak self] in self?.settingsChanged() }
             controller.onResetPosition = { [weak self] in self?.hud.resetPosition() }
+            controller.onVisibilityChanged = { [weak self] visible in
+                self?.hud.setPeek(.settings, held: visible)
+            }
             settingsWindow = controller
         }
         settingsWindow?.present()

@@ -221,8 +221,9 @@ godzinę, zanim HUD ma cokolwiek do powiedzenia. Granulacja jest minutowa i tylk
 od ustawienia sekund w HUD: migająca cyfra sekund w pasku, do którego oko wraca setki razy dziennie,
 byłaby dokładnie tym rozpraszaczem, którego cała aplikacja unika. Licznik jest obecny zawsze, także
 w przerwie (`0m`) — znikający tekst przesuwałby wszystkie pozostałe ikony paska w bok i z powrotem.
-Kliknięcie pokazuje dwie liczby, sesję i sumę dzienną, przeliczane w chwili otwarcia menu, bo przy
-ukrytym HUD ostatni odczyt bywa piętnaście sekund stary. Zasada „nie polegamy na menu barze” zostaje
+Kliknięcie nie pokazuje już żadnych liczb w samym menu — podnosi pigułkę (§15); świeży odczyt tuż
+przed otwarciem menu zostaje, bo przy ukrytym HUD ostatni bywa piętnaście sekund stary, a tytuł
+przycisku jest widoczny przez cały czas rozwinięcia. Zasada „nie polegamy na menu barze” zostaje
 nienaruszona: pasek bywa ukryty, więc HUD pozostaje jedynym gwarantowanym kanałem, a sam licznik da
 się wyłączyć jednym przełącznikiem. Do ustawień nadal prowadzą trzy drogi: menu paska, prawy klik na
 HUD i ponowne uruchomienie aplikacji (reopen otwiera ustawienia).
@@ -522,3 +523,37 @@ padding + kafel + odstęp, niezależnie od liczby kolumn — a przypięcie prawe
 zmianie szerokości robi `HUDPlacement`, czyli ramka, a nie zawartość. `HUDPlacement.mirrored`,
 `HUDContentView.Model.mirrored` i `HUDController.remirror()` przestały istnieć, razem z lustrzanym
 pasmem w `make hud-preview`.
+
+## 15. Pigułka na żądanie (2026-09-19)
+
+**Wiersze w menu paska były gorszą kopią pigułki.** `Session: 12m` i `Today: 4h 07m` odpowiadały na
+to samo pytanie co HUD, tylko słabiej: minuty zamiast sekund, żadnego kontekstu przerwy, żadnego
+koloru, żadnej przerwanej sesji obok. Dwie powierzchnie z tymi samymi liczbami to dwie powierzchnie
+do utrzymania w zgodzie. Oba wiersze znikają; licznik przy samej ikonie zostaje, bo on odpowiada na
+inne pytanie — „ile już przy tym siedzę?” — i widać go bez klikania.
+
+**W zamian pigułka pokazuje się na żądanie.** Trzymają ją dwie powierzchnie: okno ustawień i
+rozwinięte menu paska. Uchwyty są zbiorem, nie licznikiem — menu można otworzyć z wnętrza otwartych
+ustawień, a `present()` na już otwartym oknie zgłasza się drugi raz i pod licznikiem zostawiłoby
+osierocony uchwyt, czyli pigułkę na ekranie do końca dnia. Gdy ostatni uchwyt puszcza, zostaje trzy
+sekundy karencji: tyle, żeby zamknąć ustawienia i zdążyć zerknąć w róg, i za mało, żeby wziąć to za
+nową regułę widoczności.
+
+**Podgląd nadpisuje obie ciszy, ale żadnej nie kasuje.** `.hidden` silnika znaczy „ta sesja jeszcze
+nie zasłużyła na pigułkę”, a zatrzask *ukryj do następnej sesji* znaczy „ta sesja w ogóle nie” —
+tyle że użytkownik właśnie otworzył powierzchnię, która zadaje pytanie, na które pigułka odpowiada.
+Odpowiada więc i milknie z powrotem, a zatrzask jest po podglądzie dokładnie tam, gdzie był.
+Wyjątek w drugą stronę: „ukryj do następnej sesji” kliknięte *w trakcie* podglądu porzuca wszystkie
+uchwyty — to jawna odprawa i wygrywa z każdym oknem, które akurat jest otwarte. Wszystko, co silnik
+faktycznie mówi, przechodzi bez zmian, więc podgląd w przerwie pokazuje prawdziwą przerwę, a nie
+zmyśloną sesję.
+
+**Takt docinany w korzeniu kompozycji, nie w silniku.** `suggestedInterval` zwraca piętnaście sekund
+przy ukrytym HUD i nie ma prawa dowiedzieć się, czym jest podgląd — `Core` nie zna pojęć HUD-a. Cap
+do jednej sekundy siedzi w domknięciu `TickScheduler`, czyli w jedynym miejscu, które widzi obie
+strony. Podgląd trwa sekundy, więc sekundowe tykanie nie kosztuje nic wartego nazwania.
+
+Przestały istnieć: `MenuBarController.sessionRow`, `.todayRow` i `.refreshRows()`. Doszły:
+`HUDPeek` (typ czysty, z własnym zestawem testów), `HUDController.setPeek(_:held:)`, `.isPeeking`,
+`.onPeekChanged`, `MenuBarController.onMenuOpenChanged` oraz
+`SettingsWindowController.onVisibilityChanged`.

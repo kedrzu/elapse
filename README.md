@@ -96,6 +96,10 @@ pionowymi włosowymi kreskami.
 ```
 
 - widoczny dopiero po progu (domyślnie 45 min) i od razu kompletny — nic przed progiem,
+- **na żądanie pokazuje się także przed progiem**: kiedy otwarte jest okno ustawień albo
+  rozwinięte menu ikony w pasku, pigułka wychodzi na wierzch i zostaje jeszcze trzy sekundy po
+  ich zamknięciu. Podgląd nadpisuje i próg, i „ukryj do następnej sesji" — a po nim jedno i
+  drugie wraca nietknięte,
 - **wysokość jest stała we wszystkich stanach** (65 pt przy domyślnym rozmiarze), a szerokość rośnie
   w tę stronę, która nie rusza tego, co ustawiłeś: przy lewej krawędzi w prawo, przy prawej w lewo,
   a na środku ekranu w obie strony naraz — wycentrowana pigułka zostaje wycentrowana. O przydział
@@ -173,9 +177,10 @@ dzienną w środku pracy.
 
 Trzy drogi, bo apka nie ma ikony w Docku, a menu bar bywa ukryty:
 
-1. **ikona w menu barze** — obok glifu widać czas bieżącej sesji w minutach (`12m`, `1h23`),
-   a po kliknięciu także sumę dzienną; minuty, **nigdy sekundy** — pasek menu to nie miejsce na
-   migającą cyfrę. Licznik można wyłączyć w ustawieniach, ikona zostaje wtedy samym uchwytem,
+1. **ikona w menu barze** — obok glifu widać czas bieżącej sesji w minutach (`12m`, `1h23`);
+   minuty, **nigdy sekundy** — pasek menu to nie miejsce na migającą cyfrę. Licznik można
+   wyłączyć w ustawieniach, ikona zostaje wtedy samym uchwytem. Samo menu niesie tylko akcje:
+   kliknięcie podnosi pigułkę, a to w niej są obie liczby,
 2. **prawy klik na HUD** — dostępny tylko wtedy, gdy HUD jest widoczny,
 3. **ponowne uruchomienie aplikacji** — Spotlight → „Elapse” wysyła reopen do działającego procesu,
    który otwiera ustawienia. Czyli: *żeby skonfigurować Elapse, otwórz Elapse*.
