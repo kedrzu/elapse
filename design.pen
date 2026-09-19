@@ -2092,7 +2092,8 @@
                               "content": "4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -2234,7 +2235,8 @@
                               "content": "4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -2375,7 +2377,8 @@
                               "content": "4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -2515,7 +2518,8 @@
                               "content": "po 52:13 pracy · 4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -2667,7 +2671,8 @@
                               "content": "po 52:13 pracy · 4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -2819,7 +2824,8 @@
                               "content": "po 1:07:39 pracy · 4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -3130,7 +3136,8 @@
                               "content": "4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -3272,7 +3279,8 @@
                               "content": "4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -3413,7 +3421,8 @@
                               "content": "4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -3553,7 +3562,8 @@
                               "content": "po 52:13 pracy · 4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -3705,7 +3715,8 @@
                               "content": "po 52:13 pracy · 4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -3857,7 +3868,8 @@
                               "content": "po 1:07:39 pracy · 4h 07m dziś",
                               "lineHeight": 1.2,
                               "fontFamily": "$ui",
-                              "fontSize": 11.5
+                              "fontSize": 11.5,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -4241,6 +4253,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -4375,6 +4388,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -4509,6 +4523,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -4643,6 +4658,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -4687,6 +4703,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -4821,6 +4838,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -4865,6 +4883,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -4999,6 +5018,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -5043,6 +5063,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -5305,6 +5326,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -5439,6 +5461,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -5573,6 +5596,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -5707,6 +5731,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -5751,6 +5776,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -5885,6 +5911,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -5929,6 +5956,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -6063,6 +6091,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -6107,6 +6136,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -7083,7 +7113,7 @@
               "fill": "$ink-soft",
               "textGrowth": "fixed-width",
               "width": 820,
-              "content": "Kafel z ikoną po lewej niesie stan zanim przeczytasz cyfry: monitor = praca, ludzik = przerwa, pauza = pauza. Etykieta nad liczbą główną zostaje, bo trzyma tę samą gramatykę co pozostałe kolumny — ikona ją wzmacnia, a nie zastępuje. Jedna rodzina ikon, jeden rozmiar, jedna waga; zmienia się tylko znak i kolor. Kafel jest jedynym pudełkiem w widgecie i ma konkretne zadanie.",
+              "content": "Kafel z ikoną po lewej niesie stan zanim przeczytasz cyfry: klepsydra = praca, ślady = przerwa, pauza = pauza. Etykieta nad liczbą główną zostaje, bo trzyma tę samą gramatykę co pozostałe kolumny — ikona ją wzmacnia, a nie zastępuje. Jedna rodzina ikon, jeden rozmiar, jedna waga; zmienia się tylko znak i kolor. Kafel jest jedynym pudełkiem w widgecie i ma konkretne zadanie.",
               "lineHeight": 1.5,
               "fontFamily": "$ui",
               "fontSize": 13,
@@ -7097,7 +7127,7 @@
               "fill": "$ink-soft",
               "textGrowth": "fixed-width",
               "width": 900,
-              "content": "Wysokość 65 pt · promień 14 · kafel 40 pt, promień 12, tło = kolor stanu 10 % · ikona 25 pt · JetBrains Mono 20/500 i 13/400 · etykiety Inter 8,5/600",
+              "content": "Wysokość 65 pt · promień 14 · kafel 40 pt, promień 12, tło = kolor stanu 10–14 % · ikona 25 pt (lucide) · JetBrains Mono 20/500 i 13/400 · etykiety Inter 8,5/600. W prawych rogach ekranu układ jest lustrzany: kafel przy krawędzi, kolumny czytane do środka.",
               "lineHeight": 1.4,
               "fontFamily": "$ui",
               "fontSize": 11,
@@ -7193,7 +7223,7 @@
                               "name": "Glyph",
                               "width": 25,
                               "height": 25,
-                              "icon": "monitor",
+                              "icon": "hourglass",
                               "library": "lucide",
                               "fill": "$calm"
                             }
@@ -7277,6 +7307,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -7354,7 +7385,7 @@
                               "name": "Glyph",
                               "width": 25,
                               "height": 25,
-                              "icon": "monitor",
+                              "icon": "hourglass",
                               "library": "lucide",
                               "fill": "$elevated"
                             }
@@ -7438,6 +7469,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -7515,7 +7547,7 @@
                               "name": "Glyph",
                               "width": 25,
                               "height": 25,
-                              "icon": "monitor",
+                              "icon": "hourglass",
                               "library": "lucide",
                               "fill": "$insistent"
                             }
@@ -7599,6 +7631,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -7760,6 +7793,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -7804,6 +7838,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -7965,6 +8000,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -8009,6 +8045,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -8170,6 +8207,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -8214,6 +8252,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -8291,7 +8330,7 @@
                               "name": "Glyph",
                               "width": 25,
                               "height": 25,
-                              "icon": "monitor",
+                              "icon": "hourglass",
                               "library": "lucide",
                               "fill": "$calm"
                             }
@@ -8446,7 +8485,7 @@
                               "name": "Glyph",
                               "width": 25,
                               "height": 25,
-                              "icon": "monitor",
+                              "icon": "hourglass",
                               "library": "lucide",
                               "fill": "$calm"
                             }
@@ -8530,6 +8569,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -8607,7 +8647,7 @@
                               "name": "Glyph",
                               "width": 25,
                               "height": 25,
-                              "icon": "monitor",
+                              "icon": "hourglass",
                               "library": "lucide",
                               "fill": "$elevated"
                             }
@@ -8691,6 +8731,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -8768,7 +8809,7 @@
                               "name": "Glyph",
                               "width": 25,
                               "height": 25,
-                              "icon": "monitor",
+                              "icon": "hourglass",
                               "library": "lucide",
                               "fill": "$insistent"
                             }
@@ -8852,6 +8893,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -9013,6 +9055,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -9057,6 +9100,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -9218,6 +9262,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -9262,6 +9307,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -9423,6 +9469,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -9467,6 +9514,7 @@
                               "textAlignVertical": "bottom",
                               "fontFamily": "$mono",
                               "fontSize": 13,
+                              "fontWeight": "normal",
                               "letterSpacing": -0.5
                             }
                           ]
@@ -9544,7 +9592,7 @@
                               "name": "Glyph",
                               "width": 25,
                               "height": 25,
-                              "icon": "monitor",
+                              "icon": "hourglass",
                               "library": "lucide",
                               "fill": "$calm"
                             }
