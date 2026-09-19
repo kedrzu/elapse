@@ -87,8 +87,13 @@ struct HUDModel {
             accessibility: HUDStrings.sessionSpoken(session))]
 
         appendToday(&columns, snapshot: snapshot, formatter: formatter)
-        return model(symbol: "hourglass", columns: columns,
-                     accent: HUDAccent(.session))
+        // No tile. The hourglass was on screen for eleven hours a day, which
+        // is long enough that it stopped being a status and became furniture —
+        // a mark that never changes carries no information, and this one was
+        // the largest thing in the pill. The tile now belongs to the states
+        // that are *events*: the pause and the break. Working is not an event,
+        // it is the default, and the default earns no badge.
+        return model(symbol: nil, columns: columns, accent: HUDAccent(.session))
     }
 
     private func breakModel(_ snapshot: EngineSnapshot,
@@ -135,7 +140,7 @@ struct HUDModel {
             accessibility: HUDStrings.todaySpoken(today)))
     }
 
-    private func model(symbol: String, columns: [HUDContentView.Column],
+    private func model(symbol: String?, columns: [HUDContentView.Column],
                        accent: HUDAccent) -> HUDContentView.Model {
         HUDContentView.Model(symbol: symbol, columns: columns, accent: accent,
                              scale: scale)
@@ -146,6 +151,6 @@ struct HUDModel {
         // is still the same break, and a swap at that instant would read as a
         // new event. Coming back from a pause is the opposite case — there the
         // return is the event, and the engine drops the break pill entirely.
-        kind == .paused ? "pause" : "footprints"
+        kind == .paused ? "pause" : "coffee"
     }
 }

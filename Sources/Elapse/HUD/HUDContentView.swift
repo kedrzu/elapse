@@ -60,6 +60,20 @@ final class HUDContentView: NSView {
 
     private(set) var model = Model()
 
+    /// The pill at rest for the current model — where a transition is going.
+    private var targetState: HUDRenderState = .empty
+    /// What `draw(_:)` paints right now. Equal to `targetState` except between
+    /// the `retarget` that armed a transition and the last frame of it.
+    private var displayed: HUDRenderState = .empty
+    /// Where the transition in flight started, and `nil` when none is.
+    private var origin: HUDRenderState?
+
+    /// Whether the last `retarget` moved `Settings.fontSize`. The caller reads
+    /// it to refuse to animate: a size slider that lags behind its own thumb
+    /// feels broken, and a scale change is the one case where the corner
+    /// radius and every baked glyph move at once.
+    private(set) var lastChangeMovedScale = false
+
     override var isFlipped: Bool { false }
     override var isOpaque: Bool { false }
     override var acceptsFirstResponder: Bool { false }
@@ -69,29 +83,98 @@ final class HUDContentView: NSView {
         wantsLayer = true
         layerContentsRedrawPolicy = .onSetNeedsDisplay
         canDrawSubviewsIntoLayer = true
+        targetState = HUDContentView.renderState(for: model)
+        displayed = targetState
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    /// Redraws only when the rendered result would actually differ. Above an
-    /// hour the session string changes once a minute, so most ticks do nothing.
-    /// Returns whether the pill needs resizing.
+    /// Adopt a new model.
+    ///
+    /// Returns whether the change is worth animating, which is exactly
+    /// `metricsDiffer` — the same gate that used to decide whether to resize
+    /// the window. `false` means the redraw this call has already scheduled is
+    /// the whole job: the once-a-second tick, or a change of colour alone.
+    ///
+    /// `true` **arms** a transition and obliges the caller to drive it, either
+    /// with `advance(to:)` every frame or with one `settle()`. Until one of
+    /// those happens the pill still shows the previous state, deliberately: the
+    /// first frame of an animation should be its beginning, not a flash of its
+    /// end. Everything that is not pixels — `fittingSize`, the accessibility
+    /// value, the menu header — reports the destination from this moment.
     @discardableResult
-    func update(_ new: Model) -> Bool {
+    func retarget(_ new: Model) -> Bool {
         guard new != model else { return false }
         let resized = new.metricsDiffer(from: model)
-        if new.scale != model.scale { symbolCache.removeAll() }
+        lastChangeMovedScale = new.scale != model.scale
+        if lastChangeMovedScale { symbolCache.removeAll() }
         model = new
-        cachedLayout = nil
-        needsDisplay = true
-        return resized
+        // `Layout` depends on the model only through scale, labels, `isPrimary`
+        // and the *shape* of each value — which is precisely the set
+        // `metricsDiffer` covers. So a tick keeps the cached frames and pays
+        // for nothing but re-resolving its own strings and colours.
+        if resized { cachedLayout = nil }
+        targetState = HUDContentView.renderState(for: new, layout: currentLayout())
+
+        guard resized else {
+            origin = nil
+            displayed = targetState
+            needsDisplay = true
+            return false
+        }
+        origin = displayed.pruned(keeping: targetState)
+        return true
     }
 
+    /// Place the pill at `t` along the armed transition, and report the size
+    /// the window must have **this frame** — so the geometry and the drawing
+    /// cannot disagree, which is the one failure mode this class is arranged
+    /// around.
+    @discardableResult
+    func advance(to t: CGFloat) -> NSSize {
+        guard let origin else { return displayed.size }
+        displayed = HUDRenderState.interpolated(from: origin, to: targetState, t: t)
+        needsDisplay = true
+        return displayed.size
+    }
+
+    /// Jump to the end. Idempotent, and what every failure path calls.
+    func settle() {
+        origin = nil
+        guard displayed != targetState else { return }
+        displayed = targetState
+        needsDisplay = true
+    }
+
+    /// Put an arbitrary state on screen, outside any model. `make hud-preview`
+    /// draws interpolation frames that no snapshot corresponds to, and this is
+    /// its way in.
+    func adopt(_ state: HUDRenderState) {
+        origin = nil
+        targetState = state
+        displayed = state
+        needsDisplay = true
+    }
+
+    var isTransitioning: Bool { origin != nil }
+
+    /// The size the pill has on screen this frame. Not the same question as
+    /// `fittingSize`, which answers where it is *going* — mixing the two up
+    /// either snaps the pill or strands the window at a half-finished width.
+    var currentSize: NSSize { displayed.size }
+
+    /// The radius the window host has to clip to this frame.
+    var currentCornerRadius: CGFloat { displayed.cornerRadius }
+
     /// The accessibility settings changed, so every baked glyph is the wrong
-    /// colour. Cheaper and more honest than trying to predict which.
+    /// colour and so is every colour already resolved into the render state.
+    /// Cheaper and more honest than trying to predict which.
     func invalidateSymbols() {
         symbolCache.removeAll()
         cachedLayout = nil
+        targetState = HUDContentView.renderState(for: model)
+        origin = nil
+        displayed = targetState
         needsDisplay = true
     }
 
@@ -243,7 +326,9 @@ final class HUDContentView: NSView {
 
         // The tile's side of the pill gets the tighter padding: it brings its
         // own visual weight, so the text side needs more air to balance it.
-        let leadPad = m.padTile
+        // With no tile there is no weight to balance, so both sides get the
+        // content padding and the work pill is evenly inset.
+        let leadPad = hasTile ? m.padTile : m.padContent
         let trailPad = m.padContent
         let size = NSSize(width: (leadPad + content + trailPad).rounded(), height: m.height)
 
@@ -330,6 +415,64 @@ final class HUDContentView: NSView {
         min(Metrics(scale: scale).cornerRadius, size.height / 2, size.width / 2)
     }
 
+    // MARK: Render state
+
+    /// Layout and colour policy resolved together, with nothing left to decide
+    /// at draw time.
+    ///
+    /// The only place `HUDContentView.layout` and `HUDPalette` meet, and the
+    /// only thing the interpolator and the animation tests ever see. Keeping it
+    /// pure is what lets `make hud-preview` render a mid-transition frame that
+    /// no snapshot corresponds to.
+    static func renderState(for model: Model) -> HUDRenderState {
+        renderState(for: model, layout: layout(model))
+    }
+
+    /// The same thing with the frames handed in, for the caller that already
+    /// has them and knows they are still good.
+    static func renderState(for model: Model, layout: Layout) -> HUDRenderState {
+        let m = Metrics(scale: model.scale)
+        let accent = HUDPalette.accent(model.accent)
+
+        var tile: HUDRenderState.Tile?
+        if let name = model.symbol, !layout.tile.isEmpty {
+            tile = HUDRenderState.Tile(
+                rect: layout.tile,
+                radius: m.tileRadius,
+                fill: HUDColor(HUDPalette.tileBackground(model.accent)),
+                opacity: 1,
+                icons: [HUDRenderState.Icon(name: name, bakedSide: m.iconSide,
+                                            tint: HUDColor(accent), rect: layout.icon,
+                                            opacity: 1)])
+        }
+
+        let columns = zip(model.columns, layout.columns).map { column, frame in
+            HUDRenderState.Column(
+                id: column.label,
+                label: HUDRenderState.Text(
+                    string: column.label, origin: frame.labelOrigin,
+                    fontSize: m.labelSize, face: .label, tracking: m.labelTracking,
+                    color: HUDColor(column.isPrimary ? HUDPalette.primaryLabel(model.accent)
+                                                     : HUDPalette.secondaryLabel)),
+                value: HUDRenderState.Text(
+                    string: column.value, origin: frame.valueOrigin,
+                    fontSize: column.isPrimary ? m.primaryValueSize : m.secondaryValueSize,
+                    face: .counter(medium: column.isPrimary), tracking: m.valueTracking,
+                    color: HUDColor(column.isPrimary ? accent : HUDPalette.secondaryValue)),
+                opacity: 1)
+        }
+
+        let ruleColor = HUDColor(HUDPalette.rule)
+        return HUDRenderState(
+            size: layout.size,
+            cornerRadius: layout.cornerRadius,
+            strokeWidth: layout.strokeWidth,
+            stroke: HUDColor(HUDPalette.panelStroke),
+            tile: tile,
+            columns: columns,
+            rules: layout.rules.map { HUDRenderState.Rule(rect: $0, color: ruleColor, opacity: 1) })
+    }
+
     private var cachedLayout: Layout?
 
     private func currentLayout() -> Layout {
@@ -339,7 +482,10 @@ final class HUDContentView: NSView {
         return fresh
     }
 
-    override var fittingSize: NSSize { currentLayout().size }
+    /// Where the pill is *going*, never where it is. A `resizeToFit` that read
+    /// the interpolated size mid-flight would strand the window at a
+    /// half-finished width; `currentSize` is the other question.
+    override var fittingSize: NSSize { targetState.size }
 
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
@@ -350,26 +496,34 @@ final class HUDContentView: NSView {
     // MARK: Drawing
 
     override func draw(_ dirtyRect: NSRect) {
-        let layout = currentLayout()
-        let m = Metrics(scale: model.scale)
-        let accent = HUDPalette.accent(model.accent)
+        paint(displayed)
+    }
 
+    /// One painter for the resting pill and for every frame of a transition.
+    /// Two would be two chances for an animation to land somewhere its own
+    /// endpoint does not.
+    private func paint(_ state: HUDRenderState) {
         // The pill's own edge. Glass has no boundary of its own over a white
         // editor, and without this line the panel dissolves into it.
+        //
+        // Taken from `bounds` rather than from `state.size`: it has to hug the
+        // window that actually exists, even on the one frame where a resize and
+        // a repaint disagree.
+        let inset = state.strokeWidth / 2
         let edge = NSBezierPath(
-            roundedRect: bounds.insetBy(dx: layout.strokeWidth / 2, dy: layout.strokeWidth / 2),
-            xRadius: max(0, layout.cornerRadius - layout.strokeWidth / 2),
-            yRadius: max(0, layout.cornerRadius - layout.strokeWidth / 2))
-        edge.lineWidth = layout.strokeWidth
-        HUDPalette.panelStroke.setStroke()
+            roundedRect: bounds.insetBy(dx: inset, dy: inset),
+            xRadius: max(0, state.cornerRadius - inset),
+            yRadius: max(0, state.cornerRadius - inset))
+        edge.lineWidth = state.strokeWidth
+        state.stroke.nsColor.setStroke()
         edge.stroke()
 
-        if let name = model.symbol, !layout.tile.isEmpty {
-            HUDPalette.tileBackground(model.accent).setFill()
-            NSBezierPath(roundedRect: backingAlignedRect(layout.tile, options: .alignAllEdgesNearest),
-                         xRadius: m.tileRadius, yRadius: m.tileRadius).fill()
+        if let tile = state.tile, tile.opacity > 0 {
+            tile.fill.fading(to: tile.opacity).nsColor.setFill()
+            NSBezierPath(roundedRect: backingAlignedRect(tile.rect, options: .alignAllEdgesNearest),
+                         xRadius: tile.radius, yRadius: tile.radius).fill()
 
-            if let image = symbol(name, side: m.iconSide, color: accent) {
+            for icon in tile.icons where icon.opacity > 0 {
                 // Lucide draws every glyph on the same 24pt square, so the
                 // icon box *is* the glyph's box — no fitting, no optical
                 // second-guessing, and a wide mark like `pause` cannot end up
@@ -377,42 +531,47 @@ final class HUDContentView: NSView {
                 //
                 // Half a point of offset makes a 25pt glyph visibly soft on a
                 // 2x display, and this is a mark the user stares at for hours.
-                image.draw(in: backingAlignedRect(layout.icon, options: .alignAllEdgesNearest))
+                guard let image = symbol(icon.name, side: icon.bakedSide, color: icon.tint)
+                else { continue }
+                image.draw(in: backingAlignedRect(icon.rect, options: .alignAllEdgesNearest),
+                           from: .zero, operation: .sourceOver,
+                           fraction: icon.opacity * tile.opacity)
             }
         }
 
-        HUDPalette.rule.setFill()
-        for rule in layout.rules {
-            backingAlignedRect(rule, options: .alignAllEdgesNearest).fill()
+        for rule in state.rules where rule.opacity > 0 {
+            rule.color.fading(to: rule.opacity).nsColor.setFill()
+            backingAlignedRect(rule.rect, options: .alignAllEdgesNearest).fill()
         }
 
-        let labelFont = m.labelFont
-        for (column, frame) in zip(model.columns, layout.columns) {
-            let labelColor = column.isPrimary
-                ? HUDPalette.primaryLabel(model.accent) : HUDPalette.secondaryLabel
-            let valueColor = column.isPrimary ? accent : HUDPalette.secondaryValue
-
-            HUDContentView.attributed(column.label, font: labelFont,
-                                      tracking: m.labelTracking, color: labelColor)
-                .draw(at: frame.labelOrigin)
-
-            HUDContentView.attributed(column.value, font: m.valueFont(primary: column.isPrimary),
-                                      tracking: m.valueTracking, color: valueColor)
-                .draw(at: frame.valueOrigin)
+        for column in state.columns where column.opacity > 0 {
+            paint(column.label, opacity: column.opacity)
+            paint(column.value, opacity: column.opacity)
         }
+    }
+
+    private func paint(_ text: HUDRenderState.Text, opacity: CGFloat) {
+        HUDContentView.attributed(text.string,
+                                  font: text.face.font(size: text.fontSize),
+                                  tracking: text.tracking,
+                                  color: text.color.fading(to: opacity).nsColor)
+            .draw(at: text.origin)
     }
 
     // MARK: Symbols
 
+    /// Keyed by `HUDColor` rather than `NSColor`: two `NSColor`s naming the
+    /// same amber hash differently if they came from different colour spaces,
+    /// and a cache that misses on every lookup is worse than no cache.
     private struct SymbolKey: Hashable {
         let name: String
         let side: CGFloat
-        let color: NSColor
+        let color: HUDColor
     }
 
     private var symbolCache: [SymbolKey: NSImage] = [:]
 
-    private func symbol(_ name: String, side: CGFloat, color: NSColor) -> NSImage? {
+    private func symbol(_ name: String, side: CGFloat, color: HUDColor) -> NSImage? {
         let key = SymbolKey(name: name, side: side, color: color)
         if let hit = symbolCache[key] { return hit }
         guard let vector = HUDIcons.vector(name) else { return nil }
@@ -422,9 +581,10 @@ final class HUDContentView: NSView {
         // scaled bitmap, and re-tinting it sixty times a minute is exactly the
         // cost this class exists to refuse.
         let box = NSSize(width: side, height: side)
+        let fill = color.nsColor
         let tinted = NSImage(size: box, flipped: false) { rect in
             vector.draw(in: rect)
-            color.set()
+            fill.set()
             rect.fill(using: .sourceAtop)
             return true
         }

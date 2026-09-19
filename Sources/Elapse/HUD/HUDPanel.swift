@@ -112,6 +112,11 @@ final class HUDHostView: NSView {
         view.frame = wrapper.bounds
         view.autoresizingMask = [.width, .height]
         wrapper.addSubview(view)
+        // On both material paths, not just the plain one: the glass sizes its
+        // own `contentView`, which was fine when a resize happened once every
+        // few minutes and is not something to rely on now that a transition
+        // resizes the window every frame.
+        wrapper.autoresizingMask = [.width, .height]
         self.wrapper = wrapper
 
         let container: NSView
@@ -126,7 +131,6 @@ final class HUDHostView: NSView {
             // No border here: `HUDContentView` strokes the pill's edge itself,
             // and it does so on both material paths, so the panel keeps one
             // outline rather than two that disagree by half a point.
-            wrapper.autoresizingMask = [.width, .height]
             plain.addSubview(wrapper)
             container = plain
         } else {
@@ -162,9 +166,14 @@ final class HUDHostView: NSView {
     /// Deferred to `HUDContentView`, which derives it from the same scale as
     /// everything else it draws. Three copies of a rounded-rect radius is how a
     /// clip ends up a point off the outline it is supposed to follow.
+    ///
+    /// Read from the *live* render state rather than recomputed from the
+    /// model's scale: mid-transition the content already knows the answer, and
+    /// deriving it a second time from a size the window has not finished
+    /// reaching is how a clip ends up trailing its own outline.
     private var cornerRadius: CGFloat {
-        HUDContentView.cornerRadius(scale: (content as? HUDContentView)?.model.scale ?? 20,
-                                    size: bounds.size)
+        (content as? HUDContentView)?.currentCornerRadius
+            ?? HUDContentView.cornerRadius(scale: 20, size: bounds.size)
     }
 
     override func layout() {

@@ -76,6 +76,7 @@ hud-preview:
 	$(SWIFTC) -O Sources/Elapse/Core/ActivityState.swift Sources/Elapse/HUD/TimeFormatter.swift \
 		Sources/Elapse/HUD/HUDPalette.swift Sources/Elapse/HUD/HUDFonts.swift \
 		Sources/Elapse/HUD/HUDIcons.swift \
+		Sources/Elapse/HUD/HUDRenderState.swift \
 		Sources/Elapse/HUD/HUDContentView.swift \
 		Sources/Elapse/HUD/HUDModel.swift Tools/RenderHUDPreview.swift \
 		-o $(ICON_BIN)/RenderHUDPreview

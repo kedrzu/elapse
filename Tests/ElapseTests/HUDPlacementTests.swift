@@ -158,4 +158,77 @@ struct HUDPlacementTests {
         let data = try JSONEncoder().encode(original)
         #expect(try JSONDecoder().decode(HUDPlacement.self, from: data) == original)
     }
+
+    // MARK: Entry
+
+    /// The offset points *toward* the edge the pill came from: that is where it
+    /// starts, and — the same vector, played backwards — where it leaves to.
+    private func entry(_ frame: NSRect) -> NSSize {
+        HUDPlacement.entryOffset(for: frame, in: visible, distance: 12, threshold: 48)
+    }
+
+    @Test("The default corner slides down from the top")
+    func theDefaultCornerSlidesDownFromTheTop() {
+        let frame = placement(.trailing, .top).frame(for: narrow, in: visible)
+        #expect(entry(frame) == NSSize(width: 0, height: 12))
+    }
+
+    @Test("The nearest edge decides the axis")
+    func theNearestEdgeWins() {
+        // Hard against the left, a long way down from the top.
+        let left = NSRect(x: visible.minX + 8, y: visible.minY + 400, width: 300, height: 65)
+        #expect(entry(left) == NSSize(width: -12, height: 0))
+
+        // Hard against the bottom, a long way in from either side.
+        let bottom = NSRect(x: visible.minX + 700, y: visible.minY + 6, width: 300, height: 65)
+        #expect(entry(bottom) == NSSize(width: 0, height: -12))
+
+        let right = NSRect(x: visible.maxX - 308, y: visible.minY + 400, width: 300, height: 65)
+        #expect(entry(right) == NSSize(width: 12, height: 0))
+    }
+
+    /// The default placement is a corner with equal insets on both axes, so a
+    /// tie is the common case rather than the edge case. Vertical wins: it is
+    /// the OSD idiom, and horizontal is the axis the pill grows along.
+    @Test("A tie between the axes goes to the vertical")
+    func aTieBetweenTheAxesGoesToTheVertical() {
+        let corner = NSRect(x: visible.minX + 12, y: visible.maxY - 12 - 65,
+                            width: 300, height: 65)
+        #expect(entry(corner) == NSSize(width: 0, height: 12))
+    }
+
+    @Test("A pill far from every edge only fades")
+    func aPillFarFromEveryEdgeOnlyFades() {
+        let middle = NSRect(x: visible.midX - 150, y: visible.midY - 32, width: 300, height: 65)
+        #expect(entry(middle) == .zero)
+    }
+
+    @Test("The threshold is exact")
+    func theThresholdIsExact() {
+        func topGap(_ gap: CGFloat) -> NSRect {
+            NSRect(x: visible.midX - 150, y: visible.maxY - gap - 65, width: 300, height: 65)
+        }
+        #expect(entry(topGap(48)) == NSSize(width: 0, height: 12))
+        #expect(entry(topGap(49)) == .zero)
+    }
+
+    /// `centre` says which way the pill grows, not which way it moves. A pill
+    /// centred horizontally but parked at the top behaves exactly like one
+    /// anchored to a corner at the same distance.
+    @Test("A centred anchor is not special-cased")
+    func aCentredAnchorIsNotSpecialCased() {
+        let centred = placement(.centre, .top, dx: 0, dy: -12).frame(for: narrow, in: visible)
+        let cornered = placement(.leading, .top, dx: 12, dy: -12).frame(for: narrow, in: visible)
+        #expect(entry(centred) == entry(cornered))
+        #expect(entry(centred) == NSSize(width: 0, height: 12))
+    }
+
+    @Test("A flush pill still slides, and an overhanging one is treated as flush")
+    func flushAndOverhangingFrames() {
+        let flush = NSRect(x: visible.midX - 150, y: visible.maxY - 65, width: 300, height: 65)
+        #expect(entry(flush) == NSSize(width: 0, height: 12))
+
+        let overhanging = NSRect(x: visible.midX - 150, y: visible.maxY - 40, width: 300, height: 65)
+        #expect(entry(overhanging) == NSSize(width: 0, height: 12))
+    }
 }

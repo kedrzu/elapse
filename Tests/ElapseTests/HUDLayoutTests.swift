@@ -72,26 +72,70 @@ struct HUDLayoutTests {
         #expect(first == 65)
     }
 
-    /// The primary number is the one fixed point of the whole design. Its
-    /// distance from the leading edge is padding, tile and one gap — none of
-    /// which know how many context columns happen to be present.
-    @Test("The primary number never moves, whatever else appears beside it")
-    func primaryValueIsAnchored() throws {
-        let origins = everyState().map { HUDContentView.layout($0).columns[0].valueOrigin.x }
+    /// The primary number is the fixed point of the design — but the promise
+    /// is narrower than it was. A tile-bearing state anchors its number behind
+    /// padding, tile and one gap, none of which know how many context columns
+    /// are present; the work state has no tile to measure from, and the
+    /// distance between the two arrangements is what the transition animates.
+    @Test("Within the states that wear a tile, the primary number never moves")
+    func primaryValueIsAnchoredWithinTileBearingStates() throws {
+        let origins = everyState()
+            .filter { $0.symbol != nil }
+            .map { HUDContentView.layout($0).columns[0].valueOrigin.x }
         let first = try #require(origins.first)
+        #expect(origins.count >= 3)
         #expect(origins.allSatisfy { $0 == first })
         #expect(first == 68)   // 14 leading pad + 40 tile + 14 gap
+    }
+
+    /// With no tile there is no visual weight to balance, so the asymmetric
+    /// padding collapses and both sides get the content inset.
+    @Test("The tileless pill starts at its content padding, in every work state")
+    func theTilelessPillStartsAtItsContentPadding() throws {
+        let origins = everyState()
+            .filter { $0.symbol == nil }
+            .map { HUDContentView.layout($0).columns[0].valueOrigin.x }
+        let first = try #require(origins.first)
+        #expect(origins.count >= 3)
+        #expect(origins.allSatisfy { $0 == first })
+        #expect(first == 18)   // 0.90 x 20, on both sides
     }
 
     /// The pill reads left to right in every corner of the screen. A HUD
     /// dragged to the right-hand corner is pinned there by its frame; nothing
     /// about its contents changes, so the tile stays on the leading edge.
-    @Test("The tile is always on the leading edge")
-    func theTileIsAlwaysOnTheLeadingEdge() {
-        for layout in everyState().map({ HUDContentView.layout($0) }) {
+    @Test("The tile leads, in the states that have one")
+    func theTileLeadsWhenThereIsOne() {
+        let tiled = everyState().filter { $0.symbol != nil }
+        #expect(!tiled.isEmpty)
+        for layout in tiled.map({ HUDContentView.layout($0) }) {
             #expect(layout.tile.minX == 14)
             #expect(layout.tile.maxX < layout.columns[0].x)
         }
+    }
+
+    /// The work state is the one the user is in for eleven hours a day, and a
+    /// mark that never changes carries no information. The tile now belongs to
+    /// the states that are events.
+    @Test("Only a pause and a break wear a tile")
+    func onlyTheBreakStatesWearATile() {
+        #expect(built(.session, session: 2700).symbol == nil)
+        #expect(built(.onBreak(.paused), breakSeconds: 150, before: 3133).symbol == "pause")
+        #expect(built(.onBreak(.away), breakSeconds: 754, before: 3133).symbol == "coffee")
+    }
+
+    @Test("Work is two columns and no tile; a break is three and a tile")
+    func theShapeOfEachState() {
+        let work = HUDContentView.layout(built(.session, session: 2700))
+        #expect(work.tile == .zero)
+        #expect(work.columns.count == 2)
+        #expect(work.rules.count == 1)
+
+        let paused = HUDContentView.layout(built(.onBreak(.paused), breakSeconds: 150, before: 3133))
+        #expect(paused.tile != .zero)
+        #expect(paused.columns.count == 3)
+        #expect(paused.rules.count == 2)
+        #expect(paused.size.width > work.size.width)
     }
 
     // MARK: Composition
@@ -187,7 +231,7 @@ struct HUDLayoutTests {
         #expect(!recoloured.metricsDiffer(from: base))
 
         var reglyphed = base
-        reglyphed.symbol = "footprints"
+        reglyphed.symbol = "coffee"
         #expect(!reglyphed.metricsDiffer(from: base))
 
         var ticked = base
@@ -225,7 +269,6 @@ struct HUDLayoutTests {
             #expect(model.columns.filter(\.isPrimary).count == 1)
             #expect(model.columns.first?.isPrimary == true)
             #expect(model.columns.allSatisfy { !$0.label.isEmpty && !$0.value.isEmpty })
-            #expect(model.symbol != nil)
         }
     }
 
@@ -239,5 +282,35 @@ struct HUDLayoutTests {
             == HUDStrings.paused)
         #expect(built(.session, session: 2700, today: 0).columns.map(\.label)
             == [HUDStrings.work])
+    }
+
+    // MARK: The once-a-second path
+
+    /// The core performance promise, pinned where it is honest to pin it.
+    ///
+    /// A tick must be a redraw and nothing else: no re-measurement, no window
+    /// work, no display link. Those are all downstream of one fact — that a
+    /// tick changes neither the frames nor anything about the render state
+    /// except the digits — and that fact is a pure one. A test that tried to
+    /// assert "no AppKit call happened" would be testing AppKit.
+    @Test("A tick moves the digits and nothing else")
+    func aTickCannotMoveAnything() {
+        let before = built(.session, session: 2700)
+        let after = built(.session, session: 2701)
+
+        #expect(after != before)
+        #expect(!after.metricsDiffer(from: before))
+        #expect(HUDContentView.layout(after) == HUDContentView.layout(before))
+
+        let a = HUDContentView.renderState(for: before)
+        let b = HUDContentView.renderState(for: after)
+        #expect(a.size == b.size)
+        #expect(a.tile == b.tile)
+        #expect(a.rules == b.rules)
+        #expect(zip(a.columns, b.columns).allSatisfy { x, y in
+            var stripped = y
+            stripped.value.string = x.value.string
+            return stripped == x
+        })
     }
 }

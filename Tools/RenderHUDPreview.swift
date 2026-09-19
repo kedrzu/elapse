@@ -24,10 +24,10 @@ import Foundation
 let previewScale: CGFloat = 20
 
 @MainActor
-func pill(_ model: HUDContentView.Model) -> NSImage {
+func pill(_ state: HUDRenderState) -> NSImage {
     let view = HUDContentView(frame: .zero)
-    view.update(model)
-    let size = view.fittingSize
+    view.adopt(state)
+    let size = state.size
     view.frame = NSRect(origin: .zero, size: size)
 
     let card = NSSize(width: size.width + 24, height: size.height + 24)
@@ -35,7 +35,7 @@ func pill(_ model: HUDContentView.Model) -> NSImage {
     out.lockFocus()
 
     let body = NSRect(x: 12, y: 12, width: size.width, height: size.height)
-    let radius = HUDContentView.cornerRadius(scale: model.scale, size: size)
+    let radius = state.cornerRadius
 
     // The glass, standing in for `NSGlassEffectView(style: .regular)`. The pill
     // strokes its own edge, so there is no outline to draw here.
@@ -58,7 +58,7 @@ func pill(_ model: HUDContentView.Model) -> NSImage {
 }
 
 @MainActor
-func states() -> [(String, HUDContentView.Model)] {
+func states() -> [(String, HUDRenderState)] {
     let formatter = TimeFormatter()
     let builder = HUDModel(scale: previewScale, showsTodayTotal: true)
 
@@ -87,7 +87,41 @@ func states() -> [(String, HUDContentView.Model)] {
 
     return cases.compactMap { name, snap, presentation in
         builder.build(snap, presentation: presentation, formatter: formatter)
-            .map { (name, $0) }
+            .map { (name, HUDContentView.renderState(for: $0)) }
+    }
+}
+
+/// The transition itself, frozen at five points along its own curve.
+///
+/// The one thing `make hud-preview` could not show before: whether the columns
+/// really do slide apart to make room for the tile, or whether the pill just
+/// blinks from one arrangement into another. Built out of the same pure
+/// `interpolated` the running app calls sixty times a second, read through the
+/// same easing — so if this strip looks right, the animation is right.
+@MainActor
+func transitionStrip() -> [(String, HUDRenderState)] {
+    let formatter = TimeFormatter()
+    let builder = HUDModel(scale: previewScale, showsTodayTotal: true)
+
+    var working = EngineSnapshot()
+    working.continuousWorkSeconds = 3133
+    working.todayActiveSeconds = 14820
+
+    var paused = EngineSnapshot()
+    paused.breakSeconds = 150
+    paused.sessionBeforeBreak = 3133
+    paused.todayActiveSeconds = 14820
+
+    guard let a = builder.build(working, presentation: .session, formatter: formatter),
+          let b = builder.build(paused, presentation: .onBreak(.paused), formatter: formatter)
+    else { return [] }
+
+    let from = HUDContentView.renderState(for: a)
+    let to = HUDContentView.renderState(for: b)
+
+    return [0, 0.25, 0.5, 0.75, 1].map { t in
+        ("t = \(t)", HUDRenderState.interpolated(from: from, to: to,
+                                                 t: HUDEasing.easeInOut(CGFloat(t))))
     }
 }
 
@@ -97,16 +131,21 @@ func render() throws {
         let backdrop: NSColor
         let ink: NSColor
         let caption: String
+        let cells: [(String, HUDRenderState)]
     }
 
     let bands = [
         Band(backdrop: NSColor(white: 0.97, alpha: 1), ink: NSColor(white: 0.25, alpha: 1),
-             caption: "NA JASNYM EDYTORZE"),
+             caption: "NA JASNYM EDYTORZE", cells: states()),
         Band(backdrop: NSColor(white: 0.08, alpha: 1), ink: NSColor(white: 0.75, alpha: 1),
-             caption: "NA CZARNYM TERMINALU"),
+             caption: "NA CZARNYM TERMINALU", cells: states()),
+        // Only over the dark backdrop: the transition is about movement, not
+        // about contrast, and a second copy of it would double the sheet.
+        Band(backdrop: NSColor(white: 0.08, alpha: 1), ink: NSColor(white: 0.75, alpha: 1),
+             caption: "PRZEJŚCIE — PRACA → PAUZA", cells: transitionStrip()),
     ]
 
-    let rendered = bands.map { _ in states().map { ($0.0, pill($0.1)) } }
+    let rendered = bands.map { band in band.cells.map { ($0.0, pill($0.1)) } }
     let all = rendered.flatMap { $0 }
 
     let label = NSFont.systemFont(ofSize: 11, weight: .medium)

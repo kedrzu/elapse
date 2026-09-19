@@ -23,6 +23,65 @@ final class HUDController: NSObject, HUDPanelDelegate {
     /// than as a new rule about when the pill shows up.
     private let peekGrace: TimeInterval = 3
     private let wakeAlphaBoost: Double = 0.15
+    /// How long the pill takes to rearrange itself between states.
+    ///
+    /// Below about a quarter of a second a rearrangement of five elements over
+    /// fifty points reads as a jump cut rather than as movement; much past half
+    /// a second the eye starts *tracking* it, which is the one currency this
+    /// app refuses to spend. A state change happens a handful of times a day,
+    /// so it can afford to be legible.
+    private let contentDuration: CFTimeInterval = 0.45
+    /// How long the pill takes to arrive, and to leave. One number, and both
+    /// the fade and the slide run on it.
+    ///
+    /// **This reverses the slow fade of §11.** That design gave the fade 1.2 s
+    /// so the pill would "materialise rather than arrive", and put the slide on
+    /// a separate, shorter curve. In use the two read as two events rather than
+    /// one: on the way in the pill finished moving and then went on brightening
+    /// at a standstill, and on the way out it slid, stopped, and only then
+    /// faded the rest of the way. A movement whose parts finish at different
+    /// times has no single gesture to read, and the result was reported —
+    /// correctly — as wooden.
+    ///
+    /// So: one duration, one curve, one animation group, both properties. At
+    /// 200 ms the arrival is over before it can become something to watch,
+    /// which turns out to serve the original intent better than a long fade
+    /// did — the pill stops asking for attention by being *brief*, not by
+    /// being slow.
+    private let presentationDuration: TimeInterval = 0.2
+
+    /// How far the pill travels on its way in — one body-length.
+    ///
+    /// The first attempt used the resting inset, twelve points, and that was a
+    /// guess that failed for a reason worth keeping: **there is no distance in
+    /// twelve points for an eye to read a curve out of.** An ease-out only
+    /// exists as a *change* of speed, and a change of speed needs room. Twelve
+    /// points of it is indistinguishable from a jump, from a linear crawl, and
+    /// from nothing at all — which is exactly how it was reported.
+    ///
+    /// The pill's height is the one dimension of it that never changes in any
+    /// state, so "one body-length" is a unit this design already owns, and it
+    /// is enough travel to read as arriving from somewhere.
+    private var slideDistance: CGFloat { content.fittingSize.height }
+
+    /// Beyond one body-length from every edge there is no edge to have come
+    /// from, so the pill only fades. The same number as the travel, and that
+    /// is the whole rule: if you are near enough to an edge to have come from
+    /// it, you are within the distance you would cover getting here.
+    private var edgeThreshold: CGFloat { slideDistance }
+
+    /// Entering decelerates, leaving accelerates — the standard reading of
+    /// something arriving versus something dismissed. Both properties of a
+    /// presentation share one of these, which is what makes the fade and the
+    /// slide one gesture instead of two.
+    ///
+    /// Not the named `.easeOut`: at (0, 0, 0.58, 1) it is too mild to register
+    /// as a curve. Measured over 0.6 s it puts 28 % of the travel in the first
+    /// sixth of the duration, against 48 % for this one — and the difference
+    /// between those two is the difference between motion that has a shape and
+    /// motion that reads as linear.
+    private static let decelerate = CAMediaTimingFunction(controlPoints: 0, 0, 0.2, 1)
+    private static let accelerate = CAMediaTimingFunction(controlPoints: 0.4, 0, 1, 1)
     /// The pill's alpha, in every state it has. Window alpha dims the *text* as
     /// much as the glass, so it is a poor lever for anything but "present" —
     /// at 0.7 the numbers wash out against their own backing. One value, then,
@@ -38,6 +97,13 @@ final class HUDController: NSObject, HUDPanelDelegate {
 
     private var isVisible = false
     private var presentation: HUDPresentation = .hidden
+
+    /// Exactly one thing may move the window at a time. Two animations on one
+    /// frame is how a pill snaps.
+    private enum FrameOwner { case idle, presentation, transition, drag }
+    private var frameOwner: FrameOwner = .idle
+    private var transition: HUDTransition!
+
     private var hiddenUntilNextSession = false
 
     private var peek = HUDPeek()
@@ -71,7 +137,14 @@ final class HUDController: NSObject, HUDPanelDelegate {
         panel = HUDPanel(contentView: content)
         panel.hudDelegate = self
         panel.alphaValue = 0
-        resizeToFit(animated: false)
+        resizeToFit()
+
+        // The two animations own different properties and never the same one:
+        // this drives geometry and drawing, `show`/`hide`/hover drive alpha.
+        // They overlap freely, and with a 1.2 s fade they will.
+        transition = HUDTransition(view: content)
+        transition.onTick = { [weak self] progress in self?.tick(progress) }
+        transition.onFinish = { [weak self] in self?.transitionDidFinish() }
 
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
@@ -130,7 +203,63 @@ final class HUDController: NSObject, HUDPanelDelegate {
     }
 
     private func render(_ model: HUDContentView.Model) {
-        if content.update(model) { resizeToFit(animated: isVisible) }
+        // `false` is the once-a-second path: the view has already scheduled the
+        // only redraw this needs, and no window is touched at all.
+        guard content.retarget(model) else { return }
+        guard canInterpolate else {
+            content.settle()
+            resizeToFit()
+            return
+        }
+        frameOwner = .transition
+        transition.begin(duration: contentDuration)
+    }
+
+    /// Whether the change that was just armed may animate.
+    ///
+    /// Hidden: nobody is looking. Someone else owns the frame: a second
+    /// animation on it is a guaranteed snap — during the entrance the pill is
+    /// still under 60 % alpha and arriving, and during a drag the user has a
+    /// pointer on a window that must not move by itself. A scale change: a size
+    /// slider that lags its own thumb feels broken. Reduce Motion, and the
+    /// app's own reduce-effects switch, because motion is an effect.
+    private var canInterpolate: Bool {
+        isVisible
+            && frameOwner == .idle
+            && !content.lastChangeMovedScale
+            && !prefersReducedMotion
+    }
+
+    private var prefersReducedMotion: Bool {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || settings.reduceEffects
+    }
+
+    /// One tick, one commit: the size the content will be drawn at and the size
+    /// of the window it is drawn into are decided together and painted once.
+    /// Anything less and the two disagree for a frame, which is the single
+    /// failure mode `HUDContentView` is arranged to prevent.
+    private func tick(_ progress: CGFloat) {
+        // Implicit layer actions off for the whole frame. `NSGlassEffectView`'s
+        // corner radius and the wrapper's each install their own quarter-second
+        // animation when set, so without this the clip visibly trails the
+        // window it is supposed to be clipping.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+
+        let size = content.advance(to: HUDEasing.easeInOut(progress))
+        // Grown from the stored anchor, exactly as `resizeToFit` does, and set
+        // directly rather than through `animator()`.
+        panel.setFrame(placement.frame(for: size), display: false)
+        panel.displayIfNeeded()
+    }
+
+    /// Unconditional, and not reliant on the last frame having arrived: the
+    /// watchdog and `cancel()` come through here too.
+    private func transitionDidFinish() {
+        content.settle()
+        panel.setFrame(placement.frame(for: content.fittingSize), display: true)
+        if frameOwner == .transition { frameOwner = .idle }
     }
 
     // MARK: Visibility
@@ -155,42 +284,98 @@ final class HUDController: NSObject, HUDPanelDelegate {
         min(1.0, baseAlpha + (isInteractive ? wakeAlphaBoost : 0))
     }
 
+    /// The direction the pill travels on its way in — and, reversed, on its way
+    /// out. Empty when it is parked too far from every edge for a slide to mean
+    /// anything, in which case the fade carries the whole arrival.
+    private func slideOffset(for frame: NSRect) -> NSSize {
+        guard !prefersReducedMotion else { return .zero }
+        return HUDPlacement.entryOffset(for: frame,
+                                        in: placement.screen?.visibleFrame ?? frame,
+                                        distance: slideDistance,
+                                        threshold: edgeThreshold)
+    }
+
     private func show() {
         guard !isVisible else { return }
+        // Any rearrangement in flight lands now, so the geometry the entrance
+        // is computed from is the geometry the pill actually has.
+        transition.cancel()
         isVisible = true
         dwellSuppressed = pointerIsInside()
+        frameOwner = .presentation
 
-        let target = placement.frame(for: panel.frame.size)
+        let target = placement.frame(for: content.fittingSize)
+        let offset = slideOffset(for: target)
+
         panel.alphaValue = 0
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        panel.setFrameOrigin(reduceMotion ? target.origin
-                                          : NSPoint(x: target.origin.x, y: target.origin.y - 2))
+        panel.setFrame(target.offsetBy(dx: offset.width, dy: offset.height), display: false)
         panel.present()
 
-        NSAnimationContext.runAnimationGroup { ctx in
-            // 1.2 seconds, not a quarter of one. A fast fade is a pop: it
-            // captures the eye and breaks concentration, which is precisely the
-            // failure this product exists to avoid. Over 1.2s with a 2pt drift
-            // the pill materialises instead of arriving.
-            ctx.duration = reduceMotion ? 0.4 : 1.2
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        // One group, both properties: same start, same duration, same curve.
+        // Two groups is what made this read as two events — see
+        // `presentationDuration`.
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = presentationDuration
+            ctx.timingFunction = HUDController.decelerate
             panel.animator().alphaValue = displayAlpha
-            if !reduceMotion { panel.animator().setFrameOrigin(target.origin) }
-        }
+            // `setFrame(_:display:)`, never `setFrameOrigin(_:)`.
+            //
+            // `frame` is an animatable window property; `frameOrigin` is not,
+            // and the animator proxy does not complain — it silently drops the
+            // call, leaving the window parked at its starting offset until
+            // something else resets the frame. Measured, not guessed: through
+            // the proxy, `setFrameOrigin` held y at 412 for the full duration
+            // while `setFrame` walked it 412 → 400. The two-point drift this
+            // replaced went through the origin too, which is why nobody ever
+            // saw it move.
+            if offset != .zero { panel.animator().setFrame(target, display: true) }
+        }, completionHandler: { [weak self] in
+            MainActor.assumeIsolated { self?.releaseFrame() }
+        })
         startHoverPolling()
+    }
+
+    /// The entrance is over. Anything that changed while it ran was applied
+    /// instantly rather than animated, so the window may be a few points out.
+    private func releaseFrame() {
+        guard frameOwner == .presentation else { return }
+        frameOwner = .idle
+        guard isVisible else { return }
+        resizeToFit()
     }
 
     private func hide() {
         guard isVisible else { return }
+        transition.cancel()
         isVisible = false
         stopHoverPolling()
         setInteractive(false)
+        frameOwner = .presentation
+
+        let resting = placement.frame(for: content.fittingSize)
+        let offset = slideOffset(for: resting)
+
+        // One group again, mirroring `show`: the pill dims and leaves as a
+        // single movement, and both halves are finished at the same instant.
         NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0.3 : 0.9
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            ctx.duration = presentationDuration
+            ctx.timingFunction = HUDController.accelerate
             panel.animator().alphaValue = 0
+            if offset != .zero {
+                panel.animator().setFrame(resting.offsetBy(dx: offset.width, dy: offset.height),
+                                          display: true)
+            }
         }, completionHandler: { [weak self] in
-            MainActor.assumeIsolated { self?.panel.orderOut(nil) }
+            MainActor.assumeIsolated {
+                guard let self, !self.isVisible else { return }
+                self.panel.orderOut(nil)
+                // Back to the resting frame. The next `show` — and any
+                // `reanchor` in between — must start from a clean origin, not
+                // from one body-length into a departure.
+                self.panel.setFrame(self.placement.frame(for: self.content.fittingSize),
+                                    display: false)
+                self.frameOwner = .idle
+            }
         })
     }
 
@@ -334,28 +519,24 @@ final class HUDController: NSObject, HUDPanelDelegate {
 
     // MARK: Geometry
 
-    private func resizeToFit(animated: Bool) {
-        let size = content.fittingSize
-        let frame = placement.frame(for: size)
+    /// Always instant. There is exactly one authority for animated geometry in
+    /// this class and it is `tick`; a second one is how a pill ends up being
+    /// pulled toward two different frames at once.
+    ///
+    /// Grown from the stored anchor, so the edge — or the midline — the user
+    /// parked the pill against is the one thing a resize cannot move.
+    private func resizeToFit() {
+        let frame = placement.frame(for: content.fittingSize)
         guard frame != panel.frame else { return }
-        // Grown from the stored anchor, so the edge — or the midline — the user
-        // parked the pill against is the one thing a resize cannot move.
-        if animated {
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.35
-                ctx.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-                panel.animator().setFrame(frame, display: true)
-            }
-        } else {
-            panel.setFrame(frame, display: false)
-        }
+        panel.setFrame(frame, display: true)
     }
 
     /// A display was added, removed or reconfigured. Re-resolve the anchor; if
     /// the stored screen is gone, `HUDPlacement.screen` falls back to the main
     /// one while keeping the same anchor and offsets.
     private func reanchor() {
-        panel.setFrame(placement.frame(for: panel.frame.size), display: true)
+        transition.cancel()
+        panel.setFrame(placement.frame(for: content.fittingSize), display: true)
     }
 
     func resetPosition() {
@@ -367,6 +548,13 @@ final class HUDController: NSObject, HUDPanelDelegate {
     // MARK: HUDPanelDelegate
 
     func hudPanelDidBeginDrag(_ panel: HUDPanel, at point: NSPoint) {
+        // Settle first, and hold the frame for the duration. A window that
+        // animates itself out from under the pointer is simply wrong — and
+        // `hudPanelDidEndDrag` reads `panel.frame` to derive the stored anchor,
+        // so a slide in flight there would silently park the pill twelve points
+        // away from where the user dropped it.
+        transition.cancel()
+        frameOwner = .drag
         dragMouseStart = point
         dragFrameStart = panel.frame
         NSCursor.closedHand.set()
@@ -389,6 +577,7 @@ final class HUDController: NSObject, HUDPanelDelegate {
     func hudPanelDidEndDrag(_ panel: HUDPanel) {
         dragMouseStart = nil
         dragFrameStart = nil
+        if frameOwner == .drag { frameOwner = .idle }
         if isInteractive { NSCursor.openHand.set() }
         guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(panel.frame) })
                 ?? NSScreen.main else { return }
@@ -426,8 +615,9 @@ final class HUDController: NSObject, HUDPanelDelegate {
     /// Called when the reduce-effects setting changes, and when the system's
     /// own accessibility display options do.
     func refreshMaterial() {
+        transition.cancel()
         panel.glassHost?.refreshMaterial()
         content.invalidateSymbols()
-        resizeToFit(animated: false)
+        resizeToFit()
     }
 }

@@ -161,6 +161,49 @@ struct HUDPlacement: Codable, Equatable, Sendable {
         return clamp(f, to: visible)
     }
 
+    // MARK: Entry and exit
+
+    /// Where the pill starts its entrance, relative to its resting frame — and,
+    /// reversed in time rather than in sign, where it leaves toward.
+    ///
+    /// Read off the *resolved frame* rather than off the anchor, because
+    /// `clamp` can move a frame after the anchor has had its say, and because a
+    /// pill the user dragged somewhere arbitrary deserves the same treatment as
+    /// one sitting on a named corner.
+    ///
+    /// **One axis, never two.** A diagonal entrance is a different kind of
+    /// motion — a card being dealt — and doubles the travel the eye has to
+    /// absorb for no extra meaning. The default placement is a corner with
+    /// equal insets on both axes, so a tie is the common case and the
+    /// tie-break is load-bearing: **vertical wins**. Vertical is the OSD idiom
+    /// on this platform, and horizontal is the axis the pill *grows* along, so
+    /// reserving it for resizes keeps the two motions from reading as the same
+    /// event.
+    ///
+    /// **`.centre` is not special-cased**, and that is the point. `centre` says
+    /// which way the pill *grows*, not which way it moves. A pill centred
+    /// horizontally but parked at the top still has a twelve-point gap above it
+    /// and slides down; a pill centred on both axes has gaps in the hundreds
+    /// and only fades. Both fall out of the geometry with no branch.
+    static func entryOffset(for frame: NSRect,
+                            in visible: NSRect,
+                            distance: CGFloat = HUDPlacement.defaultInset,
+                            threshold: CGFloat = 48) -> NSSize {
+        // Negative gaps clamp to zero: a pill hanging over the edge reads as
+        // flush against it, and a negative distance would pick the wrong edge.
+        let candidates: [(gap: CGFloat, offset: NSSize)] = [
+            (max(0, visible.maxY - frame.maxY), NSSize(width: 0, height: distance)),
+            (max(0, frame.minY - visible.minY), NSSize(width: 0, height: -distance)),
+            (max(0, frame.minX - visible.minX), NSSize(width: -distance, height: 0)),
+            (max(0, visible.maxX - frame.maxX), NSSize(width: distance, height: 0)),
+        ]
+        // `min(by:)` keeps the first of equal elements, which is what makes the
+        // order of that array the tie-break rule.
+        guard let nearest = candidates.min(by: { $0.gap < $1.gap }),
+              nearest.gap <= threshold else { return .zero }
+        return nearest.offset
+    }
+
     // MARK: Persistence
 
     /// Reads the shape this struct had when it stored one of four corners.

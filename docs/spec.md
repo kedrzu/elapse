@@ -442,7 +442,7 @@ Kosztowało to liczniki i było do zniesienia; z dziennikiem przestało być —
 
 **Ruch myszą po pauzie wracał na ekran słowem `PRZERWA`.** Po dwóch minutach ciszy pigułka
 przełączała się na `PAUZA`, a pierwszy input ustawiał `breakEndedAt` — i `publish()` bezwarunkowo
-wybierał `BreakKind.returned`, który rysuje się etykietą przerwy, glifem `footprints` i chłodnym
+wybierał `BreakKind.returned`, który rysuje się etykietą przerwy, glifem przerwy i chłodnym
 akcentem. W chwili powrotu użytkownik dostawał więc zmianę słowa, ikony i koloru na „przerwa",
 stojącą osiem sekund (`breakLinger`), podczas gdy licznik za nią już znowu rósł.
 
@@ -557,3 +557,165 @@ Przestały istnieć: `MenuBarController.sessionRow`, `.todayRow` i `.refreshRows
 `HUDPeek` (typ czysty, z własnym zestawem testów), `HUDController.setPeek(_:held:)`, `.isPeeking`,
 `.onPeekChanged`, `MenuBarController.onMenuOpenChanged` oraz
 `SettingsWindowController.onVisibilityChanged`.
+
+## 16. Pigułka, która się przestawia (2026-09-19)
+
+**Praca traci kafel — to zawężenie §11.** Klepsydra świeciła w rogu ekranu jedenaście godzin
+dziennie i przez to przestała cokolwiek znaczyć: znak, który nigdy się nie zmienia, nie niesie
+informacji, a ten był największym elementem pigułki. Kafel należy odtąd do stanów, które są
+**zdarzeniem** — do pauzy (`pause`) i do przerwy (`coffee`). Praca zdarzeniem nie jest, jest
+stanem domyślnym, a stan domyślny nie zasługuje na odznakę. Kolor sesji zostaje tam, gdzie §14 go
+zostawiło minus kafel: na liczbie głównej i jej etykiecie.
+
+**Przerwa dostaje kubek zamiast stóp.** `footprints` mówiło „odszedłeś od biurka", czyli opisywało
+ruch, którego już nie ma — w chwili, gdy pigułka to rysuje, użytkownik od dawna nigdzie nie idzie.
+`coffee` nazywa to, czym przerwa ma być, a nie czynność, która ją zaczęła, i jako kształt jest
+zwarty i symetryczny, więc w kaflu 40 pt czyta się z kąta oka lepiej niż dwa wąskie odciski.
+Arkusz `design.pen` (węzeł `SMWLB`) niesie ten glif i kod za nim idzie — jedna rodzina, jedna waga,
+tak jak żąda ramka diagnozy z §11. `footprints.svg` znika z `Resources/Icons`.
+
+**Obietnica „liczba główna nie drga" zawęża się do stanów z kaflem.** Bez kafla nie ma czego
+równoważyć wagą wizualną, więc asymetryczny padding znika i obie strony dostają `padContent` —
+liczba pracy siedzi 18 pt od krawędzi, liczba przerwy nadal 68 pt (padding + kafel + odstęp).
+To do przyjęcia, bo obietnica zawsze dotyczyła kolumn dochodzących i odchodzących **wewnątrz**
+jednego stanu, a nie przeskoków między stanami; przy krawędzi ekranu pigułkę przypina jej ramka
+okna, nie jej zawartość. Testy pilnują obu wartości osobno (`primaryValueIsAnchoredWithinTile‑
+BearingStates`, `theTilelessPillStartsAtItsContentPadding`); `heightIsConstant` obowiązuje bez
+zmian, bo wysokość bierze się z `Metrics`, a nie z tego, czy kafel jest rysowany.
+
+**Różnica układów jest teraz animowana, bo stała się widoczna.** Praca to dwie kolumny bez kafla,
+przerwa to trzy z kaflem — pięćdziesiąt punktów przesunięcia, które jako przerysowanie w miejscu
+czytało się jak usterka. Wchodzi `HUDRenderState`: warstwa pośrednia między `HUDContentView.layout`
+a `draw(_:)`, trzymająca wyłącznie instrukcje rysowania z już podjętymi decyzjami kolorystycznymi.
+`interpolated(from:to:t:)` **zwraca ten sam typ, co przyjmuje** — i to jedno załatwia całą resztę:
+ścieżka spoczynkowa i animowana idą tym samym kodem rysującym, każdy test jest porównaniem
+wartości bez harnessu AppKit, a zmiana stanu w locie startuje od dosłownie tych pikseli, które są
+na ekranie, więc skoku nie ma z konstrukcji.
+
+**Wiersz rusza się jak sztywna bryła.** Pierwsza wersja wpuszczała nową kolumnę tam, gdzie
+wyląduje — i to był błąd, który widać było dopiero na arkuszu: `PAUZA` pojawiała się dokładnie
+w miejscu, przez które `PRACA` właśnie przejeżdżała, czyli dwie półprzezroczyste liczby na tych
+samych pikselach. Element istniejący tylko po jednej stronie wjeżdża więc **zza krawędzi wiodącej**,
+przesunięty o dokładnie tyle, ile przejeżdżają kolumny przeżywające; pigułka go po drodze
+przycina. Do tego odejścia kończą się, zanim zaczną się przyjścia (`handover = 0.45`), więc
+zatłoczony środek przejścia trzyma jeden czytelny układ zamiast dwóch bladych na sobie.
+Pilnuje tego `nothingPassesThroughAnythingElse`, który próbkuje cztery przejścia po dwadzieścia
+klatek i nie pozwala dwóm czytelnym kolumnom na siebie nachodzić.
+
+**Tożsamość elementu to jego etykieta.** `PRACA` przy wejściu w przerwę nie jest dwiema kolumnami
+zamieniającymi się miejscami, tylko jedną, która zmienia rangę: kurczy się z 20 na 13 pt, gubi
+wagę Medium w połowie drogi (nie ma kroju pomiędzy) i przechodzi z bursztynu w białe 0.72. Kafel
+dopasowuje się przez obecność i materializuje się w środku własnej ramki, a nie nadlatuje z rogu;
+kreski po indeksie; dwa glify dzielą jedno pudełko i wymieniają się kryciem, bo między kreską
+pauzy a stopami nie ma kształtu pośredniego.
+
+**Końce są dokładne, a nie policzone.** `a + (b - a) * 1` to w binarnej zmiennoprzecinkowej nie
+jest `b` — 0.949 plus własne dopełnienie ląduje kilka ulpów za jedynką — a pigułka w spoczynku
+o kilka ulpów obok swojego koloru to pigułka, której stan spoczynkowy jest klatką animacji.
+Interpolacja zwraca końce zamiast je liczyć, a wszystko niżej dziedziczy tę dokładność.
+
+**Jeden zegar, jeden commit na klatkę.** Animacja ramki okna przez `NSAnimationContext` (0.35 s)
+znika; `resizeToFit` jest odtąd zawsze natychmiastowe. Geometrię animuje wyłącznie `HUDController
+.tick`, który w jednej `CATransaction` z wyłączonymi niejawnymi akcjami pyta widok o rozmiar na tę
+klatkę, ustawia z niego ramkę okna i dopiero potem maluje — inaczej promień szkła gonił okno,
+które miał przycinać. Zegarem jest `NSView.displayLink(target:selector:)`: idzie za odświeżaniem
+wybranego wyświetlacza (pigułkę przeciąga się między 120 Hz a 60 Hz), zasypia razem z ekranem
+i woła na main, więc nie potrzebuje `nonisolated(unsafe)`, którego w tym repozytorium nie ma ani
+jednego. `HUDTransition.Schedule` to sama arytmetyka, bez zegara i bez widoku — postęp jest funkcją
+czasu, nie liczby klatek, więc zgubiona klatka skraca animację, zamiast ją rozciągać.
+
+**Pigułka musi wylądować w stanie końcowym także wtedy, gdy nie przyjdzie ani jedna klatka.**
+Trzy niezależne gwarancje: `retarget` zapisuje model docelowy natychmiast, więc VoiceOver, nagłówek
+menu i `fittingSize` są poprawne od t = 0; jednorazowy watchdog na `duration + 0.2 s`; `onFinish`
+woła się dokładnie raz na każde `begin`, każdą ścieżką wyjścia, i bezwarunkowo osadza treść oraz
+ramkę. `begin` rozbraja poprzedni zegar **bez** kończenia go — re-target to kontynuacja, a osadzenie
+w tym miejscu przyciągnęłoby pigułkę do stanu, do którego już nie zmierza.
+
+**Kto włada ramką okna.** Jedno naraz, przez `FrameOwner`: wjazd/wyjazd, przejście treści albo
+przeciąganie. Fade i slide władają wyłącznie kryciem i pozycją okna, przejście wyłącznie geometrią
+i rysowaniem, więc mogą się nakładać — i przy 1.2-sekundowym fade będą. Zmiana treści, która
+przyjdzie w trakcie wjazdu albo przeciągania, jest stosowana natychmiast: pod 60 % krycia i tak
+nikt rozjeżdżania nie zobaczy, a okno animujące się spod kursora jest po prostu błędem.
+`hudPanelDidEndDrag` czyta `panel.frame`, żeby wyliczyć kotwicę, więc slide w locie zapisałby
+pozycję dwanaście punktów obok — stąd `transition.cancel()` na początku przeciągania.
+
+**Nie animuje się: sekundowe tyknięcie i suwak rozmiaru.** Tyknięcie jest po tej zmianie *tańsze*
+niż było — `Layout` zależy od modelu dokładnie przez zbiór, który pokrywa `metricsDiffer`, więc
+cache ramek przeżywa tyknięcie i nie mierzy się już żadnego napisu. Pilnuje tego
+`aTickCannotMoveAnything`, przypięty na poziomie czystych wartości: test asertujący „nie wywołano
+AppKit" testowałby AppKit. Zmiana `Settings.fontSize` osadza się natychmiast, bo suwak lagujący za
+własnym uchwytem czyta się jak zepsuty, a to jedyny przypadek, w którym promień rogu i wszystkie
+wypieczone glify zmieniają się naraz.
+
+**Koszt tekstu w ruchu.** Rozmiary pisma między końcami są kwantowane do 0.5 pt (Core Text
+cache'uje glify po `(krój, rozmiar)`, więc ułamkowy rozmiar inny w każdej klatce to stuprocentowe
+chybienie na każdym glifie); kwantyzacja siedzi wewnątrz czystej funkcji, czyli jest częścią
+kontraktu, a nie sztuczką warstwy rysującej. Kolor tekstu interpoluje się za darmo, bo Core Text
+cache'uje pokrycie glifu, a nie skomponowane piksele. Ikona jest odwrotnym przypadkiem: cache jest
+kluczowany `(nazwa, bok, kolor)`, więc tint nie interpoluje się nigdy — dwa glify wypiekane raz
+i przenikające kryciem to dwa wpisy, które aplikacja i tak by wypiekła dla dwóch stanów
+spoczynkowych. Cache jest teraz kluczowany `HUDColor`, a nie `NSColor`, bo dwa `NSColor`
+nazywające ten sam bursztyn haszują się różnie, gdy przyszły z różnych przestrzeni barw.
+
+**Pokazywanie i chowanie: fade plus slide o kierunku z najbliższej krawędzi.** Dwupunktowy dryf
+odpada. Kierunek liczy `HUDPlacement.entryOffset` z rozwiązanej ramki, nie z kotwicy — `clamp` potrafi ruszyć ramkę już po tym, jak kotwica powiedziała swoje,
+a pigułka przeciągnięta w dowolne miejsce zasługuje na to samo traktowanie co ta stojąca
+w nazwanym rogu.
+
+**`animator().setFrameOrigin(_:)` nie animuje niczego i nie mówi o tym ani słowa.** `frame` jest
+animowalną właściwością `NSWindow`, `frameOrigin` nie jest — proxy po cichu połyka wywołanie,
+zostawiając okno na pozycji startowej do chwili, aż coś innego ustawi ramkę. Zmierzone, nie
+zgadnięte: przez proxy `setFrameOrigin` trzymało y na 412 przez cały czas trwania animacji, a
+`setFrame` przeprowadziło je 412 → 400. Dwupunktowy dryf z §11 szedł tą samą drogą, czyli nigdy nie
+zadziałał — przy dwóch punktach po prostu nie było jak tego zobaczyć. Wszystkie animacje pozycji
+okna idą odtąd przez `setFrame(_:display:)`.
+
+**Dystans to jedna długość pigułki, a nie odstęp spoczynkowy.** Pierwsze podejście przesuwało
+o dwanaście punktów i to był błąd wart zapamiętania: **w dwunastu punktach nie ma miejsca, z
+którego oko odczytałoby krzywą.** Ease-out istnieje wyłącznie jako *zmiana* prędkości, a zmiana
+prędkości potrzebuje drogi; dwanaście punktów jest nie do odróżnienia od skoku, od ruchu liniowego
+i od braku ruchu — i dokładnie tak zostało zgłoszone. Wysokość pigułki to jedyny jej wymiar, który
+nie zmienia się w żadnym stanie, więc „jedna długość ciała" jest jednostką, którą ten projekt już
+ma. Próg bliskości krawędzi to ta sama liczba: jeśli jesteś dość blisko krawędzi, żeby z niej
+przyjść, mieścisz się w dystansie, który na dojście pokonujesz.
+
+**Krzywe są jawne, bo nazwane są za słabe.** Wejście decelerates `(0, 0, 0.2, 1)`, wyjście
+accelerates `(0.4, 0, 1, 1)` — standardowy odczyt czegoś, co przybywa, kontra czegoś, co zostaje
+odprawione. Nazwany `.easeOut` to `(0, 0, 0.58, 1)`: zmierzone przez 0.6 s daje 28 % drogi
+w pierwszej szóstej czasu, wobec 48 % dla tej krzywej, a różnica między tymi dwiema liczbami to
+różnica między ruchem, który ma kształt, a ruchem czytanym jako liniowy.
+
+**Wolny fade z §11 zostaje odwrócony: jedna długość, jedna krzywa, jedna grupa animacji.** Tamta
+decyzja dawała fade'owi 1.2 s, żeby pigułka „materializowała się, zamiast przybywać", a slide'owi
+własną, krótszą krzywą. W użyciu czytało się to jako **dwa zdarzenia zamiast jednego**: na wejściu
+pigułka kończyła ruch i dalej jaśniała w bezruchu, a na wyjściu przesuwała się, zatrzymywała i
+dopiero potem gasła do końca. Ruch, którego części kończą się w różnych momentach, nie ma jednego
+gestu do odczytania — i został zgłoszony, słusznie, jako drętwy.
+
+Zostaje **200 ms**, jedna krzywa i **jedna `NSAnimationContext.runAnimationGroup` na obie
+właściwości**, więc krycie i pozycja mają ten sam start, tę samą długość i to samo tempo. Zmierzone
+na przebiegu wejścia: 0.46/0.45, 0.69/0.69, 0.85/0.84, 0.97/0.96 — slide i fade rozjeżdżają się
+najwyżej o jeden punkt procentowy i lądują razem. Intencję §11 obsługuje to lepiej niż długi fade:
+pigułka przestaje prosić o uwagę dlatego, że jest **krótka**, a nie dlatego, że jest powolna.
+Ścieżka Reduce Motion idzie tą samą długością, tylko bez przesunięcia.
+
+Reguły są trzy. **Jedna oś, nigdy dwie**: wejście po przekątnej to inny rodzaj ruchu — rozdawana
+karta — i podwaja drogę, którą oko musi wchłonąć. **Remis rozstrzyga pion**, bo domyślne ułożenie
+to róg z równymi odstępami na obu osiach, czyli remis jest przypadkiem typowym; pion jest na tej
+platformie idiomem OSD, a poziom to oś, wzdłuż której pigułka rośnie, więc rezerwacja go dla
+resize'ów trzyma oba ruchy rozróżnialnymi. **Dalej niż 48 pt od każdej krawędzi — sam fade**, bo
+nie ma wtedy krawędzi, z której można by przyjść. `.centre` nie jest przypadkiem szczególnym i to
+jest sedno: `centre` mówi, w którą stronę pigułka **rośnie**, a nie w którą się rusza — wyśrodkowana
+poziomo, ale zaparkowana u góry, ma dwanaście punktów odstępu i zjeżdża w dół; wyśrodkowana na obu
+osiach ma odstępy w setkach punktów i tylko się wypala. Oba wychodzą z geometrii, bez gałęzi.
+
+**Reduce Motion i `reduceEffects` gaszą jedno i drugie** — ruch jest efektem — zostawiając fade na
+0.4 s / 0.3 s i zero przesunięcia.
+
+Doszły: `HUDRenderState` (z `HUDColor` i `HUDEasing`), `HUDTransition` (z `Schedule`),
+`HUDPlacement.entryOffset`, `HUDContentView.renderState(for:)`, `.retarget(_:)`, `.advance(to:)`,
+`.settle()`, `.adopt(_:)`, `.currentSize`, `.currentCornerRadius`, `.lastChangeMovedScale` oraz
+dwa zestawy testów. Przestały istnieć: `HUDContentView.update(_:)` i animowany wariant
+`HUDController.resizeToFit(animated:)`. `make hud-preview` rysuje trzecie pasmo — pięć klatek
+przejścia `PRACA → PAUZA` przepuszczonych przez tę samą czystą funkcję, którą aplikacja woła
+sześćdziesiąt razy na sekundę.
