@@ -8,10 +8,16 @@ import Foundation
 /// consistency is the point — the old pill said "today" after one number, "sat"
 /// after another and nothing at all after the one that mattered most.
 ///
-/// Localised from the start even though only Polish is filled in: the labels
-/// are the first strings in this app a second language would need, and
-/// `defaultValue` means a build with no catalogue entry — the preview tool, a
-/// test — still renders the real words.
+/// Localised from the start, which is what made the catalogue cheap when it
+/// finally arrived: these are the first strings a second language needs, and
+/// they are now in nineteen. `defaultValue` still carries the Polish, so a
+/// build with no bundle at all — the preview tool, a test — renders the real
+/// words.
+///
+/// The four labels double as column identities in `HUDRenderState`, so no two
+/// of them may be the same word. That is a constraint on every translation,
+/// not just this one: several languages want one word for both `PRZERWA` and
+/// `PAUZA`, and `LocalizationCatalogueTests` refuses them.
 enum HUDStrings {
     static let work = String(localized: "hud.label.work", defaultValue: "PRACA",
                              comment: "HUD column label: the running work session")

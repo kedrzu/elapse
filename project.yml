@@ -5,8 +5,30 @@ options:
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
-  developmentLanguage: en
+  developmentLanguage: pl
   groupSortPosition: top
+  # Every language in Resources/Localizable.xcstrings. Xcode only compiles
+  # a catalogue's localisation into the bundle if its region is known here.
+  knownRegions:
+    - pl
+    - ar
+    - cs
+    - de
+    - en
+    - es
+    - fr
+    - hi
+    - it
+    - ja
+    - ko
+    - nl
+    - pt-BR
+    - ru
+    - sv
+    - tr
+    - uk
+    - zh-Hans
+    - zh-Hant
 
 settings:
   base:

@@ -2,10 +2,13 @@ import Foundation
 
 /// The words the Settings window uses.
 ///
-/// Same idiom as `HUDStrings`: Polish in `defaultValue`, stable keys for a
-/// catalogue that does not exist yet. The window was the last English surface
-/// in the app — `docs/spec.md` called that out and deferred it, and this is
-/// that deferred work.
+/// Same idiom as `HUDStrings`: Polish in `defaultValue`, stable keys, and the
+/// translations alongside them in `Resources/Localizable.xcstrings`. The
+/// descriptions are the longest strings in the app and the ones a translator
+/// has the most room to get wrong, which is the price of pairing every switch
+/// with a sentence. The window was the last English surface in the app —
+/// `docs/spec.md` called that out and deferred it, and this is that deferred
+/// work.
 ///
 /// Every option is a `Row`, which is a title *and* a sentence. Pairing them in
 /// the type rather than at the call site is the whole point: a settings screen

@@ -796,3 +796,49 @@ bo najechać można tylko na pigułkę, która i tak jest na ekranie. Do tego `h
 hover z zerową karencją, zanim cokolwiek zacznie animować: trzysekundowa karencja rozpoczęta w
 połowie znikania jest dla najbliższego ticku poleceniem „pokaż” i pigułka wraca w chwili, w której
 skończyła wychodzić.
+
+## 19. Dziewiętnaście języków z jednego katalogu (2026-09-21)
+
+Wszystkie napisy szły przez `String(localized:defaultValue:comment:)` od pierwszego dnia —
+`HUDStrings`, `MenuBarStrings`, `SettingsStrings`, jeden komunikat w `LoginItem`. Brakowało
+dokładnie jednej rzeczy: katalogu. `Resources/Localizable.xcstrings` dokłada 48 kluczy w
+osiemnastu językach obok polskiego: angielski, niemiecki, francuski, hiszpański, włoski,
+portugalski (Brazylia), niderlandzki, szwedzki, czeski, ukraiński, rosyjski, turecki, arabski,
+hindi, japoński, koreański i chiński w obu pismach.
+
+**Językiem źródłowym jest polski, nie angielski.** `developmentLanguage` i
+`CFBundleDevelopmentRegion` mówiły „en", a w `defaultValue` stały polskie zdania — czyli bundle
+deklarował angielski i wydawał polszczyznę. To nie jest kosmetyka: język rozwojowy to ten, na który
+system spada, gdy użytkownik nie mówi żadnym z listy. Zadeklarowany fałszywie, nie zmieniał wyniku
+(polski leciał tak czy owak), ale zmieniał go z zamierzonego w przypadkowy. Teraz jedno i drugie
+mówi `pl`, a `pl.lproj` w bundlu niesie te same słowa co `defaultValue`.
+
+**`knownRegions` w `project.yml`, bo katalog sam nie wystarcza.** Xcode kompiluje z `.xcstrings`
+tylko te lokalizacje, których region zna projekt — język dopisany do katalogu i niedopisany tam
+znika po cichu na etapie budowania i nie ma po nim śladu ani w błędach, ani w bundlu. Po `make
+build` w `Elapse.app/Contents/Resources` leży dziewiętnaście katalogów `.lproj`; to jest jedyny
+dowód, że coś rzeczywiście dojechało.
+
+**Cztery etykiety pigułki to tożsamości kolumn, nie tylko słowa.** `HUDContentView.Column.label`
+jest tym, po czym `HUDRenderState.interpolated` poznaje, że kolumna „ta sama" po obu stronach
+przejścia. Dwie etykiety o tej samej treści to dwie kolumny nie do rozróżnienia w animacji — a
+niemiecki, włoski czy francuski chcą jednego słowa i na `PRZERWA`, i na `PAUZA`. Stąd `PAUSE` obok
+`STOPP`, `PAUSA` obok `SOSPESO`, `PAUSE` obok `ARRÊT`. To nie jest kwestia gustu tłumacza i nie
+wolno jej zostawić jego uznaniu, więc pilnuje tego test.
+
+**Czego nie tłumaczymy.** Nazwy „Elapse" — jest ta sama wszędzie. Sufiksów `h` i `m` w
+`TimeFormatter`: wchodzą w `widthTemplate`, czyli w szerokość, na której trzyma się zakotwiczenie
+licznika, a szersza jednostka ruszyłaby tę jedną liczbę, która ma stać nieruchomo. Ścieżki
+`/Applications` i polecenia `make install` — to nie są zdania, tylko rzeczy do wpisania.
+
+**`LocalizationCatalogueTests` czyta bundle, nie źródło.** Skompilowane `Localizable.strings`
+wyjęte z `.lproj`, a nie `.xcstrings` z repozytorium: katalog, który się parsuje, a nie dojeżdża do
+bundla, ma tu upaść. Czwórka niezmienników — każdy język ma dokładnie ten sam zestaw kluczy co
+źródło, żaden nie niesie pustego napisu, każdy `%@` przeżywa tłumaczenie, cztery etykiety HUD są w
+każdym języku różne. Żaden z nich nie sprawdza *treści* tłumaczenia; czy `PRACA` to lepiej `WORK`
+czy `ARBEIT`, test nie rozstrzygnie, a przypięte po jednym zdaniu na język zamieniłyby każdą
+poprawkę słowa w poprawkę testu.
+
+**Arabski działa, ale się nie odbija.** Tekst kształtuje się poprawnie — to robi CoreText — lecz
+kolumny pigułki są układane ręcznie od lewej do prawej i w RTL nie zmieniają kolejności. Okno
+Ustawień, jako SwiftUI, odbija się samo. Lustro dla pigułki to osobna robota w `HUDContentView`.
