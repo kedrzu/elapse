@@ -8,7 +8,7 @@ APP_DEBUG  := $(DD)/Build/Products/Debug/Elapse.app
 APP_REL    := $(DD)/Build/Products/Release/Elapse.app
 INSTALLED  := /Applications/Elapse.app
 
-.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview clean
+.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview settings-preview clean
 
 gen:
 	xcodegen generate
@@ -81,6 +81,20 @@ hud-preview:
 		Sources/Elapse/HUD/HUDModel.swift Tools/RenderHUDPreview.swift \
 		-o $(ICON_BIN)/RenderHUDPreview
 	./$(ICON_BIN)/RenderHUDPreview
+
+# Renders the app's own settings column, hosted rather than redrawn — the same
+# bargain as hud-preview. No titlebar: what is being judged is the column.
+settings-preview:
+	@mkdir -p $(ICON_BIN)
+	$(SWIFTC) -O -parse-as-library \
+		Sources/Elapse/Core/ActivityState.swift Sources/Elapse/HUD/TimeFormatter.swift \
+		Sources/Elapse/HUD/HUDPalette.swift Sources/Elapse/HUD/HUDFonts.swift \
+		Sources/Elapse/HUD/HUDIcons.swift Sources/Elapse/HUD/HUDPlacement.swift \
+		Sources/Elapse/Persistence/StorageLocation.swift Sources/Elapse/Persistence/Settings.swift \
+		Sources/Elapse/System/LoginItem.swift \
+		Sources/Elapse/UI/Settings/*.swift Tools/RenderSettingsPreview.swift \
+		-o $(ICON_BIN)/RenderSettingsPreview
+	./$(ICON_BIN)/RenderSettingsPreview
 
 clean:
 	rm -rf build Elapse.xcodeproj Tools/out

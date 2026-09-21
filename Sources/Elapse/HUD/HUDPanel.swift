@@ -120,9 +120,8 @@ final class HUDHostView: NSView {
         self.wrapper = wrapper
 
         let container: NSView
-        if Settings.shared.reduceEffects || NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
-            // Reduce-transparency users get a solid capsule. This is also the
-            // low-power path if Liquid Glass ever measures badly.
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
+            // Reduce-transparency users get a solid capsule.
             let plain = NSView(frame: bounds)
             plain.wantsLayer = true
             plain.layer?.backgroundColor = HUDPalette.plainBackground.cgColor

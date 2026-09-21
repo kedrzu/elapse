@@ -19,10 +19,7 @@ final class Settings {
             Key.resetAfterIdleMinutes: 5.0,
             Key.dayStartHour: 4,
             Key.showSeconds: true,
-            Key.showTodayTotal: true,
-            Key.showBreakTimer: true,
             Key.fontSize: 20.0,
-            Key.reduceEffects: false,
             Key.showMenuBarItem: true,
             Key.showMenuBarTime: true,
         ])
@@ -34,10 +31,7 @@ final class Settings {
         static let resetAfterIdleMinutes = "resetAfterIdleMinutes"
         static let dayStartHour = "dayStartHour"
         static let showSeconds = "showSeconds"
-        static let showTodayTotal = "showTodayTotal"
-        static let showBreakTimer = "showBreakTimer"
         static let fontSize = "fontSize"
-        static let reduceEffects = "reduceEffects"
         static let showMenuBarItem = "showMenuBarItem"
         static let showMenuBarTime = "showMenuBarTime"
         static let placement = "hudPlacement"
@@ -64,30 +58,9 @@ final class Settings {
         get { access(keyPath: \.showSeconds); return defaults.bool(forKey: Key.showSeconds) }
         set { withMutation(keyPath: \.showSeconds) { defaults.set(newValue, forKey: Key.showSeconds) } }
     }
-    var showTodayTotal: Bool {
-        get { access(keyPath: \.showTodayTotal); return defaults.bool(forKey: Key.showTodayTotal) }
-        set { withMutation(keyPath: \.showTodayTotal) { defaults.set(newValue, forKey: Key.showTodayTotal) } }
-    }
-    /// Whether stepping away gets a pill of its own.
-    ///
-    /// On by default, and it shows every break rather than only those that
-    /// interrupted a session long enough to have been visible — the point is to
-    /// answer "how long have I been up?", which is a question a short session
-    /// raises just as often. The cost is that the pill now appears after two
-    /// minutes of silence, including two minutes spent reading, so this is the
-    /// switch for anyone who finds that chatty.
-    var showBreakTimer: Bool {
-        get { access(keyPath: \.showBreakTimer); return defaults.bool(forKey: Key.showBreakTimer) }
-        set { withMutation(keyPath: \.showBreakTimer) { defaults.set(newValue, forKey: Key.showBreakTimer) } }
-    }
     var fontSize: Double {
         get { access(keyPath: \.fontSize); return defaults.double(forKey: Key.fontSize) }
         set { withMutation(keyPath: \.fontSize) { defaults.set(newValue, forKey: Key.fontSize) } }
-    }
-    /// Swaps Liquid Glass for a plain material. Also the low-power path.
-    var reduceEffects: Bool {
-        get { access(keyPath: \.reduceEffects); return defaults.bool(forKey: Key.reduceEffects) }
-        set { withMutation(keyPath: \.reduceEffects) { defaults.set(newValue, forKey: Key.reduceEffects) } }
     }
     var showMenuBarItem: Bool {
         get { access(keyPath: \.showMenuBarItem); return defaults.bool(forKey: Key.showMenuBarItem) }

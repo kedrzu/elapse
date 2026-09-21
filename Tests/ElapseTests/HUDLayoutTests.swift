@@ -32,7 +32,7 @@ struct HUDLayoutTests {
         snapshot.breakSeconds = breakSeconds
         snapshot.sessionBeforeBreak = before
 
-        let builder = HUDModel(scale: scale, showsTodayTotal: true)
+        let builder = HUDModel(scale: scale)
         return builder.build(snapshot, presentation: presentation, formatter: TimeFormatter())!
     }
 

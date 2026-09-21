@@ -64,7 +64,6 @@ final class AppEnvironment {
                                 restoring: restored?.counters,
                                 sessionStartedWall: restored?.sessionStartedWall)
 
-        engine.showsBreakTimer = settings.showBreakTimer
         engine.displayGranularity = settings.showSeconds ? 1 : 60
 
         hud = HUDController(settings: settings)
@@ -233,14 +232,16 @@ final class AppEnvironment {
     }
 
     private func settingsChanged() {
-        engine.showsBreakTimer = settings.showBreakTimer
         engine.displayGranularity = settings.showSeconds ? 1 : 60
         engine.thresholds = settings.thresholds
         scheduler.reschedule()
         menuBar.setShowsTime(settings.showMenuBarTime)
         menuBar.setVisible(settings.showMenuBarItem)
         menuBar.apply(engine.snapshot)
-        hud.refreshMaterial()
+        // No `refreshMaterial()` here any more. Nothing in this window can
+        // change what the pill is made of — that is the system's Reduce
+        // Transparency setting alone, and `HUDController` rebuilds on its
+        // notification by itself.
         hud.apply(engine.snapshot, formatter: settings.timeFormatter)
     }
 }

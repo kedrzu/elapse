@@ -42,7 +42,9 @@ enum LoginItem {
     enum LoginItemError: LocalizedError {
         case notInstalled
         var errorDescription: String? {
-            "Elapse must live in /Applications before it can launch at login. Run `make install`."
+            String(localized: "loginItem.error.notInstalled",
+                   defaultValue: "Elapse musi leżeć w /Applications, żeby startować przy logowaniu. Uruchom make install.",
+                   comment: "Shown in Settings when Launch at login is switched on from a build outside /Applications")
         }
     }
 }

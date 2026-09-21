@@ -749,17 +749,4 @@ struct ActivityEngineTests {
         #expect(h.presentation == .hidden)
         #expect(h.counters.breaksToday == 0)
     }
-
-    /// Switched off, the break is still counted — only the pill is suppressed.
-    @Test("Switching the break timer off restores the old silence")
-    func theBreakTimerCanBeSwitchedOff() {
-        let h = Harness()
-        h.engine.showsBreakTimer = false
-        h.work(600)
-        h.step(300, idleAfter: 300)
-
-        #expect(h.presentation == .hidden)
-        #expect(h.snapshot.breakSeconds == 0)
-        #expect(h.counters.breaksToday == 1)
-    }
 }

@@ -203,10 +203,10 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     /// `onChange` may not fire for minutes.
     private func refresh() { apply(lastSnapshot, formatter: lastFormatter) }
 
-    /// The composition, wired to the two settings.
+    /// The composition. One setting reaches it: everything in the pill is a
+    /// ratio of the counter's size.
     private var builder: HUDModel {
-        HUDModel(scale: CGFloat(settings.fontSize),
-                 showsTodayTotal: settings.showTodayTotal)
+        HUDModel(scale: CGFloat(settings.fontSize))
     }
 
     private func render(_ model: HUDContentView.Model) {
@@ -238,7 +238,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     }
 
     private var prefersReducedMotion: Bool {
-        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || settings.reduceEffects
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
     /// One tick, one commit: the size the content will be drawn at and the size

@@ -60,7 +60,7 @@ func pill(_ state: HUDRenderState) -> NSImage {
 @MainActor
 func states() -> [(String, HUDRenderState)] {
     let formatter = TimeFormatter()
-    let builder = HUDModel(scale: previewScale, showsTodayTotal: true)
+    let builder = HUDModel(scale: previewScale)
 
     func snapshot(session: TimeInterval = 0,
                   today: TimeInterval = 14820,
@@ -101,7 +101,7 @@ func states() -> [(String, HUDRenderState)] {
 @MainActor
 func transitionStrip() -> [(String, HUDRenderState)] {
     let formatter = TimeFormatter()
-    let builder = HUDModel(scale: previewScale, showsTodayTotal: true)
+    let builder = HUDModel(scale: previewScale)
 
     var working = EngineSnapshot()
     working.continuousWorkSeconds = 3133

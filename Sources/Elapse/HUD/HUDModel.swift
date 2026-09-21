@@ -60,7 +60,6 @@ struct HUDModel {
 
     /// What every metric scales from — `Settings.fontSize`.
     var scale: CGFloat
-    var showsTodayTotal: Bool
 
     /// `nil` when there is nothing to draw, which the caller reads as "leave
     /// whatever is on screen alone while it fades".
@@ -131,8 +130,7 @@ struct HUDModel {
     private func appendToday(_ columns: inout [HUDContentView.Column],
                              snapshot: EngineSnapshot,
                              formatter: TimeFormatter) {
-        guard showsTodayTotal,
-              let today = formatter.today(snapshot.todayActiveSeconds) else { return }
+        guard let today = formatter.today(snapshot.todayActiveSeconds) else { return }
         columns.append(HUDContentView.Column(
             label: HUDStrings.today,
             value: today,

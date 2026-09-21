@@ -18,13 +18,30 @@ final class SettingsWindowController: NSWindowController {
 
     init(settings: Settings) {
         self.settings = settings
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 520),
+        // Idempotent, and cheap: `HUDFonts.register` keeps a set of what it has
+        // already handed the font manager. `AppEnvironment` has always called
+        // this at launch, but this window is now the second place in the app
+        // that draws in JetBrains Mono and it should not depend on the order.
+        HUDFonts.registerBundled()
+
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0,
+                                                  width: SettingsMetrics.windowWidth,
+                                                  height: SettingsMetrics.windowHeight),
                               styleMask: [.titled, .closable],
                               backing: .buffered,
                               defer: false)
-        window.title = "Elapse Settings"
+        // Set even though the chrome does not draw it: the Window menu and
+        // VoiceOver's window rotor both read this string.
+        window.title = SettingsStrings.windowTitle
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isMovableByWindowBackground = true
+        window.backgroundColor = HUDPalette.plainBackground
+        // Pinned dark for the same reason `HUDPanel` is: this is the pill's own
+        // surface at a larger size, and half of what it configures is drawn in
+        // the pill's colours. A Light-mode copy would be a second design.
+        window.appearance = NSAppearance(named: .darkAqua)
         window.isReleasedWhenClosed = false
-        window.center()
         super.init(window: window)
         window.delegate = self
 
@@ -32,6 +49,15 @@ final class SettingsWindowController: NSWindowController {
                                 onChange: { [weak self] in self?.onSettingsChanged?() },
                                 onResetPosition: { [weak self] in self?.onResetPosition?() })
         window.contentView = NSHostingView(rootView: view)
+
+        // Sized here rather than from the hosting view's own measurement: a
+        // `ScrollView` reports a near-zero ideal height and the window would
+        // open as a sliver. Clamped to the screen, because the full column does
+        // not fit under the menu bar of a 13-inch laptop.
+        let available = (NSScreen.main?.visibleFrame.height ?? 900) - 80
+        window.setContentSize(NSSize(width: SettingsMetrics.windowWidth,
+                                     height: min(SettingsMetrics.windowHeight, available)))
+        window.center()
     }
 
     required init?(coder: NSCoder) { fatalError("not used") }
@@ -56,120 +82,5 @@ extension SettingsWindowController: NSWindowDelegate {
     /// close and pairs with every `present()`.
     func windowWillClose(_ notification: Notification) {
         onVisibilityChanged?(false)
-    }
-}
-
-private struct SettingsView: View {
-
-    @Bindable var settings: Settings
-    var onChange: () -> Void
-    var onResetPosition: () -> Void
-
-    @State private var loginItemError: String?
-    @State private var launchAtLogin = LoginItem.isEnabled
-
-    var body: some View {
-        Form {
-            Section("Timing") {
-                minutesRow("Show reminder after", value: $settings.showHUDAfterMinutes,
-                           range: 5...180, step: 5)
-                minutesRow("Pause counting after idle", value: $settings.pauseAfterIdleMinutes,
-                           range: 0.5...15, step: 0.5)
-                minutesRow("Reset session after idle", value: $settings.resetAfterIdleMinutes,
-                           range: 1...60, step: 1)
-                Picker("Day starts at", selection: $settings.dayStartHour) {
-                    ForEach(0..<12) { hour in
-                        Text(String(format: "%02d:00", hour)).tag(hour)
-                    }
-                }
-                .help("The daily total rolls over at this hour. 4am, so a session that runs past midnight is not zeroed mid-work.")
-            }
-
-            Section("Appearance") {
-                Toggle("Show seconds", isOn: $settings.showSeconds)
-                    .help("The session and break counters read as clocks — 52:13, then 1:22:05. Off drops to whole minutes.")
-                Toggle("Show today's total", isOn: $settings.showTodayTotal)
-                Toggle("Show break timer", isOn: $settings.showBreakTimer)
-                    .help("Counts your break while you are away. It appears once the session counter freezes, so a long spell of reading brings it up too.")
-                Slider(value: $settings.fontSize, in: 12...28, step: 1) {
-                    Text("Text size")
-                } minimumValueLabel: {
-                    Text("12").font(.caption)
-                } maximumValueLabel: {
-                    Text("28").font(.caption)
-                }
-                .help("The size of the session counter. Everything else in the HUD \u{2014} the status tile, the labels, the daily total \u{2014} is a ratio of it.")
-                Toggle("Reduce effects", isOn: $settings.reduceEffects)
-                    .help("Replaces the glass with a plain capsule. Also the lower-power option.")
-                Button("Reset HUD position", action: onResetPosition)
-            }
-
-            Section("General") {
-                Toggle("Show menu bar item", isOn: $settings.showMenuBarItem)
-                    .help("A handle for reaching these settings, and the session counter.")
-                Toggle("Show time in menu bar", isOn: $settings.showMenuBarTime)
-                    .disabled(!settings.showMenuBarItem)
-                    .help("Minutes only, never seconds: the menu bar is the one strip of screen the eye keeps returning to. Clicking the icon raises the HUD, which carries both numbers.")
-                Toggle("Launch at login", isOn: $launchAtLogin)
-                    .onChange(of: launchAtLogin) { _, enabled in
-                        do {
-                            try LoginItem.setEnabled(enabled)
-                            loginItemError = nil
-                        } catch {
-                            loginItemError = error.localizedDescription
-                            launchAtLogin = LoginItem.isEnabled
-                        }
-                    }
-                    .disabled(!LoginItem.isInstalledInApplications)
-
-                if !LoginItem.isInstalledInApplications {
-                    Text("Move Elapse to /Applications first — `make install`.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                if LoginItem.needsApproval {
-                    HStack {
-                        Text("Login item needs approval.")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Button("Open Login Items", action: LoginItem.openSystemSettings)
-                            .buttonStyle(.link)
-                    }
-                }
-                if let loginItemError {
-                    Text(loginItemError).font(.caption).foregroundStyle(.red)
-                }
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 440)
-        .onChange(of: settings.showHUDAfterMinutes) { _, _ in onChange() }
-        .onChange(of: settings.pauseAfterIdleMinutes) { _, _ in onChange() }
-        .onChange(of: settings.resetAfterIdleMinutes) { _, _ in onChange() }
-        .onChange(of: settings.dayStartHour) { _, _ in onChange() }
-        .onChange(of: settings.reduceEffects) { _, _ in onChange() }
-        .onChange(of: settings.showMenuBarItem) { _, _ in onChange() }
-        .onChange(of: settings.showMenuBarTime) { _, _ in onChange() }
-        .onChange(of: settings.fontSize) { _, _ in onChange() }
-        .onChange(of: settings.showSeconds) { _, _ in onChange() }
-        .onChange(of: settings.showTodayTotal) { _, _ in onChange() }
-        .onChange(of: settings.showBreakTimer) { _, _ in onChange() }
-    }
-
-    private func minutesRow(_ title: String, value: Binding<Double>,
-                            range: ClosedRange<Double>, step: Double) -> some View {
-        HStack {
-            Text(title)
-            Spacer()
-            Stepper(value: value, in: range, step: step) {
-                Text(format(value.wrappedValue))
-                    .monospacedDigit()
-                    .frame(minWidth: 62, alignment: .trailing)
-            }
-        }
-    }
-
-    private func format(_ minutes: Double) -> String {
-        minutes < 1 ? "\(Int(minutes * 60)) s"
-                    : (minutes == minutes.rounded() ? "\(Int(minutes)) min"
-                                                    : String(format: "%.1f min", minutes))
     }
 }

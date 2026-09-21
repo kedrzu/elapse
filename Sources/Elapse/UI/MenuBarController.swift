@@ -1,6 +1,20 @@
 import AppKit
 import CoreText
 
+/// The three words in the menu, in the same idiom as `HUDStrings`.
+///
+/// Localised because this menu is the door to the Settings window, and an
+/// English "Settings…" opening a Polish window is a seam the user meets before
+/// anything else.
+enum MenuBarStrings {
+    static let settings = String(localized: "menu.settings", defaultValue: "Ustawienia…",
+                                 comment: "Menu bar item: open the Settings window")
+    static let resetSession = String(localized: "menu.resetSession", defaultValue: "Zacznij sesję od nowa",
+                                     comment: "Menu bar item: zero the running session counter")
+    static let quit = String(localized: "menu.quit", defaultValue: "Zakończ Elapse",
+                             comment: "Menu bar item: quit the app")
+}
+
 /// A handle that also carries a number.
 ///
 /// The menu bar item exists first so Settings can be reached even while the HUD
@@ -133,12 +147,12 @@ final class MenuBarController: NSObject {
         menu.delegate = self
         // Actions only. The numbers live on the pill, which opening this menu
         // raises for as long as it is up.
-        menu.addItem(withTitle: "Settings…", action: #selector(settings), keyEquivalent: ",")
+        menu.addItem(withTitle: MenuBarStrings.settings, action: #selector(settings), keyEquivalent: ",")
             .target = self
-        menu.addItem(withTitle: "Reset Session", action: #selector(resetSession), keyEquivalent: "")
+        menu.addItem(withTitle: MenuBarStrings.resetSession, action: #selector(resetSession), keyEquivalent: "")
             .target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Elapse", action: #selector(quit), keyEquivalent: "q")
+        menu.addItem(withTitle: MenuBarStrings.quit, action: #selector(quit), keyEquivalent: "q")
             .target = self
         return menu
     }

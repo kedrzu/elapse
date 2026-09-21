@@ -118,10 +118,6 @@ final class ActivityEngine {
     /// screen is demonstrably on.
     private var screenIsOff: Bool { !absenceReasons.isEmpty }
 
-    /// Whether breaks get a pill of their own. Off restores the behaviour of
-    /// showing nothing but the session.
-    var showsBreakTimer = true { didSet { publish() } }
-
     /// The finest unit the HUD is currently showing, in seconds: 1 when the user
     /// wants seconds, 60 when they do not. The break counter is the only readout
     /// whose cadence nothing else already pins, which is the whole reason the
@@ -663,7 +659,7 @@ final class ActivityEngine {
         var interrupted: TimeInterval = 0
         let presentation: HUDPresentation
 
-        if showsBreakTimer, let since = breakSince {
+        if let since = breakSince {
             if resuming {
                 // Back at work, and the pill says so in the same breath: word,
                 // glyph and number all return to the session that was never
