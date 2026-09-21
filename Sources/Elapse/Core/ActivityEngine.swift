@@ -87,7 +87,7 @@ final class ActivityEngine {
     //
     // A break is worth putting on screen, and the counter it would be measured
     // against is zeroed at the very instant it becomes worth putting on screen.
-    // These three values are what survives `endSessionIfAny`.
+    // These values are what survives `endSessionIfAny`.
 
     /// The last real input before the break on display, monotonic. `nil` means
     /// there is no break to show.
@@ -106,6 +106,29 @@ final class ActivityEngine {
     /// live counter for a plain pause too, and the counter itself starts growing
     /// again inside the very tick that notices the return.
     private var breakClosedSession = false
+    /// When the break on display was first published, monotonic.
+    ///
+    /// The third anchor, and the only one that measures screen time rather than
+    /// the time of an event. The linger runs from the later of two instants —
+    /// the return and the first frame — and that is the whole guarantee: a tick
+    /// arriving a minute after the user came back finds the linger already spent
+    /// in the past, and the break still gets its eight seconds, because they are
+    /// counted from the frame it appeared in.
+    ///
+    /// *Published*, not *painted*: `HUDController`'s `hiddenUntilNextSession`
+    /// latch can still swallow it, and `Core` has no business knowing that latch
+    /// exists. A deliberate approximation — the latch is the user asking in as
+    /// many words to be left alone, and that request outranks the guarantee.
+    private var breakShownAt: Double?
+    /// Whether the pill had said anything about this break before the user came
+    /// back.
+    ///
+    /// Frozen at the moment of return rather than derived from `breakShownAt`,
+    /// which keeps moving: a break discovered *after* the fact acquires a first
+    /// frame one tick later, and a predicate reading the anchor directly would
+    /// flip from "nobody saw it" to "it was on screen all along" between two
+    /// frames — turning the pause pill into the work pill in front of the user.
+    private var breakSeenLive = false
 
     /// A second of slack, because `now - idleSeconds()` is two clocks subtracted
     /// from one another and drifts by milliseconds between readings. Without it
@@ -196,17 +219,19 @@ final class ActivityEngine {
         // A break on screen is the one readout that moves while every counter
         // stands still, so it is settled before the absence shortcut below.
         if case .onBreak(let kind) = snapshot.presentation {
+            if let deadline = breakDisplayDeadline {
+                // Frozen at the moment of return and on its way out: the number
+                // stands still, so the only thing left to time is the deadline.
+                // `.paused` lands here too — a pause discovered after the fact
+                // is every bit as frozen as a summary.
+                return max(0.25, min(deadline - clock.nowSeconds(), 1))
+            }
             switch kind {
-            case .returned:
-                // `.returned` is now published only for a break that closed its
-                // session, so `breakLinger` is still the deadline here. A pause
-                // the user came back from presents as a session and takes the
-                // one-second cadence below.
-                let remaining = (breakEndedAt ?? 0) + thresholds.breakLinger - clock.nowSeconds()
-                return max(0.25, min(remaining, 1))
             case .paused, .away:
                 return breakTickInterval
-            case .screenOff:
+            case .screenOff, .returned:
+                // `.returned` without a deadline cannot happen: the kind is a
+                // function of `breakEndedAt`, which is what makes the deadline.
                 break                       // nobody is watching; fall through
             }
         }
@@ -324,10 +349,12 @@ final class ActivityEngine {
         counters.continuousWorkSeconds = 0
         sessionStartedWall = nil
         trimToday(by: grace)
-        // A reset by hand is not a break and must not leave a summary behind.
-        clearBreakDisplay()
         tPrev = now
         setLastInput(now - idleSource.idleSeconds(), now: now)
+        // A reset by hand is not a break and must not leave a summary behind —
+        // including one the marker above has just discovered on its way past.
+        // Hence after `setLastInput` rather than before it.
+        clearBreakDisplay()
         onSignificantChange?()
         publish()
     }
@@ -431,12 +458,40 @@ final class ActivityEngine {
         // one — and after the session ends, so `trimToday` still sees the day
         // the trimmed grace belonged to.
         tPrev = now
-        setLastInput(lNow, now: now)
+        setLastInput(lNow, now: now, credited: credit)
         addToDay(credit, windowSeconds: window)
     }
 
     /// Moves the last-input marker, keeping its wall-clock twin in step.
-    private func setLastInput(_ instant: Double, now: Double) {
+    ///
+    /// `credited` is the work this tick has already added to the counter, and it
+    /// is only ever non-zero on the path that adds any — see the recovery below.
+    private func setLastInput(_ instant: Double, now: Double,
+                              credited: TimeInterval = 0) {
+        // A silence long enough to show, discovered only now, as the marker is
+        // about to step over it. `publish()` catches every pause it can *see*;
+        // this catches the ones that began and ended between two ticks, where
+        // `advance` never reaches `endSessionIfAny` — the gap was too short to
+        // be a break — and `publish` afterwards sees nothing but a fresh input.
+        //
+        // Here rather than in `advance`, because both roads pass through here:
+        // the ordinary tick, and `resolveAbsenceIfPossible` after a screen that
+        // slept through the whole thing. It is also the last moment both ends of
+        // the silence are still in hand.
+        //
+        // Before the two assignments below, and that is load-bearing:
+        // `beginBreakDisplay` anchors itself to `lPrev` and logs `lastInputWall`,
+        // which is exactly what they are about to overwrite.
+        if breakSince == nil, instant - lPrev >= thresholds.pause {
+            // The session as it stood when the silence fell: what has been
+            // counted, less the work credited for the input that ended it.
+            // `advance` credits that before calling; `resolveAbsenceIfPossible`
+            // credits nothing and passes nothing, and its counter is still
+            // frozen at the freeze — which is already the honest answer.
+            let afterReturn = min(credited, min(thresholds.pause, max(0, now - instant)))
+            beginBreakDisplay(interrupted: max(0, counters.continuousWorkSeconds - afterReturn))
+        }
+
         lPrev = instant
         lastInputWall = wallClock.now().addingTimeInterval(-(now - instant))
         // An input after the break began is the proof that the user is back —
@@ -451,28 +506,44 @@ final class ActivityEngine {
 
     /// Starts showing a break, anchored to the last real input.
     ///
-    /// Called from two places that cannot be collapsed into one: `publish()`,
-    /// once the silence passes `pause` and the session is still alive, and
+    /// Called from three places that cannot be collapsed into one: `publish()`,
+    /// once the silence passes `pause` and the session is still alive;
     /// `endSessionIfAny`, where `lPrev` is still the pre-break input and which
-    /// is the only path a tick that arrives *after* the whole break takes.
-    private func beginBreakDisplay() {
+    /// is the only path a tick that arrives *after* the whole break takes; and
+    /// `setLastInput`, for a silence that began and ended between two ticks.
+    ///
+    /// `interrupted` is for that third caller alone. Every other one asks while
+    /// the counter is still frozen at the silence, so the live value is the
+    /// answer; a caller looking backwards has already credited the work done
+    /// *after* the silence into the same counter, which therefore no longer
+    /// describes the session the break interrupted.
+    private func beginBreakDisplay(interrupted: TimeInterval? = nil) {
         guard breakSince == nil else { return }
         breakSince = lPrev
         breakEndedAt = nil
+        breakShownAt = nil
+        breakSeenLive = false
         breakClosedSession = false
-        sessionBeforeBreak = counters.continuousWorkSeconds
+        sessionBeforeBreak = interrupted ?? counters.continuousWorkSeconds
         // `lastInputWall` is the wall twin of `lPrev`, the anchor just taken:
         // the break began at the last real input, not at the tick that noticed.
         emit(.breakStarted, at: lastInputWall)
     }
 
     /// Marks the break as over at the instant of the input that ended it, not at
-    /// the instant we noticed. A tick that arrives long after the user came back
-    /// then reports the break they actually took — and has already spent its
-    /// share of the linger, so a summary nobody can still act on never appears.
+    /// the instant we noticed, so a tick arriving long after the user came back
+    /// reports the break they actually took.
+    ///
+    /// That instant used to decide visibility as well: the linger ran from it,
+    /// so a late enough tick found the linger spent and the break went without
+    /// ever being drawn. It only measures the *break* now — how long a summary
+    /// stays worth showing is `breakRecall`, and how long it then stays is
+    /// `breakDisplayDeadline`, which counts from the frame it appeared in.
     private func endBreakDisplay(at instant: Double) {
         guard let since = breakSince, breakEndedAt == nil else { return }
         breakEndedAt = instant
+        // Asked here, once, while the answer is still true. See `breakSeenLive`.
+        breakSeenLive = breakShownAt != nil
         // Reached only from `setLastInput`, which has just moved `lastInputWall`
         // onto the wall twin of `instant` — the input that ended the break.
         emit(.breakEnded, at: lastInputWall, seconds: max(0, instant - since))
@@ -481,6 +552,8 @@ final class ActivityEngine {
     private func clearBreakDisplay() {
         breakSince = nil
         breakEndedAt = nil
+        breakShownAt = nil
+        breakSeenLive = false
         breakClosedSession = false
         sessionBeforeBreak = 0
     }
@@ -493,8 +566,40 @@ final class ActivityEngine {
     /// of the first. A silence with no session behind it — a launch onto a
     /// machine that has been idle ten minutes — closes nothing either, and there
     /// the break is the only thing there is to say.
+    private var breakWasPause: Bool {
+        !breakClosedSession && sessionBeforeBreak > 0
+    }
+
     private var breakResumedLiveSession: Bool {
-        breakEndedAt != nil && !breakClosedSession && sessionBeforeBreak > 0
+        breakEndedAt != nil && breakWasPause && breakSeenLive
+    }
+
+    /// When the break on display leaves the screen: the linger, from the later
+    /// of the return and the first frame. `nil` while the break is still running
+    /// or there is none.
+    ///
+    /// In the ordinary run the return is the later of the two — the pill stood
+    /// there through the whole break — so this is the deadline it always was.
+    private var breakDisplayDeadline: Double? {
+        guard let ended = breakEndedAt else { return nil }
+        let linger = breakResumedLiveSession ? thresholds.resumeLinger : thresholds.breakLinger
+        return max(ended, breakShownAt ?? ended) + linger
+    }
+
+    /// How long the user has demonstrably been back.
+    ///
+    /// `breakEndedAt` is the *last* input rather than the first one after the
+    /// break, so on its own it always says "a moment ago" — even for someone who
+    /// has been typing for ten minutes behind a throttled timer. For a break
+    /// that closed its session the honest measure is how long the new session
+    /// is. A pause has no new session and needs none: `advance` routes every gap
+    /// longer than `realBreak` down the break branch, so a pause discovered late
+    /// is stale by at most `realBreak - pause`.
+    private func secondsSinceReturn(at now: Double) -> TimeInterval {
+        guard let ended = breakEndedAt else { return 0 }
+        return breakClosedSession
+            ? max(now - ended, counters.continuousWorkSeconds)
+            : now - ended
     }
 
     /// The first credit a session receives is its beginning.
@@ -623,9 +728,18 @@ final class ActivityEngine {
         //
         // Read before the clear, which takes `sessionBeforeBreak` with it.
         let resuming = breakResumedLiveSession
-        let linger = resuming ? thresholds.resumeLinger : thresholds.breakLinger
-        if let ended = breakEndedAt, now - ended >= linger {
-            clearBreakDisplay()
+        if let deadline = breakDisplayDeadline {
+            if breakShownAt != nil {
+                // It has been on screen: the linger runs from the later anchor,
+                // which in the ordinary run is the return, exactly as before.
+                if now >= deadline { clearBreakDisplay() }
+            } else if secondsSinceReturn(at: now) >= thresholds.breakRecall {
+                // Never drawn, and no longer about the present: it goes without
+                // ever having appeared. The one case the guarantee gives way.
+                clearBreakDisplay()
+            }
+            // Never drawn but still current: left standing. It falls through
+            // below, takes its first frame, and the linger starts from there.
         }
 
         let state: ActivityState
@@ -679,7 +793,15 @@ final class ActivityEngine {
                 interrupted = sessionBeforeBreak
                 let kind: BreakKind
                 if breakEndedAt != nil {
-                    kind = .returned
+                    // A pause and a break leave different things behind: a break
+                    // has a session to summarise, a pause has only itself. So a
+                    // pause shown after the fact keeps its own word rather than
+                    // borrowing the break's — a pill answering BREAK to four
+                    // minutes of silence that killed nothing is the very mistake
+                    // `returningFromAPauseGoesBackToWorkAtOnce` was written
+                    // against. Reachable only when `resuming` is false, so this
+                    // is precisely the pause nobody saw.
+                    kind = breakWasPause ? .paused : .returned
                 } else if screenIsOff {
                     kind = .screenOff
                 } else if state == .realBreak {
@@ -694,6 +816,11 @@ final class ActivityEngine {
         } else {
             presentation = .hidden
         }
+
+        // Before the equality guard below: a break republished without moving
+        // the snapshot is still a break on screen, and this anchor records the
+        // first *frame*, not the first *difference*.
+        if presentation.isBreak, breakShownAt == nil { breakShownAt = now }
 
         let next = EngineSnapshot(
             state: state,

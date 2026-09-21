@@ -26,6 +26,22 @@ struct SessionEventTests {
         #expect(h.engine.sessionStartedWall == start)
     }
 
+    /// The log records what happened, not what was drawn — so a pause the app
+    /// never looked at has to leave the same pair behind as one watched live.
+    /// It used to leave nothing, which made the log quietly disagree with itself
+    /// depending on where the ticks happened to land.
+    @Test("A pause spanned by a single late tick is logged too")
+    func aPauseSpannedByOneLateTickIsLoggedToo() {
+        let h = Harness()
+        h.work(600)
+        h.step(255, idleAfter: 5)       // 250s of silence, ended 5s ago
+
+        #expect(h.events.kinds == [.sessionStarted, .breakStarted, .breakEnded])
+        // Anchored to the input the silence began at, and it ran four minutes.
+        #expect(h.events.first(.breakStarted)?.at == start.addingTimeInterval(600))
+        #expect(h.events.first(.breakEnded)?.seconds == 250)
+    }
+
     /// The break is declared first because it *happened* first: the counter
     /// freezes at two minutes of silence while the session is still alive, and
     /// only three minutes later does the silence prove to have been a break.

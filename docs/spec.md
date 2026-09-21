@@ -842,3 +842,62 @@ poprawkę słowa w poprawkę testu.
 **Arabski działa, ale się nie odbija.** Tekst kształtuje się poprawnie — to robi CoreText — lecz
 kolumny pigułki są układane ręcznie od lewej do prawej i w RTL nie zmieniają kolejności. Okno
 Ustawień, jako SwiftUI, odbija się samo. Lustro dla pigułki to osobna robota w `HUDContentView`.
+
+---
+
+## 20. Przerwa, której nikt nie odtykał (2026-09-21)
+
+**Objaw.** Sesja poniżej progu, odejście od komputera — i pigułka nie pokazuje się ani na pauzę,
+ani na przerwę. Wygląda jak reguła „przerwa wymaga wcześniej widocznej pigułki pracy". Takiej
+reguły nie ma i nigdy nie było: §11 mówi wprost, że przerwa pokazuje się **zawsze**, `publish()`
+sprawdza `breakSince` przed progiem, a test `aBreakAppearsWhenTheCounterFreezes` tego pilnuje.
+Korelacja z progiem była prawdziwa, ale przyczyna odwrotna — to nie strażnik, to **brak
+fallbacku**. Gdy `breakSince` przepadło, `publish()` spadało na `earnedPill`: przy sesji ≥ 45 min
+na `.session`, więc coś na ekranie było i usterki nie dało się zobaczyć; przy krótszej — na
+`.hidden`.
+
+**Cisza między dwoma tickami przepadała w całości.** Obsłużona była tylko cisza ≥ `realBreak`,
+przez `endSessionIfAny`. Cisza w przedziale `[pause, realBreak)`, która zaczęła się i skończyła
+między dwoma tickami, nie trafiała nigdzie: `advance` nie wywoływało `endSessionIfAny` (luka za
+krótka), a `setLastInput` zdążyło przestawić `lPrev` na input kończący, więc `publish` widziało
+już tylko świeży input. Znikała bez pigułki **i bez pary `breakStarted`/`breakEnded` w dzienniku** —
+czyli dziennik zapisywał co innego w zależności od tego, gdzie akurat wypadły ticki. Drugą drogą
+w tę samą dziurę było `resolveAbsenceIfPossible`, które mierzy `away` od `absentSince`, a nie od
+`lPrev`: ekran gasnący po minucie bezczynności oddawał pierwsze sekundy ciszy, a `suggestedInterval`
+prosił wtedy o jedno wybudzenie za pięć minut.
+
+**Naprawa siedzi w `setLastInput`, nie w `advance`.** To jedyne miejsce, przez które przechodzą
+obie drogi, i ostatni moment, w którym oba końce ciszy są jeszcze w ręku — przed przestawieniem
+`lPrev` i `lastInputWall`, w których `beginBreakDisplay` się kotwiczy. Nowy parametr `credited`
+niesie kredyt, który ten tick zdążył już dopisać do licznika: bez niego „sesja przerwana" wchłania
+pracę wykonaną *po* ciszy. `advance` go przekazuje, `resolveAbsenceIfPossible` nie ma czego —
+i właśnie dlatego jego zamrożony licznik jest już uczciwą odpowiedzią.
+
+**Linger liczy się od pierwszej klatki, nie od powrotu.** `breakEndedAt` jest kotwiczone w instancie
+realnego inputu, czyli zawsze w przeszłości, a linger biegł od niego — więc warunek gaszenia
+sprowadzał się do „bezczynność ≥ 8 s w ticku, który zauważa powrót ⇒ skasuj". Osiem sekund jest
+mniej niż kadencja ticka przy zgaszonym ekranie (sześćdziesiąt), więc projekt kasował przerwy,
+których sam nie zdążył obejrzeć — a w wersji miękkiej dawał im ułamek z ośmiu sekund, pod fade'em,
+który zajmuje jedną piątą. Trzecia kotwica, `breakShownAt`, mierzy czas **ekranu**; termin to
+`max(powrót, pierwsza klatka) + linger`. W zwykłym przebiegu późniejszy jest powrót, więc nic się
+nie zmienia.
+
+**`breakSeenLive` jest osobnym polem, a nie pytaniem o `breakShownAt`.** To nie jest ozdobnik.
+`.session` w odpowiedzi na powrót z pauzy ma sens tylko jako *ogon pojawienia się* — pigułka
+mówiła przed chwilą PAUZA. Predykat czytający znacznik wprost przewracałby się sam: pauza odkryta
+po fakcie pokazałaby PAUZA przez jedną klatkę, zdobyła znacznik i w następnej uznała, że była na
+ekranie od zawsze — przeskakując na PRACA na oczach użytkownika. Odpowiedź zapada raz, w chwili
+powrotu, kiedy jest jeszcze prawdziwa. Z tego samego powodu pauza odkryta po fakcie zachowuje
+własne słowo (`.paused`) zamiast pożyczać słowo przerwy: pigułka odpowiadająca PRZERWA na cztery
+minuty ciszy, która niczego nie zabiła, to dokładnie błąd, przeciwko któremu napisano §13.
+
+**`breakRecall` = 120 s to granica gwarancji, nie jej wyjątek.** Gwarancja brzmi „każda przerwa
+dostaje swoje sekundy", a nie „dostaje je, kiedykolwiek ją zauważymy": podsumowanie ma sens,
+dopóki powrót, który opisuje, jest ostatnią rzeczą, jaka się wydarzyła. Tę decyzję podejmowało
+dotąd `endBreakDisplay`, tyle że granicą był tam sam linger. Dwie minuty, a nie jedna, bo najgorsze
+*normalne* spóźnienie ticka to sześćdziesiąt sekund plus piętnaście leeway — granica ciaśniejsza
+zjadałaby dokładnie te przypadki, dla których powstaje. Wyłączona z `accelerated(by:)`, jak oba
+lingery i z tego samego powodu.
+
+**Próg pauzy zostaje na dwóch minutach.** Koszt opisany w §11 — pigułka zjawia się także po ciszy
+spędzonej na czytaniu — jest zaakceptowany świadomie, bo „zawsze" znaczy zawsze.

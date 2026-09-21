@@ -274,6 +274,7 @@ struct StateRecoveryTests {
         let fast = Thresholds().accelerated(by: 60)
         #expect(fast.realBreak == 5)
         #expect(fast.recoveryBreak == Thresholds().recoveryBreak)
+        #expect(fast.breakRecall == Thresholds().breakRecall)
         #expect(fast.cleanRestartWindow == Thresholds().cleanRestartWindow)
     }
 

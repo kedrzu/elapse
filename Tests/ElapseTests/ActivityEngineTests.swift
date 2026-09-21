@@ -425,6 +425,16 @@ struct ActivityEngineTests {
 
     // MARK: Scheduling
 
+    /// A pause found after the fact is as frozen as a summary: nothing on it
+    /// moves, so the only thing left to time is its exit.
+    @Test("A pause discovered after the fact asks for a tick at its deadline")
+    func aMissedPauseAsksForATickAtItsDeadline() {
+        let h = Harness()
+        h.work(600)
+        h.step(255, idleAfter: 5)
+        #expect(h.engine.suggestedInterval == 1)
+    }
+
     @Test("With nothing to show, the tick rate drops to once every fifteen seconds")
     func idleTickRateIsLazy() {
         let h = Harness()
@@ -748,5 +758,152 @@ struct ActivityEngineTests {
 
         #expect(h.presentation == .hidden)
         #expect(h.counters.breaksToday == 0)
+    }
+
+    // MARK: Breaks nobody ticked through
+
+    /// The silence lasted four minutes and the app looked at it exactly never:
+    /// one tick before it, one tick after. `advance` will not call it a break —
+    /// the gap is under the threshold — and by the time `publish` runs, the
+    /// marker has already stepped over it and sees nothing but a fresh input.
+    @Test("A pause that fell between two ticks is still shown")
+    func aPauseBetweenTwoTicksIsStillShown() {
+        let h = Harness()
+        h.work(600)
+        h.step(255, idleAfter: 5)       // 250s of silence, ended 5s ago
+
+        #expect(h.presentation == .onBreak(.paused))
+        #expect(abs(h.snapshot.breakSeconds - 250) < 1e-6)
+        // The session as it stood when the silence fell: 600 of work and the
+        // two minutes of grace behind it — the same number a pause watched live
+        // puts on screen.
+        #expect(abs(h.snapshot.sessionBeforeBreak - 720) < 1e-6)
+        #expect(abs(h.counters.continuousWorkSeconds - 725) < 1e-6)
+        #expect(h.counters.breaksToday == 0)
+    }
+
+    /// The trap in giving a break a first-frame anchor: read it directly and a
+    /// pause discovered late says PAUZA for one frame, acquires the anchor, and
+    /// in the next frame decides it was on screen all along — turning into the
+    /// work pill in front of the user. `breakSeenLive` is asked once, at the
+    /// return, while the answer is still true.
+    @Test("A pause nobody saw keeps its own word instead of flipping to work")
+    func aPauseNobodySawDoesNotFlipToWork() {
+        let h = Harness()
+        h.work(600)
+        h.step(255, idleAfter: 5)
+        #expect(h.presentation == .onBreak(.paused))
+
+        h.step(1, idleAfter: 0)
+        #expect(h.presentation == .onBreak(.paused))
+        #expect(abs(h.snapshot.breakSeconds - 250) < 1e-6)
+    }
+
+    /// Eight seconds, not the pause's four: the four exist because a pill coming
+    /// back to PRACA has nothing new to say. This one does — it is the only
+    /// mention those four minutes will ever get.
+    @Test("A pause nobody saw gets the full linger, counted from its first frame")
+    func aPauseNobodySawGetsTheFullLinger() {
+        let h = Harness()
+        h.work(600)
+        h.step(255, idleAfter: 5)
+
+        h.step(7, idleAfter: 0)
+        #expect(h.presentation == .onBreak(.paused))
+        h.step(1, idleAfter: 0)
+        #expect(h.presentation == .hidden)
+    }
+
+    /// The linger used to run from the instant of the input that ended the break
+    /// — always in the past — so a tick seven seconds late left one second of an
+    /// eight-second summary, under a fade that takes a fifth of that.
+    @Test("The summary's clock starts at its first frame, not at the return")
+    func theSummaryClockStartsAtTheFirstFrameNotAtTheReturn() {
+        let h = Harness()
+        h.work(2700)
+        h.step(400, idleAfter: 7)
+        #expect(h.presentation == .onBreak(.returned))
+
+        // Seven seconds in: the old rule would have taken it off screen here.
+        h.step(7, idleAfter: 0)
+        #expect(h.presentation == .onBreak(.returned))
+        h.step(1, idleAfter: 0)
+        #expect(h.presentation == .hidden)
+    }
+
+    /// Thirty seconds is nothing unusual — behind a dark screen the engine asks
+    /// for one wakeup a minute. Under the old rule anything past eight seconds
+    /// wiped the break before a single frame of it was published.
+    @Test("A very late tick still shows the break it almost missed")
+    func aVeryLateTickStillShowsTheBreakItAlmostMissed() {
+        let h = Harness()
+        h.work(2700)
+        h.step(400, idleAfter: 30)
+
+        #expect(h.presentation == .onBreak(.returned))
+        #expect(abs(h.snapshot.breakSeconds - 370) < 1e-6)
+        #expect(abs(h.snapshot.sessionBeforeBreak - 2700) < 1e-6)
+    }
+
+    /// The boundary of the guarantee. The user came back, typed once, and has
+    /// been quiet again for over three minutes — so the summary is no longer
+    /// about the present, and the silence happening *now* is. The break is still
+    /// booked; only the pill defers.
+    @Test("A summary staler than the silence happening now gives way to it")
+    func aStaleSummaryGivesWayToTheSilenceHappeningNow() {
+        let h = Harness()
+        h.work(2700)
+        h.step(500, idleAfter: 200)
+
+        #expect(h.presentation == .onBreak(.paused))
+        #expect(abs(h.snapshot.breakSeconds - 200) < 1e-6)
+        #expect(h.counters.breaksToday == 1)
+    }
+
+    /// The other road into the same hole, and the likelier one in daily use: a
+    /// screen that sleeps after a minute of idling, so the silence is already
+    /// under way when the counter freezes and `publish` never sees it cross the
+    /// threshold. `resolveAbsenceIfPossible` only ever called a silence a break
+    /// past `realBreak`; between the two thresholds it said nothing at all.
+    @Test("A sleep shorter than a break is still shown on the way back")
+    func aSleepShorterThanABreakIsStillShownOnReturn() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.systemSleep, true)
+        h.skip(200)                     // asleep, and nothing ticks
+        h.observe(idleAfter: 0)
+
+        #expect(h.presentation == .onBreak(.paused))
+        #expect(abs(h.snapshot.breakSeconds - 200) < 1e-6)
+        #expect(abs(h.snapshot.sessionBeforeBreak - 600) < 1e-6)
+        #expect(abs(h.counters.continuousWorkSeconds - 600) < 1e-6)
+        #expect(h.counters.breaksToday == 0)
+    }
+
+    /// And the threshold still means what it says: a screen that blinked is not
+    /// a pause, however the silence was spent.
+    @Test("A sleep below the pause threshold still shows nothing")
+    func aSleepBelowThePauseThresholdShowsNothing() {
+        let h = Harness()
+        h.work(600)
+        h.engine.setAbsence(.systemSleep, true)
+        h.skip(90)
+        h.observe(idleAfter: 0)
+
+        #expect(h.presentation == .hidden)
+        #expect(h.events.all(.breakStarted).isEmpty)
+    }
+
+    /// The pill a long session had already earned comes back when the summary
+    /// leaves, exactly as it does after a pause watched live.
+    @Test("A missed pause hands a visible session its pill back")
+    func aMissedPauseOnAVisibleSessionGivesThePillBack() {
+        let h = Harness()
+        h.work(3600)
+        h.step(255, idleAfter: 5)
+        #expect(h.presentation == .onBreak(.paused))
+
+        h.step(8, idleAfter: 0)
+        #expect(h.presentation == .session)
     }
 }

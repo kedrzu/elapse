@@ -83,6 +83,23 @@ struct Thresholds: Sendable, Equatable {
     /// only so it does not vanish in the same frame the keyboard was touched.
     /// Excluded from `accelerated(by:)` for the same reason as `breakLinger`.
     var resumeLinger: TimeInterval = 4
+    /// How long after the user came back a break is still worth showing.
+    ///
+    /// The boundary of the guarantee that every break reaches the screen. The
+    /// guarantee is *every break gets its seconds*, not *every break gets them
+    /// whenever we happen to notice it*: a summary is worth reading while the
+    /// return it describes is the last thing that happened, and a pill
+    /// announcing a break from a quarter of an hour ago is lying about the
+    /// present. That judgement was already being made — in `endBreakDisplay`,
+    /// where the boundary was the linger itself, eight seconds, which is
+    /// shorter than the tick cadence behind a dark screen and so threw away
+    /// breaks the app had simply been too lazy to look at.
+    ///
+    /// Excluded from `accelerated(by:)` for the same reason as both lingers:
+    /// human attention, not a threshold of work. Two seconds under
+    /// `ELAPSE_FAST` would make this boundary cut away precisely the behaviour
+    /// the flag exists to let you watch.
+    var breakRecall: TimeInterval = 120
     /// The hour at which the daily total rolls over. 4am, not midnight, so a
     /// session that runs past midnight does not zero the day mid-work.
     var dayStartHour: Int = 4
@@ -112,8 +129,8 @@ struct Thresholds: Sendable, Equatable {
     /// Shrinks every duration by `factor` so a full session cycle can be walked
     /// through by hand in a minute. Used by `ELAPSE_FAST=1`.
     ///
-    /// `breakLinger`, `resumeLinger`, `recoveryBreak` and `cleanRestartWindow`
-    /// are deliberately left alone — see each for why.
+    /// `breakLinger`, `resumeLinger`, `breakRecall`, `recoveryBreak` and
+    /// `cleanRestartWindow` are deliberately left alone — see each for why.
     func accelerated(by factor: Double) -> Thresholds {
         guard factor > 1 else { return self }
         var t = self
