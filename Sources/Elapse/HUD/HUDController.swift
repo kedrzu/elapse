@@ -98,7 +98,9 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     // MARK: State
 
     private let content = HUDContentView()
-    private var panel: HUDPanel!
+    /// Readable from outside so a test can take the pill off screen the way
+    /// AppKit can — behind this class's back. See `reassertIfStranded`.
+    private(set) var panel: HUDPanel!
     private var placement: HUDPlacement
     private let settings: Settings
 
@@ -193,6 +195,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
         }
 
         setPresentation(target)
+        reassertIfStranded()
     }
 
     /// Re-derive the pill from the last snapshot the engine handed over.
@@ -389,6 +392,31 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
                 self.frameOwner = .idle
             }
         })
+    }
+
+    /// Put the pill back if it is meant to be on screen and is not.
+    ///
+    /// `show` and `hide` are guarded by `isVisible`, which is what this class
+    /// last *decided*, not what the window is doing. Nothing here orders the
+    /// panel out except `hide`, and that path keeps the two in step — but
+    /// AppKit owns the window as well, and when something outside takes it off
+    /// screen the flag goes on saying "showing" for the rest of the run. Every
+    /// way back in is then disarmed by the same stale belief: the threshold has
+    /// already fired and cannot fire twice, a peek finds the presentation
+    /// unchanged, and `show` returns at its first line. Seen in use as a pill
+    /// that went missing mid-session and did not come back until the app was
+    /// relaunched — with the counters underneath it correct the whole time.
+    ///
+    /// So the window is asked rather than the flag. Deliberately without the
+    /// entrance: the pill was already supposed to be there, and sliding it in
+    /// would announce an arrival that is really a repair. Idempotent, and it
+    /// runs from `apply` at the tick rate, so a `present()` that somehow keeps
+    /// failing costs one message a second and nothing visible.
+    private func reassertIfStranded() {
+        guard isVisible, !panel.isVisible else { return }
+        panel.setFrame(placement.frame(for: content.fittingSize), display: false)
+        panel.alphaValue = displayAlpha
+        panel.present()
     }
 
     /// Menu action: stand down until the current session ends.
