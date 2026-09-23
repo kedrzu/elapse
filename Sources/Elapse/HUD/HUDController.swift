@@ -397,26 +397,97 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     /// Put the pill back if it is meant to be on screen and is not.
     ///
     /// `show` and `hide` are guarded by `isVisible`, which is what this class
-    /// last *decided*, not what the window is doing. Nothing here orders the
-    /// panel out except `hide`, and that path keeps the two in step — but
-    /// AppKit owns the window as well, and when something outside takes it off
-    /// screen the flag goes on saying "showing" for the rest of the run. Every
-    /// way back in is then disarmed by the same stale belief: the threshold has
-    /// already fired and cannot fire twice, a peek finds the presentation
-    /// unchanged, and `show` returns at its first line. Seen in use as a pill
-    /// that went missing mid-session and did not come back until the app was
-    /// relaunched — with the counters underneath it correct the whole time.
+    /// last *decided*, not what the window is doing. When the two come apart
+    /// the flag goes on saying "showing" for the rest of the run, and every way
+    /// back in is disarmed by the same stale belief: the threshold has already
+    /// fired and cannot fire twice, a peek finds the presentation unchanged,
+    /// and `show` returns at its first line. Seen in use, twice, as a pill that
+    /// went missing mid-session with the counters underneath it correct.
     ///
-    /// So the window is asked rather than the flag. Deliberately without the
-    /// entrance: the pill was already supposed to be there, and sliding it in
-    /// would announce an arrival that is really a repair. Idempotent, and it
-    /// runs from `apply` at the tick rate, so a `present()` that somehow keeps
-    /// failing costs one message a second and nothing visible.
+    /// There are two ways for them to come apart, and AppKit can only see one.
+    ///
+    /// **Ordered out behind our back.** `panel.isVisible` is false, and ordering
+    /// it front again is the whole repair.
+    ///
+    /// **Ordered in, but nowhere.** The one actually caught on the live machine.
+    /// With a single external display, the display going dark reads to macOS
+    /// as the display going away, and every Space on it is torn down and
+    /// rebuilt. A panel that was ordered out at the time — the pill between
+    /// sessions, which is most of the day — comes back belonging to no Space at
+    /// all. The next `orderFrontRegardless()` then succeeds as far as AppKit is
+    /// concerned (`isVisible` true, alpha where it was put, frame tracking the
+    /// content) while the window server draws it on none of them. So the
+    /// window server is asked, not AppKit — see `windowServerShowsPanel`.
+    ///
+    /// That window cannot be talked back onto a Space it has forgotten, so it
+    /// is replaced: a fresh panel joins every Space the way the first one did
+    /// at launch. Not on first sight, because the window server reports an
+    /// order-front a moment after AppKit does, and a pill that has just been
+    /// presented would otherwise be rebuilt on its way in.
+    ///
+    /// Deliberately without the entrance, in both cases: the pill was already
+    /// supposed to be there, and sliding it in would announce an arrival that
+    /// is really a repair.
     private func reassertIfStranded() {
-        guard isVisible, !panel.isVisible else { return }
+        guard isVisible else { strandedSince = nil; return }
+
+        if !panel.isVisible {
+            strandedSince = nil
+            restoreInPlace()
+            return
+        }
+
+        guard !windowServerShowsPanel(panel) else { strandedSince = nil; return }
+        // No display, no Space for a new window to join either: it would be
+        // born exactly as lost as the one it replaced. Wait for one to exist.
+        guard !NSScreen.screens.isEmpty else { strandedSince = nil; return }
+        guard let since = strandedSince else { strandedSince = now; return }
+        guard now - since >= strandedGrace else { return }
+
+        strandedSince = nil
+        rebuildPanel()
+        restoreInPlace()
+    }
+
+    /// How long the window server may disagree with AppKit before the panel is
+    /// written off. Comfortably longer than an order-front takes to land, and
+    /// short against a pill that is otherwise gone for the rest of the day.
+    var strandedGrace: TimeInterval = 2
+    private var strandedSince: Double?
+
+    /// Whether the window server is actually drawing the panel on the current
+    /// Space. Replaceable so a test can play the part of a window server that
+    /// has lost the pill, which no public API can bring about on purpose.
+    var windowServerShowsPanel: (NSWindow) -> Bool = { window in
+        guard window.windowNumber > 0 else { return false }
+        // The array holds raw window IDs, not objects — `CGWindowID`s smuggled
+        // through pointer-sized slots. An array of `NSNumber` is accepted
+        // without complaint and silently describes nothing.
+        var id = UnsafeRawPointer(bitPattern: UInt(window.windowNumber))
+        guard let ids = CFArrayCreate(nil, &id, 1, nil),
+              let info = CGWindowListCreateDescriptionFromArray(ids) as? [[String: Any]]
+        else { return false }
+        return info.first?[kCGWindowIsOnscreen as String] as? Bool ?? false
+    }
+
+    private func restoreInPlace() {
         panel.setFrame(placement.frame(for: content.fittingSize), display: false)
         panel.alphaValue = displayAlpha
         panel.present()
+    }
+
+    /// A new window around the same content. The content view is moved rather
+    /// than rebuilt, so the pill keeps its model and its layout, and nothing
+    /// above this class learns that the window changed.
+    private func rebuildPanel() {
+        transition.cancel()
+        let old = panel
+        old?.hudDelegate = nil
+        old?.orderOut(nil)
+        panel = HUDPanel(contentView: content)
+        panel.hudDelegate = self
+        panel.ignoresMouseEvents = !isInteractive
+        refreshMaterial()
     }
 
     /// Menu action: stand down until the current session ends.

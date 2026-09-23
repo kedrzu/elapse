@@ -72,6 +72,74 @@ struct HUDControllerTests {
         #expect(hud.panel.frame.origin == anchored.origin)
     }
 
+    /// The case caught on the live machine: AppKit is satisfied — the panel is
+    /// ordered in, `isVisible` is true — and the window server draws it on no
+    /// Space at all. Nothing short of a new window brings it back.
+    @Test("A pill the window server has lost is replaced by a new window")
+    func pillLostByTheWindowServerIsRebuilt() {
+        let hud = controller()
+        hud.strandedGrace = 0
+        hud.windowServerShowsPanel = { _ in false }
+        let lost = hud.panel!
+
+        hud.apply(session(46 * 60), formatter: TimeFormatter())
+        #expect(hud.panel === lost, "first sight is not proof: an order-front lands late")
+
+        hud.apply(session(46 * 60 + 1), formatter: TimeFormatter())
+        #expect(hud.panel !== lost)
+        #expect(hud.panel.isVisible)
+        #expect(!lost.isVisible, "the old window must not linger alongside the new one")
+    }
+
+    @Test("A disagreement shorter than the grace does not cost the window")
+    func briefDisagreementIsForgiven() {
+        let hud = controller()
+        hud.strandedGrace = 60
+        hud.apply(session(46 * 60), formatter: TimeFormatter())
+        let original = hud.panel!
+
+        var drawn = false
+        hud.windowServerShowsPanel = { _ in drawn }
+        hud.apply(session(46 * 60 + 1), formatter: TimeFormatter())
+        drawn = true
+        hud.apply(session(46 * 60 + 2), formatter: TimeFormatter())
+        drawn = false
+        hud.apply(session(46 * 60 + 3), formatter: TimeFormatter())
+
+        #expect(hud.panel === original)
+    }
+
+    @Test("A pill the window server is drawing is never rebuilt")
+    func healthyPillIsKept() {
+        let hud = controller()
+        hud.strandedGrace = 0
+        hud.windowServerShowsPanel = { _ in true }
+        hud.apply(session(46 * 60), formatter: TimeFormatter())
+        let original = hud.panel!
+
+        for second in 1...5 {
+            hud.apply(session(46 * 60 + TimeInterval(second)), formatter: TimeFormatter())
+        }
+        #expect(hud.panel === original)
+    }
+
+    @Test("A hidden pill is not the window server's business")
+    func hiddenPillIsNeverRebuilt() {
+        let hud = controller()
+        hud.strandedGrace = 0
+        hud.windowServerShowsPanel = { _ in false }
+        var quiet = EngineSnapshot()
+        quiet.presentation = .hidden
+        hud.apply(quiet, formatter: TimeFormatter())
+        let original = hud.panel!
+
+        quiet.continuousWorkSeconds = 61
+        hud.apply(quiet, formatter: TimeFormatter())
+        hud.apply(quiet, formatter: TimeFormatter())
+        #expect(hud.panel === original)
+        #expect(!hud.panel.isVisible)
+    }
+
     @Test("A pill that is meant to be hidden is left alone")
     func hiddenPillStaysOff() {
         let hud = controller()
