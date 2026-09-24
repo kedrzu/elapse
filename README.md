@@ -173,16 +173,35 @@ samego kształtu — pigułka nie może zmienić szerokości, gdy cyfry się prz
 Doba zaczyna się o 4:00, a nie o północy — inaczej sesja trwająca po północy miałaby wyzerowaną sumę
 dzienną w środku pracy.
 
-### Jak dostać się do ustawień
+### Okno: Historia i Ustawienia
 
-Dwie drogi, bo apka nie ma ikony w Docku:
+Jedno okno o zmiennym rozmiarze (domyślnie 1120 × 804, minimum 820 × 640), z paskiem bocznym
+o dwóch miejscach. Na dole paska żyje bieżąca sesja i suma dnia — okno mówi to samo, co pigułka.
+Okno pamięta rozmiar, położenie i ostatnią zakładkę. Szersze okno zmienia układ, nie skalę:
+od ok. 1080 pt karty stoją w dwóch kolumnach, poniżej w jednej i treść się przewija.
+
+**Historia** pokazuje jeden dzień: pracę, liczbę sesji, ile przekroczyło próg pigułki,
+najdłuższą, średnią i rozpiętość dnia, a pod spodem oś dnia (9–23, rozciągana, gdy dzień wyszedł
+poza te godziny). Niżej kalendarz miesiąca podbarwiony w czterech stopniach (do 2 h, 2–4 h,
+4–6 h, 6 h+), słupki tygodnia i lista sesji z przerwami między nimi. Wszystko liczone z dziennika
+zdarzeń; bieżąca sesja z silnika, na żywo. Sesja należy do dnia, w którym się zaczęła.
+
+**Ustawienia** w dwóch kolumnach: CZAS i PODGLĄD po lewej, WYGLĄD i OGÓLNE po prawej. Podgląd to
+prawdziwa pigułka (ten sam `HUDModel` i `HUDContentView`) na zastępczej tapecie — suwak rozmiaru
+ma wreszcie obok siebie to, co zmienia. Pigułka na ekranie peekuje tylko, gdy otwarta jest
+zakładka Ustawień; Historia jej nie rusza.
+
+### Jak dostać się do okna
+
+Trzy drogi, bo apka nie ma ikony w Docku:
 
 1. **ikona w menu barze** — obok glifu widać czas bieżącej sesji w minutach (`12m`, `1h23`);
    minuty, **nigdy sekundy** — pasek menu to nie miejsce na migającą cyfrę. Licznik można
-   wyłączyć w ustawieniach, ikona zostaje wtedy samym uchwytem. Samo menu niesie tylko akcje:
-   kliknięcie podnosi pigułkę, a to w niej są obie liczby,
+   wyłączyć w ustawieniach, ikona zostaje wtedy samym uchwytem. Menu ma „Historia…” i
+   „Ustawienia…” — oba otwierają to samo okno na właściwym miejscu,
 2. **prawy klik na pigułce** — razem z „ukryj do następnej sesji”, „wyzeruj sesję” i „wyzeruj
-   pozycję”. Menu trzyma pigułkę na ekranie przez cały czas, gdy jest rozwinięte.
+   pozycję”. Menu trzyma pigułkę na ekranie przez cały czas, gdy jest rozwinięte,
+3. **⌘,** — kiedy okno jest na wierzchu, zawsze prowadzi do Ustawień.
 
 ### Rzut oka ze Spotlighta
 
@@ -198,13 +217,16 @@ sesji”. Żadnego z nich nie kasuje — po czterech sekundach wszystko wraca ta
 ## Dane i prywatność
 
 Wszystko lokalnie: `~/Library/Application Support/Elapse/state.json` (liczniki),
-`~/Library/Application Support/Elapse/events.jsonl` (dziennik zdarzeń) i UserDefaults
+`~/Library/Application Support/Elapse/events/RRRR-MM-DD.jsonl` (dziennik zdarzeń, plik na dzień)
+i UserDefaults
 (ustawienia, pozycja HUD). Zero chmury, zero backendu, zero kont, zero kodu sieciowego w binarce.
 
 Żadnego keyloggingu, żadnych treści, żadnych screenshotów, żadnej aktywności per-aplikacja.
 Dziennik zawiera wyłącznie znaczniki czasu i rodzaje zdarzeń — start i koniec sesji, start i koniec
 przerwy, zmiana doby, start i zamknięcie aplikacji. Żadnych nazw aplikacji, okien ani tytułów.
-Trzymany jest przez 14 dni, potem najstarsze linie znikają przy starcie.
+Nic nie jest z niego usuwane — to jedyne źródło Historii. Każde zdarzenie trafia do pliku dnia,
+którego dotyczy (lokalna data jego znacznika czasu), więc przeszłość nie rośnie w jednym pliku,
+który trzeba czytać i przepisywać w całości.
 
 Stan zapisywany jest atomowo: co 60 s w trakcie pracy, natychmiast przy przejściach stanu
 i synchronicznie przed snem, wyłączeniem i zamknięciem. Zdarzenia dopisywane są od razu, bo to

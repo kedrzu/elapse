@@ -1,12 +1,14 @@
 import AppKit
 import CoreText
 
-/// The three words in the menu, in the same idiom as `HUDStrings`.
+/// The words in the menu, in the same idiom as `HUDStrings`.
 ///
 /// Localised because this menu is the door to the Settings window, and an
 /// English "Settings…" opening a Polish window is a seam the user meets before
 /// anything else.
 enum MenuBarStrings {
+    static let history = String(localized: "menu.history", defaultValue: "Historia…",
+                                comment: "Menu bar item: open the window on History")
     static let settings = String(localized: "menu.settings", defaultValue: "Ustawienia…",
                                  comment: "Menu bar item: open the Settings window")
     static let resetSession = String(localized: "menu.resetSession", defaultValue: "Zacznij sesję od nowa",
@@ -49,6 +51,7 @@ final class MenuBarController: NSObject {
     private lazy var sessionGlyph = MenuBarController.glyph()
     private lazy var breakGlyph = MenuBarController.breakGlyph()
 
+    var onRequestHistory: (() -> Void)?
     var onRequestSettings: (() -> Void)?
     var onRequestResetSession: (() -> Void)?
     var onRequestQuit: (() -> Void)?
@@ -147,6 +150,8 @@ final class MenuBarController: NSObject {
         menu.delegate = self
         // Actions only. The numbers live on the pill, which opening this menu
         // raises for as long as it is up.
+        menu.addItem(withTitle: MenuBarStrings.history, action: #selector(history), keyEquivalent: "")
+            .target = self
         menu.addItem(withTitle: MenuBarStrings.settings, action: #selector(settings), keyEquivalent: ",")
             .target = self
         menu.addItem(withTitle: MenuBarStrings.resetSession, action: #selector(resetSession), keyEquivalent: "")
@@ -157,6 +162,7 @@ final class MenuBarController: NSObject {
         return menu
     }
 
+    @objc private func history() { onRequestHistory?() }
     @objc private func settings() { onRequestSettings?() }
     @objc private func resetSession() { onRequestResetSession?() }
     @objc private func quit() { onRequestQuit?() }

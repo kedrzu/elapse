@@ -15,7 +15,7 @@ final class AppEnvironment {
     private let assertion = ActivityAssertion()
     private var scheduler: TickScheduler!
     private var observer: SystemEventObserver!
-    private var settingsWindow: SettingsWindowController?
+    private var window: AppWindowController?
 
     private let idleSource: any IdleTimeSource = HIDIdleTimeSource()
     private let wallClock: any WallClock = SystemWallClock()
@@ -39,9 +39,11 @@ final class AppEnvironment {
         let idle = idleSource.idleSeconds()
 
         // Before anything is appended, which is the only moment the log is not
-        // being written to — and before the stop marker is read, so a marker old
-        // enough to be rotated away cannot vouch for anything.
-        eventLog.rotate(now: wallClock.now())
+        // being written to — and before the stop marker is read, which on the
+        // first launch after the split still lives in the old single file.
+        // A marker from long ago cannot vouch for anything either way:
+        // `StateRecovery` only trusts one written with the snapshot it found.
+        eventLog.migrateLegacyLog()
 
         let restored = StateRecovery.restore(store.load(),
                                              now: wallClock.now(),
@@ -74,8 +76,12 @@ final class AppEnvironment {
             // fifteens. Cap it here, in the one place that knows about both —
             // `Core` has no business learning what a peek is. A peek is measured
             // in seconds, so a second of ticking costs nothing worth naming.
-            interval: { [engine, hud] in
-                hud.isPeeking ? min(engine.suggestedInterval, 1) : engine.suggestedInterval
+            //
+            // The window's sidebar is the same kind of surface: a live counter
+            // on screen, which a fifteen-second cadence would visibly stall.
+            interval: { [weak self, engine, hud] in
+                let onScreen = hud.isPeeking || self?.window?.isVisible == true
+                return onScreen ? min(engine.suggestedInterval, 1) : engine.suggestedInterval
             },
             onTick: { [weak self] in self?.tick() })
 
@@ -93,6 +99,7 @@ final class AppEnvironment {
             guard let self else { return }
             hud.apply(snapshot, formatter: settings.timeFormatter)
             menuBar.apply(snapshot)
+            window?.apply(snapshot, formatter: settings.timeFormatter, live: liveSession(snapshot))
             // Hold off App Nap only while there is something to count. An
             // accessory app with no visible windows is a prime napping
             // candidate, and napping would delay the HUD appearing.
@@ -106,6 +113,7 @@ final class AppEnvironment {
 
         engine.onEvent = { [weak self] event in
             self?.eventLog.append(event)
+            self?.window?.history.record(event)
         }
 
         engine.onSignificantChange = { [weak self] in
@@ -113,7 +121,7 @@ final class AppEnvironment {
             store.markSignificant { [weak self] in self?.persistentState() ?? PersistentState() }
         }
 
-        hud.onRequestSettings = { [weak self] in self?.showSettings() }
+        hud.onRequestSettings = { [weak self] in self?.showWindow(.settings) }
         hud.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
         hud.onRequestQuit = { NSApp.terminate(nil) }
         // Only re-arms the timer; deliberately no tick. Ticking synchronously
@@ -124,7 +132,8 @@ final class AppEnvironment {
         // way.
         hud.onPeekChanged = { [weak self] in self?.scheduler.reschedule() }
 
-        menuBar.onRequestSettings = { [weak self] in self?.showSettings() }
+        menuBar.onRequestHistory = { [weak self] in self?.showWindow(.history) }
+        menuBar.onRequestSettings = { [weak self] in self?.showWindow(.settings) }
         menuBar.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
         menuBar.onRequestQuit = { NSApp.terminate(nil) }
         menuBar.onWillOpenMenu = { [weak self] in self?.refreshMenuBar() }
@@ -171,7 +180,7 @@ final class AppEnvironment {
             // thing being configured and would not otherwise appear for
             // forty-five minutes.
             settings.hasLaunchedBefore = true
-            showSettings()
+            showWindow(.settings)
         }
     }
 
@@ -216,19 +225,49 @@ final class AppEnvironment {
         hud.flash()
     }
 
-    // MARK: Settings
+    // MARK: Window
 
-    func showSettings() {
-        if settingsWindow == nil {
-            let controller = SettingsWindowController(settings: settings)
+    /// Opens the window on `tab`, or on the page it showed last.
+    func showWindow(_ tab: WindowTab? = nil) {
+        if window == nil {
+            let controller = AppWindowController(settings: settings, history: makeHistory())
             controller.onSettingsChanged = { [weak self] in self?.settingsChanged() }
             controller.onResetPosition = { [weak self] in self?.hud.resetPosition() }
-            controller.onVisibilityChanged = { [weak self] visible in
+            controller.onSettingsVisibilityChanged = { [weak self] visible in
                 self?.hud.setPeek(.settings, held: visible)
             }
-            settingsWindow = controller
+            // Only re-arms the timer, as `onPeekChanged` does: the cadence is
+            // decided in the interval closure, which reads the window itself.
+            controller.onVisibilityChanged = { [weak self] _ in self?.scheduler.reschedule() }
+            window = controller
         }
-        settingsWindow?.present()
+        window?.present(tab)
+        // A fresh reading for the sidebar and the running session, rather than
+        // whatever the window last saw before it was closed.
+        let snapshot = engine.snapshot
+        window?.apply(snapshot, formatter: settings.timeFormatter, live: liveSession(snapshot))
+    }
+
+    private func makeHistory() -> HistoryModel {
+        HistoryModel(calendar: historyCalendar(),
+                     threshold: settings.thresholds.hudShow,
+                     thresholdMinutes: settings.showHUDAfterMinutes,
+                     loadEvents: { [eventLog] in eventLog.all() })
+    }
+
+    private func historyCalendar() -> HistoryCalendar {
+        HistoryCalendar(boundary: DayBoundary(dayStartHour: settings.thresholds.dayStartHour,
+                                              wallClock: wallClock))
+    }
+
+    /// The session the engine is counting, in History's terms. `nil` between
+    /// sessions — on a break the engine has already closed it, and the log
+    /// has the closing.
+    private func liveSession(_ snapshot: EngineSnapshot) -> WorkSession? {
+        guard let start = engine.sessionStartedWall, snapshot.continuousWorkSeconds > 0 else { return nil }
+        let now = wallClock.now()
+        return WorkSession(start: start, end: max(start, now),
+                           seconds: snapshot.continuousWorkSeconds, isLive: true)
     }
 
     private func settingsChanged() {
@@ -243,5 +282,10 @@ final class AppEnvironment {
         // Transparency setting alone, and `HUDController` rebuilds on its
         // notification by itself.
         hud.apply(engine.snapshot, formatter: settings.timeFormatter)
+        window?.history.configure(calendar: historyCalendar(),
+                                  threshold: settings.thresholds.hudShow,
+                                  thresholdMinutes: settings.showHUDAfterMinutes)
+        let snapshot = engine.snapshot
+        window?.apply(snapshot, formatter: settings.timeFormatter, live: liveSession(snapshot))
     }
 }

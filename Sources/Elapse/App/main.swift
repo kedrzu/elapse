@@ -17,6 +17,14 @@ appMenu.addItem(withTitle: "About Elapse",
                 action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
                 keyEquivalent: "")
 appMenu.addItem(.separator())
+// Reachable only while the window is key — an accessory app has no menu bar of
+// its own otherwise — which is exactly when ⌘, is expected to work. Targeted
+// at nothing, so the action travels the responder chain to `AppDelegate`.
+appMenu.addItem(withTitle: MenuBarStrings.history,
+                action: #selector(AppDelegate.showHistoryWindow(_:)), keyEquivalent: "")
+appMenu.addItem(withTitle: MenuBarStrings.settings,
+                action: #selector(AppDelegate.showSettingsWindow(_:)), keyEquivalent: ",")
+appMenu.addItem(.separator())
 appMenu.addItem(withTitle: "Hide Elapse",
                 action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
 appMenu.addItem(.separator())

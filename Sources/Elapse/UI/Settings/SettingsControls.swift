@@ -8,14 +8,18 @@ import SwiftUI
 /// to be written again to gain nothing but a fill colour.
 struct SettingsButtonStyle: ButtonStyle {
 
+    /// 10 for a word; a square icon button asks for less so it comes out 24 × 24.
+    var horizontalPadding: CGFloat = 10
+
     func makeBody(configuration: Configuration) -> some View {
-        StyleBody(configuration: configuration)
+        StyleBody(configuration: configuration, horizontalPadding: horizontalPadding)
     }
 
     /// Nested so the hover state has somewhere to live — a `ButtonStyle` is not
     /// a `View` and cannot hold `@State` itself.
     private struct StyleBody: View {
         let configuration: Configuration
+        let horizontalPadding: CGFloat
         @State private var hovering = false
         @Environment(\.isEnabled) private var isEnabled
 
@@ -25,8 +29,9 @@ struct SettingsButtonStyle: ButtonStyle {
                 .foregroundStyle(hovering && isEnabled
                     ? SettingsPalette.onGlass
                     : SettingsPalette.onGlass2)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, horizontalPadding)
                 .frame(height: SettingsMetrics.fieldHeight)
+                .opacity(isEnabled ? 1 : 0.4)
                 .background(configuration.isPressed
                     ? SettingsPalette.accentSoft
                     : SettingsPalette.controlFill,

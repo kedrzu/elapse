@@ -51,7 +51,7 @@ struct StorageLocationTests {
     func bothStoresAskTheOneAuthority() {
         #expect(StateStore().fileURL.deletingLastPathComponent()
                 == StorageLocation.supportDirectory)
-        #expect(EventLog().fileURL.deletingLastPathComponent()
+        #expect(EventLog().directoryURL.deletingLastPathComponent()
                 == StorageLocation.supportDirectory)
     }
 }

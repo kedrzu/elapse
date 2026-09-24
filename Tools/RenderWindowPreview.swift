@@ -1,0 +1,145 @@
+//
+//  RenderWindowPreview.swift
+//  Renders the real window — sidebar and either page — so it can be looked at.
+//
+//  Run with:  make settings-preview   → Tools/out/settings.png, settings-narrow.png
+//             make history-preview    → Tools/out/history.png, history-narrow.png
+//
+//  Same bargain as `RenderHUDPreview`: this hosts the app's own `AppWindowView`
+//  rather than a copy of it, so what comes out of here is what the window shows
+//  or the tool is broken. Each page is drawn twice, at the default size and at
+//  the minimum width, because the layout is what changes between them.
+//
+//  History is fed a made-up September, built as events and passed through the
+//  same `SessionHistory` the app uses — never the real log. Nothing here reads
+//  or writes anything under Application Support.
+//
+//  What this cannot show: the traffic lights (the window is borderless) and the
+//  native switches and slider, which draw in their inactive grey because a
+//  bundle-less tool's window never becomes key. Spacing, type, colour and
+//  wrapping are honest.
+//
+
+import AppKit
+import SwiftUI
+
+struct PreviewClock: WallClock {
+    var date: Date
+    func now() -> Date { date }
+    var timeZone: TimeZone { TimeZone(identifier: "Europe/Warsaw")! }
+}
+
+@MainActor
+func previewEvents(calendar: Calendar) -> [SessionEvent] {
+    func at(_ day: Int, _ hour: Int, _ minute: Int) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 9, day: day, hour: hour, minute: minute))!
+    }
+    var events: [SessionEvent] = []
+    func session(_ start: Date, minutes: Int) {
+        events.append(SessionEvent(at: start, kind: .sessionStarted))
+        let end = start.addingTimeInterval(Double(minutes) * 60)
+        events.append(SessionEvent(at: end, kind: .breakStarted))
+        events.append(SessionEvent(at: end, kind: .sessionEnded, seconds: Double(minutes) * 60, reason: "break"))
+    }
+
+    // The day `design.pen` draws, session for session.
+    let monday: [(Int, Int, Int)] = [(10, 0, 54), (11, 5, 44), (11, 59, 57), (13, 4, 22), (14, 24, 16),
+                                     (14, 50, 16), (15, 19, 4), (15, 59, 56), (17, 36, 40), (19, 10, 4),
+                                     (22, 9, 3)]
+    for (hour, minute, length) in monday { session(at(21, hour, minute), minutes: length) }
+
+    // The rest of the month, in the sheet's totals.
+    let totals: [Int: Int] = [1: 372, 2: 340, 3: 425, 4: 262, 5: 48, 7: 391, 8: 358, 9: 404,
+                              10: 195, 11: 302, 13: 80, 14: 438, 15: 365, 16: 327, 17: 289,
+                              18: 54, 19: 257, 20: 66, 22: 209, 23: 172, 24: 47]
+    for (day, total) in totals {
+        var left = total
+        var clock = at(day, 9, 30)
+        while left > 0 {
+            let length = min(left, 50)
+            session(clock, minutes: length)
+            clock = clock.addingTimeInterval(Double(length + 12) * 60)
+            left -= length
+        }
+    }
+    return events
+}
+
+@MainActor
+func render(tab: WindowTab, size: NSSize, name: String) throws {
+    let suite = "dev.kedrzu.Elapse.preview"
+    let defaults = UserDefaults(suiteName: suite)!
+    defaults.removePersistentDomain(forName: suite)
+    let settings = Settings(defaults: defaults)
+
+    let clock = PreviewClock(date: DateComponents(calendar: .init(identifier: .gregorian),
+                                                  timeZone: TimeZone(identifier: "Europe/Warsaw"),
+                                                  year: 2026, month: 9, day: 24, hour: 13, minute: 5).date!)
+    let boundary = DayBoundary(dayStartHour: 4, wallClock: clock)
+    let calendar = HistoryCalendar(boundary: boundary, firstWeekday: 2)
+    let events = previewEvents(calendar: calendar.calendar)
+
+    let history = HistoryModel(calendar: calendar, threshold: 2700, thresholdMinutes: 45,
+                               loadEvents: { events })
+    history.reload()
+    history.setLive(WorkSession(start: clock.date.addingTimeInterval(-23 * 60 - 41),
+                                end: clock.date, seconds: 23 * 60 + 41, isLive: true))
+    history.select("2026-09-21")
+
+    let model = AppWindowModel(tab: tab)
+    var snapshot = EngineSnapshot()
+    snapshot.continuousWorkSeconds = 23 * 60 + 41
+    snapshot.todayActiveSeconds = 71 * 60
+    snapshot.presentation = .session
+    model.snapshot = snapshot
+    model.formatter = settings.timeFormatter
+
+    let view = AppWindowView(model: model, history: history, settings: settings,
+                             onSettingsChanged: {}, onResetPosition: {})
+    let host = NSHostingView(rootView: view)
+    host.appearance = NSAppearance(named: .darkAqua)
+    host.frame = NSRect(origin: .zero, size: size)
+
+    // Hosted in a real window: an `NSHostingView` with no window has no
+    // effective appearance, and every native control in here would draw in
+    // Aqua over a dark card.
+    let window = NSWindow(contentRect: host.frame, styleMask: [.borderless],
+                          backing: .buffered, defer: false)
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.contentView = host
+    window.layoutIfNeeded()
+    host.layoutSubtreeIfNeeded()
+
+    guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else {
+        fatalError("could not allocate a bitmap for the window")
+    }
+    host.cacheDisplay(in: host.bounds, to: rep)
+    guard let png = rep.representation(using: .png, properties: [:]) else {
+        fatalError("could not encode the preview")
+    }
+    let dir = URL(fileURLWithPath: "Tools/out", isDirectory: true)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    try png.write(to: dir.appendingPathComponent("\(name).png"))
+    defaults.removePersistentDomain(forName: suite)
+    print("\(name) \(Int(size.width))×\(Int(size.height)) → Tools/out/\(name).png")
+}
+
+@main
+enum RenderWindowPreview {
+    static func main() throws {
+        try MainActor.assumeIsolated {
+            // No bundle here, so the app's own registration never runs. Same
+            // code path, repo paths instead of resource URLs.
+            let resources = URL(fileURLWithPath: "Sources/Elapse/Resources", isDirectory: true)
+            HUDFonts.register((try? FileManager.default.contentsOfDirectory(
+                at: resources.appendingPathComponent("Fonts"),
+                includingPropertiesForKeys: nil)) ?? [])
+            HUDIcons.searchPaths = [resources.appendingPathComponent("Icons")]
+
+            let tab = CommandLine.arguments.dropFirst().first.flatMap(WindowTab.init(rawValue:)) ?? .settings
+            try render(tab: tab, size: WindowMetrics.defaultSize, name: tab.rawValue)
+            try render(tab: tab, size: NSSize(width: WindowMetrics.minimumSize.width, height: 900),
+                       name: "\(tab.rawValue)-narrow")
+        }
+    }
+}

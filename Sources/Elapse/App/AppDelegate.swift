@@ -33,6 +33,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
+    /// The app menu's two items. ⌘, always lands on Settings, from either page.
+    @objc func showSettingsWindow(_ sender: Any?) {
+        environment?.showWindow(.settings)
+    }
+
+    @objc func showHistoryWindow(_ sender: Any?) {
+        environment?.showWindow(.history)
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         environment?.stop()
     }

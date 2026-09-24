@@ -901,3 +901,71 @@ lingery i z tego samego powodu.
 
 **Próg pauzy zostaje na dwóch minutach.** Koszt opisany w §11 — pigułka zjawia się także po ciszy
 spędzonej na czytaniu — jest zaakceptowany świadomie, bo „zawsze" znaczy zawsze.
+
+## 21. Jedno okno: Historia i Ustawienia (2026-09-24)
+
+**Z okna ustawień zrobiło się okno aplikacji.** Pasek boczny z dwoma miejscami, jak w Ustawieniach
+systemowych, bez podsekcji — przy tej szerokości wszystkie karty ustawień widać naraz. Własny
+układ, nie `NavigationSplitView`: systemowy pasek przynosi własny materiał, kolor zaznaczenia
+i przycisk zwijania, a to okno jest powierzchnią pigułki w większym rozmiarze. Pasek jest o krok
+ciemniejszy od okna (`#161618`), a na jego dole stoją te same dwie liczby, co w pigułce.
+
+**Rozmiar zmienia układ, nie skalę.** Domyślnie 1120 × 804, minimum 820 × 640, rama zapamiętana
+przez `setFrameAutosaveName`. Od 860 pt treści (licząc bez paska) karty idą w dwóch kolumnach,
+poniżej w jednej. Wąska Historia chowa ŚREDNIĄ, OD – DO i kartę tygodnia — zostaje to, co odpowiada
+na „jak minął dzień”. Oś dnia zawsze bierze pełną szerokość: szersze okno daje czytelniejsze
+godziny, nie większe liczby.
+
+**Pigułka peekuje tylko na zakładce Ustawień.** Powód z §15 dotyczy ustawień — połowa z nich opisuje
+pigułkę — a nie okna. Historia nic w pigułce nie konfiguruje, więc jej nie rusza. Za to samo okno,
+dopóki jest widoczne, ścina kadencję ticka do sekundy, tak jak robi to widoczna pigułka: licznik
+w pasku bocznym stojący po piętnaście sekund wyglądałby na zawieszony.
+
+**Historia czyta dziennik, nie nowy magazyn.** `SessionHistory` odtwarza sesje z dziennika zdarzeń
+tolerancyjnie, bo dziennik był pisany pod przetrwanie restartu, a nie jako pamiętnik:
+
+- zdarzenia sortowane po `at` z zachowaniem kolejności pliku przy remisach (recovery dopisuje
+  koniec sesji przed `appStarted` przebiegu, który go pisze);
+- `sessionStarted` bez zamknięcia (crash, reboot przez granicę doby — `StateRecovery` nie pisze
+  wtedy `closedSession`) kończy się na ostatnim zdarzeniu, jakie dziennik o niej słyszał;
+  `appStarted` nie jest takim dowodem, bo czysty restart sesję podtrzymuje;
+- długość sesji to `seconds` z `sessionEnded` — praca, nie zegar; pauza wydłuża rozpiętość na osi,
+  a nie liczby. Praca dłuższa niż własna rozpiętość (zdarza się w najwcześniejszych logach) jest
+  przycinana do rozpiętości;
+- sesje krótsze niż minuta to szum i nie trafiają do Historii;
+- bieżąca sesja przychodzi z silnika (`sessionStartedWall` + licznik) i zastępuje otwartą w logu;
+- sesja należy do dnia logicznego, w którym się zaczęła — lista, która przecina sesję na granicy
+  doby, pokazywałaby dwie sesje, których nikt nie odbył.
+
+Dziennik czytany jest raz na otwarcie okna; potem model dostaje każde nowe zdarzenie wprost
+z `engine.onEvent`, a bieżącą sesję z każdego snapshotu.
+
+**Dziennik: plik na dzień, bez retencji.** Czternaście dni wystarczało do przetrwania restartu, ale
+nie Historii — kalendarz miesiąca z dwoma tygodniami danych byłby w połowie pusty, a każdy limit
+jest tylko odroczeniem tego samego problemu. Zamiast `events.jsonl` z rotacją jest katalog
+`events/` z plikami `RRRR-MM-DD.jsonl`, nazwanymi datą ISO, więc sortują się jak napisy:
+
+- zdarzenie trafia do pliku **daty swojego `at`** w lokalnej strefie, nie daty zapisu — koniec
+  sesji dopisany przez recovery rano należy do wczoraj. Nie do dnia logicznego: jego godzina
+  startu jest ustawieniem i mogłaby się przesunąć pod już nazwanymi plikami;
+- `last` (znacznik zatrzymania przy starcie) czyta od najnowszego pliku wstecz i kończy na pierwszym
+  trafieniu; stary znacznik i tak niczego nie poręczy, bo `StateRecovery` ufa tylko temu, który
+  pasuje do snapshotu;
+- stary `events.jsonl` jest rozdzielany jednorazowo przy starcie (`migrateLegacyLog`), linie
+  przepisywane co do bajtu, a plik usuwany dopiero, gdy wszystkie dni są na dysku. Migracja
+  przerwana w połowie kończy się przy następnym starcie: linia już obecna w pliku dnia nie jest
+  zapisywana drugi raz.
+
+**Oś dnia liczy godziny z tarczy zegara**, nie od północy: w dzień zmiany czasu dziesiąta jest
+dziewięć godzin po północy, a ma stać pod etykietą `10`. Zakres 9–23 rozciąga się, gdy dzień wyszedł
+poza niego, nigdy nie kurczy — dwa dni obok siebie mają tę samą godzinę w tym samym miejscu.
+
+**Próg „długiej” sesji to próg pigułki.** Pełny bursztyn na osi i na liście znaczy „pigułka się
+pojawiła”; lista rysuje paski w skali dwóch progów, więc próg jest linią przez środek. Kalendarz
+barwi się czterema stopniami (`DayIntensity`: do 2 h, 2–4 h, 4–6 h, 6 h+), bo rampa ciągła
+robiłaby z pięciu i pięciu i pół godziny dwa różne dni.
+
+**`make history-preview`** renderuje prawdziwe okno na zmyślonym wrześniu (w tym dzień 21 IX
+z `design.pen`, sesja po sesji), przepuszczonym przez ten sam `SessionHistory`. `make
+settings-preview` renderuje teraz całe okno, nie samą kolumnę. Oba w rozmiarze domyślnym
+i minimalnym.

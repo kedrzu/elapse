@@ -29,23 +29,9 @@ enum SettingsStrings {
     /// Not localised — it is a name, and the same one in every language.
     static let appName = "Elapse"
 
-    /// Not what the app measures — what it is for. The README's line ("liczy,
-    /// jak długo pracujesz bez porządnej przerwy") describes the mechanism, and
-    /// under an app's own name that reads like a spec sheet. The spec's own
-    /// sentence is the better one: this exists to give the time back, not to
-    /// count it.
-    static let tagline = String(
-        localized: "settings.tagline",
-        defaultValue: "Żeby czas przy biurku nie uciekał niezauważony.",
-        comment: "One-line description of the app, under its name at the top of Settings")
-
-    static let windowTitle = String(
-        localized: "settings.window.title", defaultValue: "Ustawienia Elapse",
-        comment: "Settings window title. Hidden in the chrome, but read by the Window menu and VoiceOver")
-
     // MARK: Sections
 
-    /// Three nouns, upper case — the grammar of the pill's own labels
+    /// Four nouns, upper case — the grammar of the pill's own labels
     /// (`PRACA` / `PRZERWA` / `PAUZA` / `DZIŚ`).
     enum Section {
         static let timing = String(
@@ -57,7 +43,17 @@ enum SettingsStrings {
         static let general = String(
             localized: "settings.section.general", defaultValue: "OGÓLNE",
             comment: "Settings section: menu bar and launch behaviour")
+        static let preview = String(
+            localized: "settings.section.preview", defaultValue: "PODGLĄD",
+            comment: "Settings section: a live preview of the pill")
     }
+
+    /// Under the preview. The real pill is peeking too while this page is up,
+    /// so the sentence says which of the two is the stand-in.
+    static let previewCaption = String(
+        localized: "settings.preview.caption",
+        defaultValue: "Tak pigułka wygląda przy obecnym rozmiarze i ustawieniach. Prawdziwa i tak stoi teraz w rogu ekranu.",
+        comment: "Under the pill preview: this is how the pill looks with the current size and settings; the real one is in the screen corner")
 
     // MARK: Units
 

@@ -88,11 +88,6 @@ enum SettingsFonts {
 /// — except this window does not scale with a setting, so these are constants
 /// rather than ratios off one.
 enum SettingsMetrics {
-    static let windowWidth: CGFloat = 520
-    static let windowHeight: CGFloat = 720
-
-    static let pagePadding: CGFloat = 20
-    static let cardSpacing: CGFloat = 14
     static let cardRadius: CGFloat = 12
 
     static let headerPaddingH: CGFloat = 14

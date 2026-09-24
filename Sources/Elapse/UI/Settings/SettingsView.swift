@@ -1,15 +1,20 @@
 import AppKit
 import SwiftUI
 
-/// Everything the window shows: three cards in one scrolling column.
+/// The Settings page: four cards, in two columns when the window has the room.
 ///
 /// Not a `Form`. The grouped form style is macOS's own voice, and this app has
 /// one of its own — dark, amber, JetBrains Mono on anything that counts — which
-/// the user meets first in a pill floating over their editor and then, until
-/// now, nowhere else.
+/// the user meets first in a pill floating over their editor.
+///
+/// CZAS on the left with the preview under it, WYGLĄD and OGÓLNE on the right.
+/// The preview fills the room CZAS leaves, which is also where it earns its
+/// place: the size slider finally has the thing it sizes beside it.
 struct SettingsView: View {
 
     let settings: Settings
+    let window: AppWindowModel
+    var twoColumns = true
     var onChange: () -> Void
     var onResetPosition: () -> Void
 
@@ -17,27 +22,32 @@ struct SettingsView: View {
     @State private var needsApproval = LoginItem.needsApproval
     @State private var loginItemError: String?
 
-    /// Read, not merely consulted: `HUDPalette`'s accessibility branch is a
-    /// function of the workspace, and SwiftUI re-evaluates on values changing.
-    /// Touching this here is what makes the whole tree depend on it.
-    @State private var display = DisplayAccessibility.shared
-
     var body: some View {
-        let _ = display.increasedContrast
-
         ScrollView {
-            VStack(spacing: SettingsMetrics.cardSpacing) {
-                SettingsHeader()
-                    .padding(.bottom, 4)
-                timing
-                appearance
-                general
+            VStack(alignment: .leading, spacing: WindowMetrics.cardSpacing) {
+                PageHeader(title: WindowStrings.settings, subtitle: WindowStrings.settingsSubtitle)
+
+                if twoColumns {
+                    HStack(alignment: .top, spacing: WindowMetrics.cardSpacing) {
+                        VStack(spacing: WindowMetrics.cardSpacing) {
+                            timing
+                            preview
+                        }
+                        VStack(spacing: WindowMetrics.cardSpacing) {
+                            appearance
+                            general
+                        }
+                    }
+                } else {
+                    timing
+                    preview
+                    appearance
+                    general
+                }
             }
-            .padding(SettingsMetrics.pagePadding)
+            .padding(WindowMetrics.pagePadding)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(SettingsPalette.background)
-        .frame(width: SettingsMetrics.windowWidth)
         // The window outlives every closing of it, so a login item switched off
         // in System Settings meanwhile would otherwise leave this switch lying
         // for the rest of the session.
@@ -50,7 +60,7 @@ struct SettingsView: View {
     // MARK: Sections
 
     private var timing: some View {
-        SettingsCard(icon: "hourglass", title: SettingsStrings.Section.timing) {
+        Card(icon: "hourglass", title: SettingsStrings.Section.timing) {
             // Wall-clock minutes, always. `ELAPSE_FAST` divides every threshold
             // by sixty inside `Settings.thresholds`; these fields deliberately
             // do not know about it, so a fast run still reads as the real one.
@@ -78,7 +88,7 @@ struct SettingsView: View {
     }
 
     private var appearance: some View {
-        SettingsCard(icon: "eye", title: SettingsStrings.Section.appearance) {
+        Card(icon: "eye", title: SettingsStrings.Section.appearance) {
             SettingsRow(SettingsStrings.showSeconds) {
                 SettingsToggle(isOn: bind(\.showSeconds))
             }
@@ -93,8 +103,22 @@ struct SettingsView: View {
         }
     }
 
+    private var preview: some View {
+        Card(icon: "scan-eye", title: SettingsStrings.Section.preview) {
+            PillPreview(snapshot: window.snapshot,
+                        formatter: settings.timeFormatter,
+                        scale: settings.fontSize)
+            Text(SettingsStrings.previewCaption)
+                .font(SettingsFonts.rowDescription)
+                .foregroundStyle(SettingsPalette.onGlass3)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(EdgeInsets(top: 10, leading: 14, bottom: 12, trailing: 14))
+        }
+    }
+
     private var general: some View {
-        SettingsCard(icon: "sliders-horizontal", title: SettingsStrings.Section.general) {
+        Card(icon: "sliders-horizontal", title: SettingsStrings.Section.general) {
             SettingsRow(SettingsStrings.showMenuBarItem) {
                 SettingsToggle(isOn: bind(\.showMenuBarItem))
             }

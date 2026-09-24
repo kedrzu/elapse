@@ -44,7 +44,7 @@ struct EventLogTests {
         log.append(SessionEvent(at: t(10), kind: .sessionStarted))
         log.append(SessionEvent(at: t(20), kind: .sessionEnded, seconds: 10))
 
-        let url = directory.appendingPathComponent("events.jsonl")
+        let url = log.fileURL(forDay: log.day(of: t(0)))
         var lines = try String(contentsOf: url, encoding: .utf8)
             .split(separator: "\n").map(String.init)
         lines[1] = "{ not json at all"
@@ -54,35 +54,111 @@ struct EventLogTests {
         #expect(EventLog(directory: directory).all().map(\.kind) == [.appStarted, .sessionEnded])
     }
 
-    @Test("Rotation drops what is past the window and keeps the rest")
-    func rotationTrimsOldLines() {
-        let log = EventLog(directory: tempDirectory(), retention: 100)
-        log.append(SessionEvent(at: t(-500), kind: .appStarted))
-        log.append(SessionEvent(at: t(-10), kind: .sessionStarted))
-        log.rotate(now: t(0))
+    // MARK: Day files
 
-        #expect(log.all().map(\.kind) == [.sessionStarted])
+    private let warsaw = TimeZone(identifier: "Europe/Warsaw")!
 
-        // The rewrite is atomic, so it swaps the file out from under the open
-        // handle. Appending has to still work afterwards.
-        log.append(SessionEvent(at: t(5), kind: .sessionEnded, seconds: 15))
+    @Test("Each event lands in the file of its own local date")
+    func oneFilePerDay() {
+        let directory = tempDirectory()
+        let log = EventLog(directory: directory, timeZone: warsaw)
+        log.append(SessionEvent(at: Date.local(2026, 9, 23, 23, 50), kind: .sessionStarted))
+        log.append(SessionEvent(at: Date.local(2026, 9, 24, 0, 20), kind: .sessionEnded, seconds: 1800))
+
+        #expect(log.days() == ["2026-09-23", "2026-09-24"])
+        #expect(FileManager.default.fileExists(
+            atPath: directory.appendingPathComponent("events/2026-09-24.jsonl").path))
         #expect(log.all().map(\.kind) == [.sessionStarted, .sessionEnded])
     }
 
-    @Test("Rotation leaves a log that is entirely inside the window alone")
-    func rotationKeepsEverythingRecent() {
-        let log = EventLog(directory: tempDirectory(), retention: 100)
-        log.append(SessionEvent(at: t(-50), kind: .appStarted))
-        log.append(SessionEvent(at: t(-20), kind: .sessionStarted))
-        log.rotate(now: t(0))
-        #expect(log.all().count == 2)
+    /// Recovery writes a session's ending at the last input, which can be
+    /// yesterday. It belongs with yesterday's events, not with the launch.
+    @Test("An event stamped in the past goes to the past day's file")
+    func backdatedEventGoesBack() {
+        let log = EventLog(directory: tempDirectory(), timeZone: warsaw)
+        log.append(SessionEvent(at: Date.local(2026, 9, 24, 8, 0), kind: .appStarted))
+        log.append(SessionEvent(at: Date.local(2026, 9, 23, 21, 0), kind: .sessionEnded,
+                                seconds: 60, reason: "recovery"))
+        log.append(SessionEvent(at: Date.local(2026, 9, 24, 8, 1), kind: .sessionStarted))
+
+        #expect(log.days() == ["2026-09-23", "2026-09-24"])
+        #expect(log.all().map(\.kind) == [.sessionEnded, .appStarted, .sessionStarted])
     }
 
-    @Test("Rotating an empty or missing log does nothing and does not throw")
-    func rotationToleratesAMissingFile() {
-        let log = EventLog(directory: tempDirectory(), retention: 100)
-        log.rotate(now: t(0))
+    @Test("An empty or missing directory reads as no events")
+    func missingDirectory() {
+        let log = EventLog(directory: tempDirectory())
         #expect(log.all().isEmpty)
+        #expect(log.last([.appStopped]) == nil)
+        log.migrateLegacyLog()
+        #expect(log.days().isEmpty)
+    }
+
+    // MARK: Migration
+
+    private func writeLegacy(_ lines: [String], in directory: URL) throws {
+        try (lines.joined(separator: "\n") + "\n")
+            .write(to: directory.appendingPathComponent("events.jsonl"), atomically: true, encoding: .utf8)
+    }
+
+    @Test("The old single file is split by day, word for word, and removed")
+    func legacySplit() throws {
+        let directory = tempDirectory()
+        try writeLegacy([
+            #"{"at":"2026-09-23T19:45:58Z","kind":"sessionStarted"}"#,
+            "{ not json at all",
+            #"{"at":"2026-09-24T08:41:27Z","kind":"appStarted"}"#,
+        ], in: directory)
+
+        let log = EventLog(directory: directory, timeZone: warsaw)
+        log.migrateLegacyLog()
+
+        #expect(!FileManager.default.fileExists(atPath: directory.appendingPathComponent("events.jsonl").path))
+        #expect(log.days() == ["2026-09-23", "2026-09-24"])
+        let raw = try String(contentsOf: log.fileURL(forDay: "2026-09-23"), encoding: .utf8)
+        #expect(raw == #"{"at":"2026-09-23T19:45:58Z","kind":"sessionStarted"}"# + "\n")
+        #expect(log.all().map(\.kind) == [.sessionStarted, .appStarted])
+    }
+
+    /// A launch that died between writing the day files and removing the old
+    /// one runs the migration again. Nothing may come out twice.
+    @Test("A migration interrupted halfway finishes without duplicating anything")
+    func interruptedMigration() throws {
+        let directory = tempDirectory()
+        let legacy = [
+            #"{"at":"2026-09-23T10:00:00Z","kind":"sessionStarted"}"#,
+            #"{"at":"2026-09-23T11:00:00Z","kind":"sessionEnded","seconds":3600}"#,
+            #"{"at":"2026-09-24T08:00:00Z","kind":"appStarted"}"#,
+        ]
+        try writeLegacy(legacy, in: directory)
+        let log = EventLog(directory: directory, timeZone: warsaw)
+        // The first run got as far as one day file.
+        try FileManager.default.createDirectory(at: log.directoryURL, withIntermediateDirectories: true)
+        try (legacy[0] + "\n" + legacy[1] + "\n")
+            .write(to: log.fileURL(forDay: "2026-09-23"), atomically: true, encoding: .utf8)
+
+        log.migrateLegacyLog()
+
+        #expect(log.all().count == 3)
+        #expect(!FileManager.default.fileExists(atPath: directory.appendingPathComponent("events.jsonl").path))
+    }
+
+    @Test("Appending after the migration goes on in the new files")
+    func appendAfterMigration() throws {
+        let directory = tempDirectory()
+        try writeLegacy([#"{"at":"2026-09-24T08:00:00Z","kind":"appStarted"}"#], in: directory)
+        let log = EventLog(directory: directory, timeZone: warsaw)
+        log.migrateLegacyLog()
+        log.append(SessionEvent(at: Date.local(2026, 9, 24, 10, 5), kind: .sessionStarted))
+        #expect(log.all().map(\.kind) == [.appStarted, .sessionStarted])
+    }
+
+    @Test("The stop marker is found in an earlier day's file")
+    func lastLooksBackAcrossDays() {
+        let log = EventLog(directory: tempDirectory(), timeZone: warsaw)
+        log.append(SessionEvent(at: Date.local(2026, 9, 22, 18, 0), kind: .appStopped, reason: "clean"))
+        log.append(SessionEvent(at: Date.local(2026, 9, 23, 9, 0), kind: .appStarted))
+        #expect(log.last([.appStopped])?.at == Date.local(2026, 9, 22, 18, 0))
     }
 
     @Test("The stop marker found is the most recent one")

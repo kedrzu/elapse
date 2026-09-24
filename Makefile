@@ -8,7 +8,7 @@ APP_DEBUG  := $(DD)/Build/Products/Debug/Elapse.app
 APP_REL    := $(DD)/Build/Products/Release/Elapse.app
 INSTALLED  := /Applications/Elapse.app
 
-.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview settings-preview clean
+.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview settings-preview history-preview window-preview-tool clean
 
 gen:
 	xcodegen generate
@@ -82,19 +82,32 @@ hud-preview:
 		-o $(ICON_BIN)/RenderHUDPreview
 	./$(ICON_BIN)/RenderHUDPreview
 
-# Renders the app's own settings column, hosted rather than redrawn — the same
-# bargain as hud-preview. No titlebar: what is being judged is the column.
-settings-preview:
+# Renders the app's own window — sidebar and page — hosted rather than redrawn,
+# the same bargain as hud-preview. Each page at the default size and at the
+# minimum width. History runs on a made-up month, never the real log.
+WINDOW_SOURCES := \
+	Sources/Elapse/Core/ActivityState.swift Sources/Elapse/Core/SessionEvent.swift \
+	Sources/Elapse/Core/DayBoundary.swift Sources/Elapse/Core/Seams.swift \
+	Sources/Elapse/Core/History.swift \
+	Sources/Elapse/HUD/TimeFormatter.swift Sources/Elapse/HUD/HUDPalette.swift \
+	Sources/Elapse/HUD/HUDFonts.swift Sources/Elapse/HUD/HUDIcons.swift \
+	Sources/Elapse/HUD/HUDPlacement.swift Sources/Elapse/HUD/HUDRenderState.swift \
+	Sources/Elapse/HUD/HUDContentView.swift Sources/Elapse/HUD/HUDModel.swift \
+	Sources/Elapse/Persistence/StorageLocation.swift Sources/Elapse/Persistence/Settings.swift \
+	Sources/Elapse/System/LoginItem.swift \
+	Sources/Elapse/UI/Settings/*.swift Sources/Elapse/UI/Window/*.swift \
+	Sources/Elapse/UI/History/*.swift
+
+window-preview-tool:
 	@mkdir -p $(ICON_BIN)
-	$(SWIFTC) -O -parse-as-library \
-		Sources/Elapse/Core/ActivityState.swift Sources/Elapse/HUD/TimeFormatter.swift \
-		Sources/Elapse/HUD/HUDPalette.swift Sources/Elapse/HUD/HUDFonts.swift \
-		Sources/Elapse/HUD/HUDIcons.swift Sources/Elapse/HUD/HUDPlacement.swift \
-		Sources/Elapse/Persistence/StorageLocation.swift Sources/Elapse/Persistence/Settings.swift \
-		Sources/Elapse/System/LoginItem.swift \
-		Sources/Elapse/UI/Settings/*.swift Tools/RenderSettingsPreview.swift \
-		-o $(ICON_BIN)/RenderSettingsPreview
-	./$(ICON_BIN)/RenderSettingsPreview
+	$(SWIFTC) -O -parse-as-library $(WINDOW_SOURCES) Tools/RenderWindowPreview.swift \
+		-o $(ICON_BIN)/RenderWindowPreview
+
+settings-preview: window-preview-tool
+	./$(ICON_BIN)/RenderWindowPreview settings
+
+history-preview: window-preview-tool
+	./$(ICON_BIN)/RenderWindowPreview history
 
 clean:
 	rm -rf build Elapse.xcodeproj Tools/out

@@ -47,7 +47,8 @@ i nie zapisują żadnego stanu:
 
 ```bash
 make hud-preview       # pigułka we wszystkich stanach → Tools/out/hud.png
-make settings-preview  # kolumna Ustawień          → Tools/out/settings.png
+make settings-preview  # okno na Ustawieniach       → Tools/out/settings{,-narrow}.png
+make history-preview   # okno na Historii (zmyślony wrzesień) → Tools/out/history{,-narrow}.png
 make menubar-preview   # glif w menu bar           → Tools/out/menubar.png
 ```
 

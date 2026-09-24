@@ -36,6 +36,7 @@ final class Settings {
         static let showMenuBarTime = "showMenuBarTime"
         static let placement = "hudPlacement"
         static let hasLaunchedBefore = "hasLaunchedBefore"
+        static let windowTab = "windowTab"
     }
 
     var showHUDAfterMinutes: Double {
@@ -78,6 +79,13 @@ final class Settings {
     var hasLaunchedBefore: Bool {
         get { defaults.bool(forKey: Key.hasLaunchedBefore) }
         set { defaults.set(newValue, forKey: Key.hasLaunchedBefore) }
+    }
+
+    /// The page the window showed last, as `WindowTab.rawValue`. A string
+    /// rather than the enum so this file stays free of the UI's types.
+    var windowTab: String? {
+        get { defaults.string(forKey: Key.windowTab) }
+        set { defaults.set(newValue, forKey: Key.windowTab) }
     }
 
     /// Where the HUD was last parked. Stored as an anchor rather than a point —
