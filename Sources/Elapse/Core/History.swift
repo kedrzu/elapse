@@ -92,7 +92,7 @@ enum SessionHistory {
         if let live {
             // The engine's session is the log's open one, seen from inside. An
             // open one with a different start was lost before this run began.
-            if openStart == live.start { openStart = nil } else { closeOrphan() }
+            if let start = openStart, sameSecond(start, live.start) { openStart = nil } else { closeOrphan() }
             result.append(live)
         } else {
             closeOrphan()
@@ -104,6 +104,17 @@ enum SessionHistory {
     /// that the engine dutifully opened and closed — and counting it would
     /// make `SESJE` a number nobody recognises.
     static let minimumSession: TimeInterval = 60
+
+    /// Whether two instants are one as far as the log can tell.
+    ///
+    /// The log writes whole seconds and drops the fraction, so a start read
+    /// back from disk is never `==` the engine's own copy of it unless that
+    /// copy was whole to begin with. Exact equality here once turned every
+    /// live session with a pause in it into two: the log's copy, closed at the
+    /// pause as if lost, and the engine's, running on beside it.
+    static func sameSecond(_ a: Date, _ b: Date) -> Bool {
+        floor(a.timeIntervalSince1970) == floor(b.timeIntervalSince1970)
+    }
 
     /// Sessions grouped by the logical day they *started* in.
     ///

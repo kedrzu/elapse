@@ -610,9 +610,14 @@ final class ActivityEngine {
     /// on the first credit of a session is where the work began.
     private func beginSessionIfNeeded(creditedTo instant: Double, now: Double) {
         guard sessionStartedWall == nil, counters.continuousWorkSeconds > 0 else { return }
-        let start = wallClock.now()
+        let exact = wallClock.now()
             .addingTimeInterval(-(now - instant))
             .addingTimeInterval(-counters.continuousWorkSeconds)
+        // Whole seconds, because that is all the log and `state.json` keep:
+        // the start is the session's identity, and a copy in memory that
+        // differs from the one on disk by a fraction is a different session
+        // to anything that reads both.
+        let start = Date(timeIntervalSince1970: floor(exact.timeIntervalSince1970))
         sessionStartedWall = start
         emit(.sessionStarted, at: start)
     }

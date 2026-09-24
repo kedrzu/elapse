@@ -102,6 +102,28 @@ struct SessionHistoryTests {
         #expect(sessions == [live])
     }
 
+    /// 2026-09-24, 18:43: a session with two pauses in it showed up twice —
+    /// `18:43 – 18:52` closed, and `18:43 – teraz` running. The log had read
+    /// the start back without its fraction, and the engine had not.
+    @Test("The live session is the log's open one even after the log dropped the fraction")
+    func liveMatchesTruncatedStart() throws {
+        let exact = at(24, 18, 43, 53).addingTimeInterval(0.7)
+        let written = [
+            started(exact),
+            SessionEvent(at: at(24, 18, 48, 16), kind: .breakStarted),
+            SessionEvent(at: at(24, 18, 52, 11), kind: .breakEnded, seconds: 235),
+        ]
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let read = try decoder.decode([SessionEvent].self, from: encoder.encode(written))
+        #expect(read[0].at != exact)
+
+        let live = WorkSession(start: exact, end: at(24, 18, 55), seconds: 7 * 60, isLive: true)
+        #expect(SessionHistory.sessions(from: read, live: live) == [live])
+    }
+
     @Test("A live session with a different start leaves the lost one closed, not dropped")
     func liveAfterOrphan() {
         let live = WorkSession(start: at(24, 10, 0), end: at(24, 10, 30), seconds: 1800, isLive: true)
