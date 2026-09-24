@@ -969,3 +969,45 @@ robiłaby z pięciu i pięciu i pół godziny dwa różne dni.
 z `design.pen`, sesja po sesji), przepuszczonym przez ten sam `SessionHistory`. `make
 settings-preview` renderuje teraz całe okno, nie samą kolumnę. Oba w rozmiarze domyślnym
 i minimalnym.
+
+## 22. Jedno „otwórz”, z każdego miejsca (2026-09-24)
+
+**Okno dostało drzwi na miarę tego, czym się stało.** Drogi do niego zostały z czasów, gdy
+prowadziły do rzadko odwiedzanych ustawień: dwa kliknięcia w menu barze, Spotlight tylko migał
+pigułką (§18), a klik w pigułkę celowo nic nie robił. Od §21 okno jest główną powierzchnią aplikacji
+— Historia, a w pasku bocznym te same dwie liczby co w pigułce — więc trzy gesty, którymi się po
+Elapse sięga, robią teraz to samo: otwierają je jednym ruchem, na zakładce pokazanej ostatnio.
+
+**Ikona w pasku: lewy klik to okno, prawy to menu.** Konwencja narzędzi z menu baru. Lewy klik przy
+oknie z przodu i aktywnym zamyka je — przełącznik; przy oknie schowanym za cudzym wyciąga je na
+wierzch, bo ten klik prosi o okno, a nie o jego zamknięcie. Prawy klik i ⌃klik pokazują to samo menu
+co dotąd. Menu jest pożyczane przyciskowi tylko na czas kliknięcia (`item.menu = menu;
+performClick; item.menu = nil`) zamiast `popUp`, bo to ścieżka, którą AppKit idzie dla elementu
+z własnym menu: to samo podświetlenie, ta sama pozycja i ta sama para `menuWillOpen`/`menuDidClose`,
+która trzyma pigułkę (§15).
+
+**Reopen otwiera okno — odwrócenie §18.** Tamten argument był dobry: ⌘Space, cztery litery i Return
+to pytanie *ile już przy tym siedzę*, a nie chęć zmiany progu. Tyle że dziś pasek boczny okna
+odpowiada na to pytanie tak samo jak pigułka, a obok stoi cały dzień i historia. Zimny start się nie
+zmienia: dalej podnosi tylko pigułkę, bo okno przy każdym logowaniu byłoby natrętne, a `make install`
+otwierałby je przy każdej przebudowie.
+
+**Klik w pigułkę otwiera okno — odwrócenie zasady „klik nic nie robi”.** Argumentem był model
+mentalny, którego użytkownik miałby się uczyć. „Kliknij rzecz, żeby otworzyć jej aplikację” to model,
+który każdy już ma — tak działa baner powiadomienia i Live Activity. Pojedynczy, nie podwójny: dwell
+180 ms (§10) już odsiewa kliknięcia „po drodze”, a próg 3 pt odróżnia klik od przeciągnięcia.
+
+**Przy okazji: klik zostawiał po sobie przeciąganie.** `mouseDown` zgłasza początek przeciągania,
+zanim wiadomo, czy mysz się ruszy, a `mouseUp` bez ruchu nie zgłaszał niczego. Kontroler zostawał
+z `dragMouseStart` i `frameOwner == .drag`: `pollHover` nigdy nie rozbrajał pigułki („never disarm
+mid-drag”), więc uchwyt `.hover` trzymał ją na ekranie, a przejścia stały zablokowane do następnego
+przeciągnięcia. Teraz oba zakończenia gestu przechodzą przez `endGesture()`.
+
+**Wyjście w oknie.** Skoro lewy klik w pasku nie pokazuje już menu, „Zakończ” jest tam prawym
+klikiem, a o prawym kliku nie każdy pomyśli. Na dole paska bocznego stoi więc cichy wiersz
+„Zakończ Elapse” (ikona `power` z Lucide) w stylu niezaznaczonej pozycji nawigacji. Idzie ścieżką
+⌘Q: `terminate` → `applicationWillTerminate` → `appStopped` → zapis stanu.
+
+**Menu pigułki mówi po polsku.** Było po angielsku w polskiej apce; teraz bierze słowa
+z `MenuBarStrings` (dwa nowe klucze: `menu.hideUntilNextSession`, `menu.resetPosition`) i zaczyna od
+„Historia…” i „Ustawienia…”, jak menu paska.

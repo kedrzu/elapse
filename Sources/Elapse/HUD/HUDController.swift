@@ -134,6 +134,9 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     private var dragMouseStart: NSPoint?
     private var dragFrameStart: NSRect?
 
+    /// A click on the pill: the window, on whichever page it showed last.
+    var onRequestOpenWindow: (() -> Void)?
+    var onRequestHistory: (() -> Void)?
     var onRequestSettings: (() -> Void)?
     var onRequestResetSession: (() -> Void)?
     var onRequestQuit: (() -> Void)?
@@ -712,16 +715,35 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     }
 
     func hudPanelDidEndDrag(_ panel: HUDPanel) {
-        dragMouseStart = nil
-        dragFrameStart = nil
-        if frameOwner == .drag { frameOwner = .idle }
-        if isInteractive { NSCursor.openHand.set() }
+        endGesture()
         guard let screen = NSScreen.screens.first(where: { $0.frame.intersects(panel.frame) })
                 ?? NSScreen.main else { return }
         placement = HUDPlacement.from(frame: panel.frame, on: screen)
         settings.placement = placement
     }
 
+    /// A press that never moved. Nothing to store — the pill has not gone
+    /// anywhere — but the press began a drag as far as this class knows, and
+    /// that has to be closed before anything else happens.
+    func hudPanelDidClick(_ panel: HUDPanel) {
+        endGesture()
+        onRequestOpenWindow?()
+    }
+
+    /// Everything `hudPanelDidBeginDrag` took, given back. Shared by a drag and
+    /// a click because both start as the same press: left behind, a stale
+    /// `dragMouseStart` stops `pollHover` from ever disarming the pill — and
+    /// with it the hover hold that keeps the pill on screen — and a stale
+    /// `.drag` owner blocks every transition after it.
+    private func endGesture() {
+        dragMouseStart = nil
+        dragFrameStart = nil
+        if frameOwner == .drag { frameOwner = .idle }
+        if isInteractive { NSCursor.openHand.set() }
+    }
+
+    /// The same words as the menu bar item's menu, and the window's two pages
+    /// first — the pill is as much a way into the app as the menu bar is.
     func hudPanelDidRightClick(_ panel: HUDPanel, with event: NSEvent) {
         let menu = NSMenu()
         menu.delegate = self
@@ -730,16 +752,19 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
         header.isEnabled = false
         menu.addItem(header)
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Hide Until Next Session",
+        menu.addItem(withTitle: MenuBarStrings.history,
+                     action: #selector(menuHistory), keyEquivalent: "").target = self
+        menu.addItem(withTitle: MenuBarStrings.settings,
+                     action: #selector(menuSettings), keyEquivalent: "").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: MenuBarStrings.hideUntilNextSession,
                      action: #selector(menuHide), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Reset Session",
+        menu.addItem(withTitle: MenuBarStrings.resetSession,
                      action: #selector(menuResetSession), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Reset Position",
+        menu.addItem(withTitle: MenuBarStrings.resetPosition,
                      action: #selector(menuResetPosition), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Settings…",
-                     action: #selector(menuSettings), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Quit Elapse",
+        menu.addItem(withTitle: MenuBarStrings.quit,
                      action: #selector(menuQuit), keyEquivalent: "").target = self
         // Before `popUp`, not from `menuWillOpen`: the hold has to be down
         // before tracking starts, or a peek timer landing in between takes the
@@ -760,6 +785,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     @objc private func menuHide() { hideUntilNextSession() }
     @objc private func menuResetSession() { onRequestResetSession?() }
     @objc private func menuResetPosition() { resetPosition() }
+    @objc private func menuHistory() { onRequestHistory?() }
     @objc private func menuSettings() { onRequestSettings?() }
     @objc private func menuQuit() { onRequestQuit?() }
 

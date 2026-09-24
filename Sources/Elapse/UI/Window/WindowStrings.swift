@@ -15,6 +15,11 @@ enum WindowStrings {
     static let settings = String(
         localized: "window.nav.settings", defaultValue: "Ustawienia",
         comment: "Sidebar item and page title: the settings")
+    /// Its own key rather than the menu's: this file is built into the window
+    /// preview tool, which does not compile `MenuBarController`.
+    static let quit = String(
+        localized: "window.nav.quit", defaultValue: "Zakończ Elapse",
+        comment: "Sidebar button at the bottom of the window: quit the app")
 
     static let settingsSubtitle = String(
         localized: "window.settings.subtitle",

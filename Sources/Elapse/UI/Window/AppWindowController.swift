@@ -106,6 +106,20 @@ final class AppWindowController: NSWindowController {
         updateVisibility()
     }
 
+    /// On screen, in front, and taking the keyboard — the state in which a
+    /// second click on the menu bar item means "put it away" rather than
+    /// "show me". A window merely buried behind another app's is not it.
+    var isFrontmost: Bool {
+        isVisible && (window?.isKeyWindow ?? false) && NSApp.isActive
+    }
+
+    /// Closes through the same path as the close button, so the peek and
+    /// visibility bookkeeping in `windowWillClose` runs exactly as it does
+    /// for a click on the red light.
+    override func close() {
+        window?.performClose(nil)
+    }
+
     /// The engine's latest reading, for the sidebar, the pill preview and the
     /// running session in History. Ignored while the window is away.
     func apply(_ snapshot: EngineSnapshot, formatter: TimeFormatter, live: WorkSession?) {

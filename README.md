@@ -119,12 +119,13 @@ pionowymi włosowymi kreskami.
 - ikony z [Lucide](https://lucide.dev) (jedna siatka, jeden kontur), liczby w JetBrains Mono,
 - always-on-top (poziom status bara), obecny na wszystkich Spaces, nie przejmuje focusu,
 - **domyślnie przezroczysty dla kliknięć**; zatrzymaj na nim kursor na 180 ms, a da się go chwycić
-  i przeciągnąć. Kursor tylko przejeżdżający po HUD nigdy go nie aktywuje, więc kliknięcie „po drodze”
-  nigdy nie ginie,
+  i przeciągnąć albo kliknąć, co otwiera okno aplikacji. Kursor tylko przejeżdżający po HUD nigdy go
+  nie aktywuje, więc kliknięcie „po drodze” nigdy nie ginie,
 - przeciąganie przyciąga się do krawędzi i osi ekranu; pozycja zapisywana jest jako
   `(UUID monitora, zaczepienie w poziomie, zaczepienie w pionie, offset)`, więc przeżywa zmianę
   rozdzielczości, ukrycie Docka i przepięcie kabla,
-- prawy klik otwiera małe menu (ukryj do następnej sesji, resetuj sesję, resetuj pozycję, ustawienia, wyjście),
+- prawy klik otwiera małe menu (historia, ustawienia, ukryj do następnej sesji, zacznij sesję od
+  nowa, przywróć pozycję, wyjście),
 - zbudowany na `NSGlassEffectView` (Liquid Glass, macOS 26+); przy włączonym „Reduce Transparency”
   albo ustawieniu „Reduce effects” zamienia się w litą pigułkę.
 
@@ -193,23 +194,30 @@ zakładka Ustawień; Historia jej nie rusza.
 
 ### Jak dostać się do okna
 
-Trzy drogi, bo apka nie ma ikony w Docku:
+Każdy gest, którym się po Elapse sięga, robi to samo — **otwiera okno jednym ruchem**, na
+zakładce pokazanej ostatnio:
 
-1. **ikona w menu barze** — obok glifu widać czas bieżącej sesji w minutach (`12m`, `1h23`);
-   minuty, **nigdy sekundy** — pasek menu to nie miejsce na migającą cyfrę. Licznik można
-   wyłączyć w ustawieniach, ikona zostaje wtedy samym uchwytem. Menu ma „Historia…” i
-   „Ustawienia…” — oba otwierają to samo okno na właściwym miejscu,
-2. **prawy klik na pigułce** — razem z „ukryj do następnej sesji”, „wyzeruj sesję” i „wyzeruj
-   pozycję”. Menu trzyma pigułkę na ekranie przez cały czas, gdy jest rozwinięte,
-3. **⌘,** — kiedy okno jest na wierzchu, zawsze prowadzi do Ustawień.
+1. **lewy klik w ikonę w menu barze** — drugi klik, gdy okno jest z przodu, zamyka je. Obok glifu
+   widać czas bieżącej sesji w minutach (`12m`, `1h23`); minuty, **nigdy sekundy** — pasek menu to
+   nie miejsce na migającą cyfrę. Licznik można wyłączyć w ustawieniach, ikona zostaje wtedy samym
+   uchwytem,
+2. **⌘Space → „Elapse” → Return** — apka nie ma ikony w Docku, więc drugie uruchomienie nie tworzy
+   drugiej instancji, tylko wysyła reopen do działającego procesu,
+3. **klik w pigułkę** — po chwili postoju kursora, tej samej, która pozwala ją przeciągnąć.
 
-### Rzut oka ze Spotlighta
+Rzadsze rzeczy są pod **prawym klikiem** (albo ⌃klikiem): na ikonie w pasku — „Historia…”,
+„Ustawienia…”, „Zacznij sesję od nowa”, „Zakończ Elapse”; na pigułce — to samo plus „ukryj do
+następnej sesji” i „przywróć pozycję”. Oba menu trzymają pigułkę na ekranie, dopóki są rozwinięte.
+**⌘,** przy oknie na wierzchu zawsze prowadzi do Ustawień.
 
-⌘Space → „Elapse” → Return **podnosi pigułkę na cztery sekundy** i nic poza tym. Apka nie ma ikony
-w Docku, więc drugie uruchomienie nie tworzy drugiej instancji — Launch Services wysyła reopen do
-działającego procesu, a ten odpowiada na pytanie, które się w tym geście naprawdę zadaje: *ile już
-przy tym siedzę?* Pigułka chowa się sama, chyba że najedziesz na nią myszką albo otworzysz jej menu
-— wtedy zostaje, dopóki jej trzymasz. Ponowne odpalenie w trakcie przedłuża rzut oka.
+Wyjście: „Zakończ Elapse” na dole paska bocznego okna, w obu menu albo ⌘Q przy oknie na wierzchu.
+
+### Zimny start
+
+Uruchomienie apki, która nie działa (login item, `make install`), **podnosi pigułkę na cztery
+sekundy** i nic poza tym — bez ikony w Docku to jedyny znak, że cokolwiek się wydarzyło, a okno
+wyskakujące przy każdym logowaniu byłoby przeciwieństwem pasywności. Wyjątek: pierwsze uruchomienie
+w ogóle otwiera Ustawienia.
 
 Podgląd przebija oba milczenia: próg czterdziestu pięciu minut i zatrzask „ukryj do następnej
 sesji”. Żadnego z nich nie kasuje — po czterech sekundach wszystko wraca tam, gdzie było.
@@ -324,5 +332,5 @@ Sources/Elapse/
   Persistence/  stan na dysku, odtwarzanie po restarcie, ustawienia
   System/       źródło idle, stan sesji, notyfikacje systemowe, autostart
   HUD/          panel, rysowanie, formatowanie czasu, kotwiczenie pozycji
-  UI/           menu bar, okno ustawień
+  UI/           menu bar, okno aplikacji (Historia + Ustawienia)
 ```

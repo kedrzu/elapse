@@ -15,10 +15,15 @@ struct HUDControllerTests {
     /// Never `StorageLocation.defaults`: this suite runs inside the real app
     /// bundle, and the real domain is the running instance's own preferences.
     private func controller() -> HUDController {
+        controllerAndSettings().hud
+    }
+
+    private func controllerAndSettings() -> (hud: HUDController, settings: Settings) {
         let suite = "dev.kedrzu.Elapse.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
-        return HUDController(settings: Settings(defaults: defaults))
+        let settings = Settings(defaults: defaults)
+        return (HUDController(settings: settings), settings)
     }
 
     private func session(_ seconds: TimeInterval) -> EngineSnapshot {
@@ -138,6 +143,41 @@ struct HUDControllerTests {
         hud.apply(quiet, formatter: TimeFormatter())
         #expect(hud.panel === original)
         #expect(!hud.panel.isVisible)
+    }
+
+    /// A press is reported as the start of a drag before anyone knows it will
+    /// not move, so a click arrives as `begin` followed by `click`.
+    @Test("A click on the pill asks for the window and leaves the pill where it is")
+    func clickOpensTheWindow() {
+        let (hud, settings) = controllerAndSettings()
+        hud.apply(session(46 * 60), formatter: TimeFormatter())
+        var opened = 0
+        hud.onRequestOpenWindow = { opened += 1 }
+        let start = NSPoint(x: hud.panel.frame.midX, y: hud.panel.frame.midY)
+
+        hud.hudPanelDidBeginDrag(hud.panel, at: start)
+        hud.hudPanelDidClick(hud.panel)
+
+        #expect(opened == 1)
+        #expect(settings.placement == nil, "a click is not a move and must not store one")
+    }
+
+    /// The bug the click path closed: a press that never moved used to end
+    /// without a word, and the controller went on believing a drag was under
+    /// way — so the hover could never disarm, and the pill stayed pinned up.
+    /// A stray drag event is the visible symptom of that belief.
+    @Test("A click ends the gesture it started")
+    func clickEndsTheGesture() {
+        let hud = controller()
+        hud.apply(session(46 * 60), formatter: TimeFormatter())
+        let start = NSPoint(x: hud.panel.frame.midX, y: hud.panel.frame.midY)
+
+        hud.hudPanelDidBeginDrag(hud.panel, at: start)
+        hud.hudPanelDidClick(hud.panel)
+        let before = hud.panel.frame.origin
+        hud.hudPanelDidDrag(hud.panel, to: NSPoint(x: start.x - 300, y: start.y - 300))
+
+        #expect(hud.panel.frame.origin == before)
     }
 
     @Test("A pill that is meant to be hidden is left alone")

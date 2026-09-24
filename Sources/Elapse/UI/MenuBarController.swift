@@ -3,9 +3,9 @@ import CoreText
 
 /// The words in the menu, in the same idiom as `HUDStrings`.
 ///
-/// Localised because this menu is the door to the Settings window, and an
-/// English "Settings…" opening a Polish window is a seam the user meets before
-/// anything else.
+/// Localised because this menu leads into a Polish window, and an English
+/// "Settings…" in front of it is a seam the user meets before anything else.
+/// The pill's own menu borrows the same words, so the two never disagree.
 enum MenuBarStrings {
     static let history = String(localized: "menu.history", defaultValue: "Historia…",
                                 comment: "Menu bar item: open the window on History")
@@ -15,12 +15,21 @@ enum MenuBarStrings {
                                      comment: "Menu bar item: zero the running session counter")
     static let quit = String(localized: "menu.quit", defaultValue: "Zakończ Elapse",
                              comment: "Menu bar item: quit the app")
+    static let hideUntilNextSession = String(localized: "menu.hideUntilNextSession",
+                                             defaultValue: "Ukryj do następnej sesji",
+                                             comment: "Pill context menu: hide the pill until a new work session starts")
+    static let resetPosition = String(localized: "menu.resetPosition",
+                                      defaultValue: "Przywróć pozycję",
+                                      comment: "Pill context menu: move the pill back to its default place on screen")
 }
 
 /// A handle that also carries a number.
 ///
-/// The menu bar item exists first so Settings can be reached even while the HUD
-/// is hidden — which, by design, is most of the day. Alongside that it shows the
+/// The menu bar item exists first so the window can be reached even while the
+/// HUD is hidden — which, by design, is most of the day. A left click opens it
+/// in one move; the menu, with the rarer actions and Quit, is a right click (or
+/// a control-click) away, which is the convention menu bar utilities share.
+/// Alongside that it shows the
 /// running session, because the HUD says nothing for the first three quarters of
 /// an hour and "how long have I been at this?" is askable before then.
 ///
@@ -34,6 +43,7 @@ enum MenuBarStrings {
 /// were a worse copy of what the pill says better: minutes only, no break
 /// context, no colour, and two surfaces to keep in agreement. Opening the menu
 /// now raises the pill instead, which is where the reading belongs.
+///
 /// `NSObject` only because `NSMenuDelegate` refines `NSObjectProtocol`, which
 /// Swift will not let a plain class conform to.
 @MainActor
@@ -50,7 +60,12 @@ final class MenuBarController: NSObject {
     /// per refresh would be waste, and both are immutable.
     private lazy var sessionGlyph = MenuBarController.glyph()
     private lazy var breakGlyph = MenuBarController.breakGlyph()
+    /// Built once and lent to the item only for the length of a right click;
+    /// an item that owns a menu opens it on every click, left ones included.
+    private lazy var menu = buildMenu()
 
+    /// A left click: the window, or away with it if it is already in front.
+    var onRequestOpenWindow: (() -> Void)?
     var onRequestHistory: (() -> Void)?
     var onRequestSettings: (() -> Void)?
     var onRequestResetSession: (() -> Void)?
@@ -76,7 +91,9 @@ final class MenuBarController: NSObject {
             status.button?.imagePosition = .imageLeading
             status.button?.imageHugsTitle = true
             status.button?.toolTip = "Elapse"
-            status.menu = buildMenu()
+            status.button?.target = self
+            status.button?.action = #selector(buttonClicked)
+            status.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
             item = status
             lastTitle = nil                 // a fresh button has no title to match
             refresh()
@@ -160,6 +177,27 @@ final class MenuBarController: NSObject {
         menu.addItem(withTitle: MenuBarStrings.quit, action: #selector(quit), keyEquivalent: "q")
             .target = self
         return menu
+    }
+
+    /// Which click this was decides between the window and the menu.
+    ///
+    /// The menu goes up by lending it to the item and clicking the button on
+    /// the item's behalf, rather than through `popUp`: that is the path AppKit
+    /// takes for an item that owns a menu, so the button highlights and the menu
+    /// sits under it exactly as it always has — and the delegate's open/close
+    /// pair, which holds the pill up, fires the same way.
+    @objc private func buttonClicked() {
+        guard let item, let button = item.button else { return }
+        let event = NSApp.currentEvent
+        let wantsMenu = event?.type == .rightMouseUp
+            || event?.modifierFlags.contains(.control) == true
+        guard wantsMenu else {
+            onRequestOpenWindow?()
+            return
+        }
+        item.menu = menu
+        button.performClick(nil)
+        item.menu = nil
     }
 
     @objc private func history() { onRequestHistory?() }

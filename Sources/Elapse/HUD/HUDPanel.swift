@@ -5,6 +5,7 @@ protocol HUDPanelDelegate: AnyObject {
     func hudPanelDidBeginDrag(_ panel: HUDPanel, at point: NSPoint)
     func hudPanelDidDrag(_ panel: HUDPanel, to point: NSPoint)
     func hudPanelDidEndDrag(_ panel: HUDPanel)
+    func hudPanelDidClick(_ panel: HUDPanel)
     func hudPanelDidRightClick(_ panel: HUDPanel, with event: NSEvent)
 }
 
@@ -211,10 +212,21 @@ final class HUDHostView: NSView {
     override func mouseUp(with event: NSEvent) {
         guard let panel else { return }
         dragOrigin = nil
-        // A click that was not a drag does nothing, deliberately. Any click
-        // action would force the user to build a mental model of the HUD, which
-        // is exactly what this app promises they will never have to do.
-        if didDrag { panel.hudDelegate?.hudPanelDidEndDrag(panel) }
+        // A press that never moved is a click, and a click opens the app — the
+        // way touching a notification banner does. It used to do nothing, on
+        // the grounds that any click action was a mental model to build; but
+        // "click the thing to open its app" is one every user already holds,
+        // and the dwell still keeps a click on its way elsewhere from landing
+        // here at all.
+        //
+        // Either way the gesture is reported as over. A click used to end
+        // silently, which left the controller believing a drag was still in
+        // progress: the pill could not be disarmed and stayed pinned up.
+        if didDrag {
+            panel.hudDelegate?.hudPanelDidEndDrag(panel)
+        } else {
+            panel.hudDelegate?.hudPanelDidClick(panel)
+        }
         didDrag = false
     }
 

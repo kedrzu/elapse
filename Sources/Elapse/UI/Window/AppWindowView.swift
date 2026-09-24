@@ -82,7 +82,7 @@ struct AppWindowView: View {
 
 /// The app's name, the two places, and — at the bottom — the same two numbers
 /// the pill carries, so the window answers "how long have I been at this"
-/// without the pill having to.
+/// without the pill having to. Under them, the way out.
 struct Sidebar: View {
 
     let model: AppWindowModel
@@ -94,6 +94,7 @@ struct Sidebar: View {
             nav
             Spacer(minLength: 0)
             today
+            quit
         }
         .frame(maxHeight: .infinity)
         .background(WindowPalette.sidebar)
@@ -158,6 +159,19 @@ struct Sidebar: View {
         .padding(EdgeInsets(top: 14, leading: 18, bottom: 18, trailing: 18))
         .overlay(alignment: .top) { Hairline() }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Quit, where it can be found. The menu bar item's left click now opens
+    /// this window rather than the menu, so Quit is a right click away there —
+    /// and a right click is not something everyone thinks to try. Drawn as an
+    /// unselected sidebar row: the quietest control this window already has.
+    /// `terminate` is the ⌘Q path, so the clean stop marker goes down as usual.
+    private var quit: some View {
+        NavItem(icon: "power", title: WindowStrings.quit, selected: false) {
+            NSApp.terminate(nil)
+        }
+        .padding(EdgeInsets(top: 8, leading: 10, bottom: 10, trailing: 10))
+        .overlay(alignment: .top) { Hairline() }
     }
 
     private func liveReading(_ snapshot: EngineSnapshot) -> (String, String, HUDAccent) {

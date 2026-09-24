@@ -121,6 +121,8 @@ final class AppEnvironment {
             store.markSignificant { [weak self] in self?.persistentState() ?? PersistentState() }
         }
 
+        hud.onRequestOpenWindow = { [weak self] in self?.showWindow() }
+        hud.onRequestHistory = { [weak self] in self?.showWindow(.history) }
         hud.onRequestSettings = { [weak self] in self?.showWindow(.settings) }
         hud.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
         hud.onRequestQuit = { NSApp.terminate(nil) }
@@ -132,6 +134,7 @@ final class AppEnvironment {
         // way.
         hud.onPeekChanged = { [weak self] in self?.scheduler.reschedule() }
 
+        menuBar.onRequestOpenWindow = { [weak self] in self?.toggleWindow() }
         menuBar.onRequestHistory = { [weak self] in self?.showWindow(.history) }
         menuBar.onRequestSettings = { [weak self] in self?.showWindow(.settings) }
         menuBar.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
@@ -218,9 +221,10 @@ final class AppEnvironment {
         store.flush(persistentState())
     }
 
-    /// A glance at the counters, asked for by launching an app that is already
-    /// running — or by launching it at all. On a cold start the pill is the only
-    /// sign that anything happened, since there is no Dock icon to bounce.
+    /// A glance at the counters on a cold start. The pill is the only sign that
+    /// anything happened, since there is no Dock icon to bounce — and a window
+    /// thrown up at every login would be the opposite of passive. A launch of
+    /// an app that is already running opens the window instead (§22).
     func flashHUD() {
         hud.flash()
     }
@@ -246,6 +250,17 @@ final class AppEnvironment {
         // whatever the window last saw before it was closed.
         let snapshot = engine.snapshot
         window?.apply(snapshot, formatter: settings.timeFormatter, live: liveSession(snapshot))
+    }
+
+    /// The menu bar item's left click: the window if it is not what the user
+    /// is looking at, and away with it if it is. Behind another app's window
+    /// counts as not looking — that click wants it brought forward, not shut.
+    func toggleWindow() {
+        if let window, window.isFrontmost {
+            window.close()
+        } else {
+            showWindow()
+        }
     }
 
     private func makeHistory() -> HistoryModel {
