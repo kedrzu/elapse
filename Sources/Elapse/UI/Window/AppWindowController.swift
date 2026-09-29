@@ -60,6 +60,10 @@ final class AppWindowController: NSWindowController {
         window.appearance = NSAppearance(named: .darkAqua)
         window.isReleasedWhenClosed = false
         window.contentMinSize = WindowMetrics.minimumSize
+        // The window comes to the user, not the other way round: it opens on
+        // whichever Space is active — a full-screen editor's included — rather
+        // than dragging the screen back to the Space it was last shown on.
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         super.init(window: window)
         window.delegate = self
 
@@ -100,17 +104,82 @@ final class AppWindowController: NSWindowController {
         // An accessory app cannot bring a window forward by ordering it front
         // alone — nothing would give it focus. Activating for the duration of
         // the window is the least surprising behaviour.
-        NSApp.activate()
+        //
+        // Ordered front first, activated second: ordering front is what moves
+        // the window onto the active Space. Activating while it still sits on
+        // another one would switch Spaces to it instead.
+        //
+        // The display is the same idea one level up: `moveToActiveSpace` only
+        // moves between Spaces of one display, so the window is carried over
+        // to the one the user is at by hand.
+        if let window, let target = Self.currentScreen(),
+           Self.screen(of: window)?.frame != target.frame {
+            window.setFrame(WindowRelocation.frame(window.frame,
+                                                   from: Self.screen(of: window)?.visibleFrame,
+                                                   onto: target.visibleFrame),
+                            display: false)
+        }
         window?.makeKeyAndOrderFront(nil)
         window?.orderFrontRegardless()
+        NSApp.activate()
         updateVisibility()
     }
 
-    /// On screen, in front, and taking the keyboard — the state in which a
+    /// On screen, in front, and where the user is — the state in which a
     /// second click on the menu bar item means "put it away" rather than
-    /// "show me". A window merely buried behind another app's is not it.
+    /// "show me". A window buried behind another app's, left on another Space
+    /// or on another display is not it: that click wants it here.
+    ///
+    /// "In front" is asked of the window server, not read from key or active:
+    /// the click in the menu bar takes focus away from the window before the
+    /// action arrives, so by then neither says what the user was looking at.
     var isFrontmost: Bool {
-        isVisible && (window?.isKeyWindow ?? false) && NSApp.isActive
+        guard isVisible, let window, window.isOnActiveSpace,
+              Self.topWindowNumber(over: window.frame) == window.windowNumber else { return false }
+        guard let current = Self.currentScreen() else { return true }
+        return Self.screen(of: window)?.frame == current.frame
+    }
+
+    /// The ordinary window on top of everything else covering `frame`.
+    /// The pill, the menu bar and other floating levels are not counted: they
+    /// sit above every window and hide none of this one.
+    private static func topWindowNumber(over frame: NSRect) -> Int? {
+        guard let primary = NSScreen.screens.first,
+              let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
+                                                       kCGNullWindowID) as? [[String: Any]]
+        else { return nil }
+        // The window server counts from the top-left of the primary display,
+        // AppKit from its bottom-left.
+        let area = CGRect(x: frame.minX, y: primary.frame.maxY - frame.maxY,
+                          width: frame.width, height: frame.height)
+        // Front to back, so the first hit is the top one.
+        for info in windows {
+            guard info[kCGWindowLayer as String] as? Int == 0,
+                  (info[kCGWindowAlpha as String] as? Double ?? 1) > 0,
+                  let bounds = (info[kCGWindowBounds as String] as? NSDictionary)
+                      .flatMap({ CGRect(dictionaryRepresentation: $0) }),
+                  WindowRelocation.area(bounds.intersection(area)) > 0
+            else { continue }
+            return info[kCGWindowNumber as String] as? Int
+        }
+        return nil
+    }
+
+    /// The display the user is at: the one under the pointer, which for a
+    /// click in the menu bar is the display whose menu bar it was.
+    private static func currentScreen() -> NSScreen? {
+        let pointer = NSEvent.mouseLocation
+        return NSScreen.screens.first { NSMouseInRect(pointer, $0.frame, false) } ?? NSScreen.main
+    }
+
+    /// The display holding most of the window. Worked out from the frame
+    /// rather than read from `NSWindow.screen`, which is `nil` for a window
+    /// that is closed or on another Space — exactly the ones asked about.
+    private static func screen(of window: NSWindow) -> NSScreen? {
+        NSScreen.screens.max { a, b in
+            WindowRelocation.area(a.frame.intersection(window.frame))
+                < WindowRelocation.area(b.frame.intersection(window.frame))
+        }.flatMap { WindowRelocation.area($0.frame.intersection(window.frame)) > 0 ? $0 : nil }
     }
 
     /// Closes through the same path as the close button, so the peek and
@@ -164,5 +233,43 @@ extension AppWindowController: NSWindowDelegate {
     func windowDidDeminiaturize(_ notification: Notification) {
         if !isVisible { history.reload() }
         updateVisibility()
+    }
+}
+
+/// Where the window lands when it is carried over to another display.
+///
+/// It keeps its place relative to the screen it leaves — a window in the
+/// top-left corner of one display arrives in the top-left corner of the other
+/// — and its size, unless the new display is too small to hold it.
+enum WindowRelocation {
+
+    /// - Parameters:
+    ///   - source: the visible frame of the display it is on, or `nil` when
+    ///     it is on none any more (that display was unplugged), which
+    ///     centres it.
+    ///   - target: the visible frame of the display it is going to.
+    static func frame(_ frame: NSRect, from source: NSRect?, onto target: NSRect) -> NSRect {
+        let size = NSSize(width: min(frame.width, target.width),
+                          height: min(frame.height, target.height))
+
+        func place(_ origin: CGFloat, _ length: CGFloat, in from: (min: CGFloat, length: CGFloat)?,
+                   onto to: (min: CGFloat, length: CGFloat), _ newLength: CGFloat) -> CGFloat {
+            var fraction: CGFloat = 0.5
+            if let from, from.length > length {
+                fraction = min(1, max(0, (origin - from.min) / (from.length - length)))
+            }
+            return to.min + fraction * (to.length - newLength)
+        }
+
+        let x = place(frame.minX, frame.width, in: source.map { ($0.minX, $0.width) },
+                      onto: (target.minX, target.width), size.width)
+        let y = place(frame.minY, frame.height, in: source.map { ($0.minY, $0.height) },
+                      onto: (target.minY, target.height), size.height)
+        // Rounded, not `.integral`, which would grow the size by a point.
+        return NSRect(origin: NSPoint(x: x.rounded(), y: y.rounded()), size: size)
+    }
+
+    static func area(_ rect: NSRect) -> CGFloat {
+        rect.isNull ? 0 : rect.width * rect.height
     }
 }

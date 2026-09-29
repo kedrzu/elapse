@@ -253,8 +253,9 @@ final class AppEnvironment {
     }
 
     /// The menu bar item's left click: the window if it is not what the user
-    /// is looking at, and away with it if it is. Behind another app's window
-    /// counts as not looking — that click wants it brought forward, not shut.
+    /// is looking at, and away with it if it is. Behind another app's window,
+    /// on another Space or on another display counts as not looking — that
+    /// click wants it brought here, not shut.
     func toggleWindow() {
         if let window, window.isFrontmost {
             window.close()
