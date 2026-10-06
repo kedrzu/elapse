@@ -42,7 +42,7 @@ final class AppWindowController: NSWindowController {
         // should not depend on the order.
         HUDFonts.registerBundled()
 
-        let window = NSWindow(contentRect: NSRect(origin: .zero, size: WindowMetrics.defaultSize),
+        let window = AppWindow(contentRect: NSRect(origin: .zero, size: WindowMetrics.defaultSize),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable,
                                           .fullSizeContentView],
                               backing: .buffered,
@@ -109,6 +109,12 @@ final class AppWindowController: NSWindowController {
         // the window onto the active Space. Activating while it still sits on
         // another one would switch Spaces to it instead.
         //
+        // `ignoringOtherApps`, deprecated as it is: the plain `activate()` is
+        // only a request since macOS 14, and a click on a menu bar extra is
+        // not one the system grants — the window came up in front but without
+        // the keyboard, so ⌘W and Escape went to the app underneath. Made key
+        // only once the app is active, so it is key for real.
+        //
         // The display is the same idea one level up: `moveToActiveSpace` only
         // moves between Spaces of one display, so the window is carried over
         // to the one the user is at by hand.
@@ -119,9 +125,9 @@ final class AppWindowController: NSWindowController {
                                                    onto: target.visibleFrame),
                             display: false)
         }
-        window?.makeKeyAndOrderFront(nil)
         window?.orderFrontRegardless()
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
         updateVisibility()
     }
 
@@ -233,6 +239,19 @@ extension AppWindowController: NSWindowDelegate {
     func windowDidDeminiaturize(_ notification: Notification) {
         if !isVisible { history.reload() }
         updateVisibility()
+    }
+}
+
+/// The window itself, which differs from a plain one only in that Escape puts
+/// it away.
+///
+/// AppKit sends `cancelOperation(_:)` up from the first responder, so this is
+/// reached only when nothing closer wanted Escape — a number field mid-edit
+/// takes it first to discard the edit. Closed through `performClose`, the path
+/// the red light and ⌘W take, so `windowWillClose` does its bookkeeping.
+private final class AppWindow: NSWindow {
+    override func cancelOperation(_ sender: Any?) {
+        performClose(nil)
     }
 }
 
