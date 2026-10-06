@@ -31,7 +31,7 @@ enum SettingsStrings {
 
     // MARK: Sections
 
-    /// Four nouns, upper case — the grammar of the pill's own labels
+    /// Nouns, upper case — the grammar of the pill's own labels
     /// (`PRACA` / `PRZERWA` / `PAUZA` / `DZIŚ`).
     enum Section {
         static let timing = String(
@@ -46,6 +46,9 @@ enum SettingsStrings {
         static let preview = String(
             localized: "settings.section.preview", defaultValue: "PODGLĄD",
             comment: "Settings section: a live preview of the pill")
+        static let exclusions = String(
+            localized: "settings.section.exclusions", defaultValue: "WYKLUCZENIA",
+            comment: "Settings section: applications whose focus counts as a break, not as work")
     }
 
     /// Under the preview. The real pill is peeking too while this page is up,
@@ -194,6 +197,30 @@ enum SettingsStrings {
         localized: "settings.launchAtLogin.openSystemSettings",
         defaultValue: "Otwórz Ustawienia systemowe",
         comment: "Button: reveal Elapse in System Settings > General > Login Items")
+
+    // MARK: Exclusions
+
+    /// Not a `Row`: the card is a list rather than one option, so its sentence
+    /// heads the list the way `previewCaption` sits under the preview.
+    enum Exclusions {
+        static let caption = String(
+            localized: "settings.exclusions.caption",
+            defaultValue: "Gdy któraś z tych aplikacji jest na pierwszym planie, Elapse uznaje to za przerwę: licznik sesji staje od razu, a po progu przerwy sesja się kończy.",
+            comment: "Above the list of excluded apps: while one of them is in front, the session counter stops at once and the session ends after the break threshold")
+        static let empty = String(
+            localized: "settings.exclusions.empty",
+            defaultValue: "Żadna aplikacja nie jest wykluczona.",
+            comment: "The list of excluded apps is empty")
+        static let add = String(
+            localized: "settings.exclusions.add", defaultValue: "Dodaj aplikację",
+            comment: "Menu button: add an application to the excluded list")
+        static let other = String(
+            localized: "settings.exclusions.other", defaultValue: "Inna…",
+            comment: "Menu item under the running apps: pick any application from disk")
+        static let remove = String(
+            localized: "settings.exclusions.remove", defaultValue: "Usuń",
+            comment: "Button: take an application off the excluded list")
+    }
 
     // MARK: Controls
 

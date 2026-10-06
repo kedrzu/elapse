@@ -23,6 +23,11 @@ final class FakeSessionState: SessionStateSource, @unchecked Sendable {
     var isOnConsole: Bool { onConsole }
 }
 
+final class FakeFrontmostApp: FrontmostAppSource, @unchecked Sendable {
+    var bundleID: String?
+    var frontmostBundleID: String? { bundleID }
+}
+
 final class FixedWallClock: WallClock, @unchecked Sendable {
     var date: Date
     var zone: TimeZone
@@ -66,6 +71,7 @@ struct Harness {
     let clock: TestClock
     let idle: FakeIdleSource
     let session: FakeSessionState
+    let frontmost: FakeFrontmostApp
     let wall: FixedWallClock
     let engine: ActivityEngine
     let events = EventRecorder()
@@ -80,13 +86,15 @@ struct Harness {
         let clock = TestClock(1000)
         let idle = FakeIdleSource(startIdle)
         let session = FakeSessionState()
+        let frontmost = FakeFrontmostApp()
         let wall = FixedWallClock(date)
         self.clock = clock
         self.idle = idle
         self.session = session
+        self.frontmost = frontmost
         self.wall = wall
         engine = ActivityEngine(clock: clock, idleSource: idle, sessionState: session,
-                                wallClock: wall, thresholds: thresholds, restoring: restoring,
+                                frontmostApp: frontmost, wallClock: wall, thresholds: thresholds, restoring: restoring,
                                 sessionStartedWall: sessionStartedWall)
         engine.onEvent = { [events] event in events.record(event) }
     }

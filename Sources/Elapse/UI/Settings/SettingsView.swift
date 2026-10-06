@@ -1,13 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// The Settings page: four cards, in two columns when the window has the room.
+/// The Settings page: five cards, in two columns when the window has the room.
 ///
 /// Not a `Form`. The grouped form style is macOS's own voice, and this app has
 /// one of its own — dark, amber, JetBrains Mono on anything that counts — which
 /// the user meets first in a pill floating over their editor.
 ///
-/// CZAS on the left with the preview under it, WYGLĄD and OGÓLNE on the right.
+/// CZAS on the left with the preview under it, WYGLĄD, OGÓLNE and WYKLUCZENIA
+/// on the right.
 /// The preview fills the room CZAS leaves, which is also where it earns its
 /// place: the size slider finally has the thing it sizes beside it.
 struct SettingsView: View {
@@ -36,6 +37,7 @@ struct SettingsView: View {
                         VStack(spacing: WindowMetrics.cardSpacing) {
                             appearance
                             general
+                            exclusions
                         }
                     }
                 } else {
@@ -43,6 +45,7 @@ struct SettingsView: View {
                     preview
                     appearance
                     general
+                    exclusions
                 }
             }
             .padding(WindowMetrics.pagePadding)
@@ -133,6 +136,10 @@ struct SettingsView: View {
             }
             .disabled(!LoginItem.isInstalledInApplications)
         }
+    }
+
+    private var exclusions: some View {
+        ExcludedAppsCard(settings: settings, onChange: onChange)
     }
 
     // MARK: Wiring

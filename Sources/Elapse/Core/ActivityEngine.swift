@@ -21,6 +21,10 @@ enum AbsenceReason: String, Sendable, CaseIterable {
     /// Another user is in front of the machine. The idle counter is system-wide,
     /// so without this their typing would be credited to us.
     case userSwitched
+    /// An application the user has marked as not-work is in front. Hard, like
+    /// the lock: it is polled every tick, so it cannot go stale — and input
+    /// while it stands is exactly the input that must not count.
+    case excludedApp
 
     /// Reasons that *begin* an absence but cannot hold one open by themselves.
     ///
@@ -39,7 +43,12 @@ final class ActivityEngine {
     private let clock: any MonotonicClock
     private let idleSource: any IdleTimeSource
     private let sessionState: any SessionStateSource
+    private let frontmostApp: any FrontmostAppSource
     private let wallClock: any WallClock
+
+    /// Applications whose focus is a break, by bundle identifier. Set from
+    /// outside, like `displayGranularity`; picked up at the next tick.
+    var excludedBundleIDs: Set<String> = []
 
     var thresholds: Thresholds {
         didSet { day.dayStartHour = thresholds.dayStartHour; publish() }
@@ -138,8 +147,10 @@ final class ActivityEngine {
     /// Nobody can see the screen: it is asleep, locked, or showing another
     /// user's session. Not the same thing as "absent" — a dropped `didWake`
     /// leaves an absence standing with no reason behind it, and in that case the
-    /// screen is demonstrably on.
-    private var screenIsOff: Bool { !absenceReasons.isEmpty }
+    /// screen is demonstrably on. So is an excluded app: the user is right there
+    /// looking at it, which is why its break reads as a pause and then a break
+    /// rather than as a dark screen.
+    private var screenIsOff: Bool { !absenceReasons.subtracting([.excludedApp]).isEmpty }
 
     /// The finest unit the HUD is currently showing, in seconds: 1 when the user
     /// wants seconds, 60 when they do not. The break counter is the only readout
@@ -164,6 +175,7 @@ final class ActivityEngine {
     init(clock: any MonotonicClock,
          idleSource: any IdleTimeSource,
          sessionState: any SessionStateSource,
+         frontmostApp: any FrontmostAppSource,
          wallClock: any WallClock,
          thresholds: Thresholds = .default,
          restoring restored: Counters? = nil,
@@ -171,6 +183,7 @@ final class ActivityEngine {
         self.clock = clock
         self.idleSource = idleSource
         self.sessionState = sessionState
+        self.frontmostApp = frontmostApp
         self.wallClock = wallClock
         self.thresholds = thresholds
         self.day = DayBoundary(dayStartHour: thresholds.dayStartHour, wallClock: wallClock)
@@ -366,6 +379,11 @@ final class ActivityEngine {
         // state; the distributed notifications are only a nudge to tick sooner.
         setAbsence(.screenLocked, sessionState.isScreenLocked)
         setAbsence(.userSwitched, !sessionState.isOnConsole)
+        // Polled rather than driven by the activation notification, which only
+        // asks for this tick sooner: a list edited while the app is in front
+        // has no notification of its own.
+        let inFront = frontmostApp.frontmostBundleID
+        setAbsence(.excludedApp, inFront.map(excludedBundleIDs.contains) ?? false)
     }
 
     /// Ends an absence, but only on proof that the user is back.

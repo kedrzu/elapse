@@ -1,6 +1,15 @@
 import Foundation
 import Observation
 
+/// An application whose focus counts as a break rather than as work.
+///
+/// The name is stored alongside the identifier so the list still has something
+/// to say about an app that has since been uninstalled.
+struct ExcludedApp: Codable, Hashable, Sendable {
+    let bundleID: String
+    let name: String
+}
+
 /// User-facing preferences. These change rarely, so UserDefaults is the right
 /// home — unlike the running counters, which live in their own JSON file.
 @MainActor
@@ -37,6 +46,7 @@ final class Settings {
         static let placement = "hudPlacement"
         static let hasLaunchedBefore = "hasLaunchedBefore"
         static let windowTab = "windowTab"
+        static let excludedApps = "excludedApps"
     }
 
     var showHUDAfterMinutes: Double {
@@ -74,6 +84,26 @@ final class Settings {
     var showMenuBarTime: Bool {
         get { access(keyPath: \.showMenuBarTime); return defaults.bool(forKey: Key.showMenuBarTime) }
         set { withMutation(keyPath: \.showMenuBarTime) { defaults.set(newValue, forKey: Key.showMenuBarTime) } }
+    }
+
+    /// Applications whose focus counts as a break. Kept in the order they were
+    /// added, which is the order the Settings card lists them in.
+    var excludedApps: [ExcludedApp] {
+        get {
+            access(keyPath: \.excludedApps)
+            guard let data = defaults.data(forKey: Key.excludedApps) else { return [] }
+            return (try? JSONDecoder().decode([ExcludedApp].self, from: data)) ?? []
+        }
+        set {
+            withMutation(keyPath: \.excludedApps) {
+                guard let data = try? JSONEncoder().encode(newValue) else { return }
+                defaults.set(data, forKey: Key.excludedApps)
+            }
+        }
+    }
+
+    var excludedBundleIDs: Set<String> {
+        Set(excludedApps.map(\.bundleID))
     }
 
     var hasLaunchedBefore: Bool {

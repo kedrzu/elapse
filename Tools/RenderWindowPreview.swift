@@ -71,6 +71,8 @@ func render(tab: WindowTab, size: NSSize, name: String) throws {
     let defaults = UserDefaults(suiteName: suite)!
     defaults.removePersistentDomain(forName: suite)
     let settings = Settings(defaults: defaults)
+    settings.excludedApps = [ExcludedApp(bundleID: "com.apple.Music", name: "Music"),
+                             ExcludedApp(bundleID: "com.apple.TV", name: "TV")]
 
     let clock = PreviewClock(date: DateComponents(calendar: .init(identifier: .gregorian),
                                                   timeZone: TimeZone(identifier: "Europe/Warsaw"),

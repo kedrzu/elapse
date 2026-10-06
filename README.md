@@ -83,6 +83,14 @@ tylko ekran blokady i stan konsoli, czytane z sesji okienkowej przy każdym tick
 Zamknięta pokrywa z podpiętym monitorem zewnętrznym nie generuje żadnego z tych zdarzeń i **słusznie
 liczy się dalej** — wtedy po prostu pracujesz na drugim ekranie.
 
+### Aplikacje wykluczone
+
+W Ustawieniach (karta WYKLUCZENIA) można wskazać aplikacje, które nie są pracą — odtwarzacz,
+prywatny komunikator. Dopóki któraś z nich jest na pierwszym planie, Elapse traktuje to dokładnie
+jak zamkniętą pokrywę: licznik staje w chwili przełączenia, input w środku niczego nie dowodzi,
+pobyt krótszy niż próg przerwy to pauza, dłuższy kończy sesję. Powrót do pracy to pierwszy input
+po przełączeniu się z powrotem.
+
 ## HUD
 
 Poziomy mikro-panel: kwadratowy kafel ze stanem, obok kolumny `ETYKIETA / liczba` rozdzielone
@@ -187,7 +195,7 @@ poza te godziny). Niżej kalendarz miesiąca podbarwiony w czterech stopniach (d
 4–6 h, 6 h+), słupki tygodnia i lista sesji z przerwami między nimi. Wszystko liczone z dziennika
 zdarzeń; bieżąca sesja z silnika, na żywo. Sesja należy do dnia, w którym się zaczęła.
 
-**Ustawienia** w dwóch kolumnach: CZAS i PODGLĄD po lewej, WYGLĄD i OGÓLNE po prawej. Podgląd to
+**Ustawienia** w dwóch kolumnach: CZAS i PODGLĄD po lewej, WYGLĄD, OGÓLNE i WYKLUCZENIA po prawej. Podgląd to
 prawdziwa pigułka (ten sam `HUDModel` i `HUDContentView`) na zastępczej tapecie — suwak rozmiaru
 ma wreszcie obok siebie to, co zmienia. Pigułka na ekranie peekuje tylko, gdy otwarta jest
 zakładka Ustawień; Historia jej nie rusza.
@@ -232,6 +240,8 @@ i UserDefaults
 Żadnego keyloggingu, żadnych treści, żadnych screenshotów, żadnej aktywności per-aplikacja.
 Dziennik zawiera wyłącznie znaczniki czasu i rodzaje zdarzeń — start i koniec sesji, start i koniec
 przerwy, zmiana doby, start i zamknięcie aplikacji. Żadnych nazw aplikacji, okien ani tytułów.
+Aplikacja na pierwszym planie jest odczytywana przy każdym ticku wyłącznie po to, żeby porównać ją
+z listą wykluczeń — nie trafia ani do dziennika, ani do stanu.
 Nic nie jest z niego usuwane — to jedyne źródło Historii. Każde zdarzenie trafia do pliku dnia,
 którego dotyczy (lokalna data jego znacznika czasu), więc przeszłość nie rośnie w jednym pliku,
 który trzeba czytać i przepisywać w całości.

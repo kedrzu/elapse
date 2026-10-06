@@ -1,6 +1,6 @@
 import Foundation
 
-// The four places the engine touches the outside world. Everything below this
+// The five places the engine touches the outside world. Everything below this
 // line is injectable, which is what keeps Core free of AppKit and testable as
 // plain arithmetic.
 
@@ -19,6 +19,12 @@ protocol IdleTimeSource: Sendable {
 protocol SessionStateSource: Sendable {
     var isScreenLocked: Bool { get }
     var isOnConsole: Bool { get }
+}
+
+/// The application in front of the user, by bundle identifier. `nil` when the
+/// system cannot say — which the engine reads as "nothing to exclude".
+protocol FrontmostAppSource: Sendable {
+    var frontmostBundleID: String? { get }
 }
 
 /// Calendar time. Used for bucketing days and for timestamps — never for

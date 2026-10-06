@@ -37,7 +37,8 @@ idle ≥ REAL_BREAK_THRESHOLD        → REAL_BREAK   continuousWorkTime = 0, HU
 pierwszy input po REAL_BREAK       → nowa sesja od zera, automatycznie
 ```
 
-Dowiedziona nieobecność (sen systemu, sen ekranu, ekran blokady, przełączenie użytkownika) wchodzi
+Dowiedziona nieobecność (sen systemu, sen ekranu, ekran blokady, przełączenie użytkownika,
+wykluczona aplikacja na pierwszym planie — §23) wchodzi
 od razu w `SHORT_IDLE`, z pominięciem karencji `IDLE_PAUSE`, i przechodzi w `REAL_BREAK` po tym samym
 progu `REAL_BREAK_THRESHOLD`. Szczegóły w §10.
 
@@ -1011,3 +1012,36 @@ klikiem, a o prawym kliku nie każdy pomyśli. Na dole paska bocznego stoi więc
 **Menu pigułki mówi po polsku.** Było po angielsku w polskiej apce; teraz bierze słowa
 z `MenuBarStrings` (dwa nowe klucze: `menu.hideUntilNextSession`, `menu.resetPosition`) i zaczyna od
 „Historia…” i „Ustawienia…”, jak menu paska.
+
+## 23. Aplikacje wykluczone (2026-10-05)
+
+Michał chciał móc wskazać aplikacje, w których czas nie jest pracą: dopóki taka jest na pierwszym
+planie, jej inputy nie mają przedłużać sesji, a Elapse ma uznać, że trwa przerwa.
+
+**Twardy powód nieobecności, nie filtr na idle.** Pierwsza myśl — udawać, że inputów w wykluczonej
+aplikacji nie było — dawałaby jej dwie minuty karencji liczonej jako praca, a dopiero potem pauzę.
+Tymczasem przełączenie na odtwarzacz *dowodzi*, że praca się skończyła, dokładnie tak jak zamknięta
+pokrywa. Stąd `AbsenceReason.excludedApp`: licznik staje w chwili przełączenia (`graceAtFreeze`
+wynosi praktycznie zero, bo samo przełączenie jest inputem), pobyt krótszy niż `realBreak` to pauza
+i sesja trwa, dłuższy kończy ją jak każda przerwa. Twardy, nie miękki, z dwóch powodów: jest
+odpytywany przy każdym ticku jak blokada ekranu, więc nie może się zestarzeć, a input w trakcie to
+dokładnie ten input, który ma się nie liczyć — `unbroken` w `tick()` nie może go brać za dowód
+powrotu. Persystencja i `StateRecovery` nie wymagały zmian: to po prostu nieobecność
+z `awaySinceWall`.
+
+**Ekran nie jest wyłączony.** `screenIsOff` pomija ten powód. Użytkownik patrzy w ekran, więc
+pigułka mówi to, co przy zwykłej ciszy — PAUZA, potem PRZERWA z licznikiem — a nie przechodzi
+w tryb ekranu, którego nikt nie widzi.
+
+**Odczyt przy ticku, notyfikacja tylko popędza.** `FrontmostAppSource` to piąty seam; silnik sam
+decyduje, czy bundle ID jest na liście (`excludedBundleIDs`), więc reguła jest testowalna bez AppKit.
+`NSWorkspace.didActivateApplicationNotification` robi tylko `kick()`, żeby zamrożenie przypadło na
+chwilę przełączenia, a nie na najbliższy tick — przy schowanej pigułce nawet 15 s później.
+
+**Lista w Ustawieniach.** Karta WYKLUCZENIA: zdanie wyjaśnienia, wiersz na aplikację (ikona, nazwa,
+„Usuń”), menu „Dodaj aplikację” z uruchomionymi aplikacjami (tylko `.regular` — agentów z paska menu
+i tak nie da się mieć z przodu) i „Inna…” z `NSOpenPanel`. Zapisywany jest bundle ID i nazwa, żeby
+lista miała co pokazać po odinstalowaniu aplikacji.
+
+**Prywatność bez zmian.** Aplikacja z przodu jest czytana tylko do porównania z listą; nie trafia do
+dziennika ani do `state.json`.

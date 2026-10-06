@@ -61,12 +61,14 @@ final class AppEnvironment {
         engine = ActivityEngine(clock: clock,
                                 idleSource: idleSource,
                                 sessionState: CGSessionStateSource(),
+                                frontmostApp: WorkspaceFrontmostAppSource(),
                                 wallClock: wallClock,
                                 thresholds: thresholds,
                                 restoring: restored?.counters,
                                 sessionStartedWall: restored?.sessionStartedWall)
 
         engine.displayGranularity = settings.showSeconds ? 1 : 60
+        engine.excludedBundleIDs = settings.excludedBundleIDs
 
         hud = HUDController(settings: settings)
 
@@ -289,6 +291,7 @@ final class AppEnvironment {
     private func settingsChanged() {
         engine.displayGranularity = settings.showSeconds ? 1 : 60
         engine.thresholds = settings.thresholds
+        engine.excludedBundleIDs = settings.excludedBundleIDs
         scheduler.reschedule()
         menuBar.setShowsTime(settings.showMenuBarTime)
         menuBar.setVisible(settings.showMenuBarItem)
