@@ -128,6 +128,11 @@ final class AppWindowController: NSWindowController {
         window?.orderFrontRegardless()
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
+        // Becoming key hands focus to the first field in the key view loop —
+        // on Settings, a number field — and the first Escape then only ends
+        // an edit nobody started. The window opens with nothing focused; Tab
+        // or a click still reaches every field.
+        window?.makeFirstResponder(nil)
         updateVisibility()
     }
 
@@ -167,6 +172,28 @@ final class AppWindowController: NSWindowController {
                   WindowRelocation.area(bounds.intersection(area)) > 0
             else { continue }
             return info[kCGWindowNumber as String] as? Int
+        }
+        return nil
+    }
+
+    /// The application whose window lies under this one: on a full-screen
+    /// Space the one that owns it, elsewhere whatever the user sees once this
+    /// window is gone. Asked of the window server for the same reason
+    /// `isFrontmost` is, and front to back, so the first stranger's window is
+    /// the one underneath.
+    private static func appUnderneath() -> NSRunningApplication? {
+        guard let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
+                                                       kCGNullWindowID) as? [[String: Any]]
+        else { return nil }
+        let own = ProcessInfo.processInfo.processIdentifier
+        for info in windows {
+            guard info[kCGWindowLayer as String] as? Int == 0,
+                  (info[kCGWindowAlpha as String] as? Double ?? 1) > 0,
+                  let pid = info[kCGWindowOwnerPID as String] as? pid_t, pid != own,
+                  let app = NSRunningApplication(processIdentifier: pid),
+                  app.activationPolicy == .regular
+            else { continue }
+            return app
         }
         return nil
     }
@@ -223,7 +250,16 @@ extension AppWindowController: NSWindowDelegate {
     /// The window is kept alive between openings (`isReleasedWhenClosed` is
     /// false and the environment holds the controller). By the time this runs
     /// `isVisible` is still true, so the state is set by hand.
+    ///
+    /// Focus goes back to the app underneath. An accessory app with no window
+    /// left stays active and takes every keystroke into nowhere — on a
+    /// full-screen Space nothing even looks focused. Only while this app is
+    /// the active one: closed from the menu bar with someone else in front,
+    /// there is nothing to hand back.
     func windowWillClose(_ notification: Notification) {
+        if NSApp.isActive {
+            Self.appUnderneath()?.activate(from: .current, options: [])
+        }
         if settingsShown {
             settingsShown = false
             onSettingsVisibilityChanged?(false)
