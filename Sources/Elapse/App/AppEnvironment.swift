@@ -61,7 +61,7 @@ final class AppEnvironment {
         engine = ActivityEngine(clock: clock,
                                 idleSource: idleSource,
                                 sessionState: CGSessionStateSource(),
-                                frontmostApp: WorkspaceFrontmostAppSource(),
+                                runningApps: WorkspaceRunningAppsSource(),
                                 wallClock: wallClock,
                                 thresholds: thresholds,
                                 restoring: restored?.counters,

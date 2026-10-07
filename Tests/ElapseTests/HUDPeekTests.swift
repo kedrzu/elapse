@@ -29,7 +29,23 @@ struct HUDPeekTests {
         #expect(peek.presentation(for: .session, latched: true, at: t0) == .hidden)
     }
 
+    @Test("With nothing holding it, an excluded app running hides every pill")
+    func idleRespectsTheExclusion() {
+        let peek = HUDPeek()
+
+        #expect(peek.presentation(for: .session, latched: false, excluded: true, at: t0) == .hidden)
+        #expect(peek.presentation(for: .onBreak(.away), latched: false, excluded: true, at: t0) == .hidden)
+    }
+
     // MARK: Held
+
+    @Test("A hold beats the exclusion and shows what the engine is saying")
+    func holdBeatsTheExclusion() {
+        var peek = HUDPeek()
+        peek.hold(.menu)
+
+        #expect(peek.presentation(for: .onBreak(.away), latched: false, excluded: true, at: t0) == .onBreak(.away))
+    }
 
     @Test("A hold raises the pill before the threshold has been reached")
     func holdBeatsTheThreshold() {

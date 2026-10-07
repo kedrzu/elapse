@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// WYKLUCZENIA: the applications whose focus is a break.
+/// WYKLUCZENIA: the applications whose running is a break.
 ///
 /// A list rather than a column of `SettingsRow`s — each line is an app, not an
 /// option, and has nothing to explain beyond the one sentence at the top.

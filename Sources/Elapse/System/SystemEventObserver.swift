@@ -62,10 +62,14 @@ final class SystemEventObserver {
             self?.scheduler.kick()
         }
 
-        // An excluded app stops the counter at the switch, not at whatever
+        // An excluded app stops the counter at its launch, not at whatever
         // tick happened to come next — fifteen seconds later while the HUD is
-        // hidden. The tick polls the front app itself, so this is only a nudge.
-        observe(workspace, NSWorkspace.didActivateApplicationNotification) { [weak self] in
+        // hidden — and quitting it lets the next input count at once. The tick
+        // polls the running apps itself, so these are only a nudge.
+        observe(workspace, NSWorkspace.didLaunchApplicationNotification) { [weak self] in
+            self?.scheduler.kick()
+        }
+        observe(workspace, NSWorkspace.didTerminateApplicationNotification) { [weak self] in
             self?.scheduler.kick()
         }
 

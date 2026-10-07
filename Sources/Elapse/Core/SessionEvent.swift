@@ -28,7 +28,8 @@ struct SessionEvent: Codable, Sendable, Equatable {
     var seconds: TimeInterval?
     /// Why, in the few cases where the kind alone does not say: `"break"` or
     /// `"manual"` for a session that ended, `"recovery"` for one closed by the
-    /// relaunch path, `"clean"` for a deliberate quit.
+    /// relaunch path, `"clean"` for a deliberate quit, `"excludedApp"` for a
+    /// break begun by an excluded app running — never which app it was.
     var reason: String?
 
     init(at: Date, kind: SessionEventKind,

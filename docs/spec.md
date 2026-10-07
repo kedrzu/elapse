@@ -38,9 +38,9 @@ pierwszy input po REAL_BREAK       → nowa sesja od zera, automatycznie
 ```
 
 Dowiedziona nieobecność (sen systemu, sen ekranu, ekran blokady, przełączenie użytkownika,
-wykluczona aplikacja na pierwszym planie — §23) wchodzi
+uruchomiona wykluczona aplikacja — §23) wchodzi
 od razu w `SHORT_IDLE`, z pominięciem karencji `IDLE_PAUSE`, i przechodzi w `REAL_BREAK` po tym samym
-progu `REAL_BREAK_THRESHOLD`. Szczegóły w §10.
+progu `REAL_BREAK_THRESHOLD` — poza wykluczoną aplikacją, której wystarcza `IDLE_PAUSE`. Szczegóły w §10.
 
 Progi konfigurowalne. Domyślnie 120 s i 300 s.
 
@@ -1045,3 +1045,38 @@ lista miała co pokazać po odinstalowaniu aplikacji.
 
 **Prywatność bez zmian.** Aplikacja z przodu jest czytana tylko do porównania z listą; nie trafia do
 dziennika ani do `state.json`.
+
+### Uruchomiona, nie na pierwszym planie (2026-10-07)
+
+Pierwsza wersja nie przetrwała pierwszego serialu. Michał oglądał w VLC i dostał dokładnie to, co
+opisano wyżej: pigułkę nad filmem, najpierw PAUZA, potem PRZERWA. Przy sesji powyżej progu pigułka
+sesji wisiała tam od pierwszej sekundy. Druga rzecz wyszła przy rozmowie: przełączenie na chwilę do
+innej aplikacji albo otwarcie następnego odcinka zostawiało między dwiema przerwami dwuminutowe
+„sesje pracy”. Trzecia: z zewnątrz nie dało się odróżnić, czy wykluczenie w ogóle zadziałało, bo
+film oglądany bez dotykania klawiatury i zwykła cisza wyglądają tak samo.
+
+**Wyzwalaczem jest to, że aplikacja działa.** `FrontmostAppSource` ustąpił `RunningAppsSource`
+(`NSWorkspace.runningApplications`), a notyfikacje `didLaunchApplication`/`didTerminateApplication`
+robią tylko `kick()`. Kto pracuje, nie potrzebuje odtwarzacza w tle. Cena: VLC nie kończy się po
+zamknięciu okna, więc dopóki nie ma ⌘Q, wszystko jest przerwą. Napis na karcie mówi to wprost.
+
+**Pauza od startu, przerwa po `IDLE_PAUSE`.** Licznik staje w chwili uruchomienia, jak dotąd, ale
+sesja kończy się po progu pauzy (2 min), a nie przerwy. `absenceBreakThreshold` w silniku podmienia
+próg w trzech miejscach: koniec sesji w `tick()`, wybudzenie w `suggestedInterval`, stan w
+`publish()`. Dwie minuty to wystarczający debounce na zajrzenie do odtwarzacza. Przerwa po pięciu
+zostawiałaby sesje-ogryzki między odcinkami. `resolveAbsenceIfPossible` zostaje przy
+`REAL_BREAK_THRESHOLD`: powód jest tam już zdjęty, a sesję i tak zamknął wcześniejszy tick.
+
+**Pigułka znika, menu bar liczy.** Akapit „Ekran nie jest wyłączony” wyżej jest nieaktualny.
+`EngineSnapshot.excludedAppRunning` to osobny bit, nie `.hidden`. `presentation` zostaje prawdziwa,
+więc menu bar pokazuje glif przerwy i jej minuty, a latch „ukryj do następnej sesji” nie bierze
+filmu za koniec sesji. `HUDPeek` chowa pigułkę, dopóki bit stoi. Peek, czyli otwarte okno albo
+flash przy starcie, nadal wygrywa. Kadencja w tym czasie to pełne minuty, bo patrzy tylko menu bar.
+
+**Podsumowanie po powrocie.** Póki aplikacja działa, silnik nie ustawia `breakShownAt`, więc po ⌘Q
+przerwa przechodzi istniejącą ścieżką „odkrytej po fakcie” i pigułka pokazuje na `breakLinger`, ile
+trwała. Wypad krótszy niż `IDLE_PAUSE` w ogóle nie zaczyna wyświetlania przerwy, więc nie zostawia
+nic.
+
+**Dziennik mówi dlaczego.** `breakStarted` dostaje `reason: "excludedApp"`, bez nazwy aplikacji.
+To jedyny sposób, żeby po fakcie sprawdzić, że wykluczenie zadziałało.

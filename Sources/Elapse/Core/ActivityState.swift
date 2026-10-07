@@ -159,6 +159,11 @@ struct EngineSnapshot: Sendable, Equatable {
     /// same number `longestSessionToday` was given. Zero when there is no break.
     var sessionBeforeBreak: TimeInterval = 0
     var presentation: HUDPresentation = .hidden
+    /// An excluded app is running, and the pill stays off screen whatever
+    /// `presentation` says. Kept apart rather than folded into `.hidden`: the
+    /// menu bar goes on counting the break, and the HUD's latch must not read
+    /// a film as the end of the session it was asked to keep quiet about.
+    var excludedAppRunning = false
 
     var shouldShowHUD: Bool { presentation != .hidden }
 }

@@ -21,7 +21,7 @@ enum AbsenceReason: String, Sendable, CaseIterable {
     /// Another user is in front of the machine. The idle counter is system-wide,
     /// so without this their typing would be credited to us.
     case userSwitched
-    /// An application the user has marked as not-work is in front. Hard, like
+    /// An application the user has marked as not-work is running. Hard, like
     /// the lock: it is polled every tick, so it cannot go stale — and input
     /// while it stands is exactly the input that must not count.
     case excludedApp
@@ -43,10 +43,10 @@ final class ActivityEngine {
     private let clock: any MonotonicClock
     private let idleSource: any IdleTimeSource
     private let sessionState: any SessionStateSource
-    private let frontmostApp: any FrontmostAppSource
+    private let runningApps: any RunningAppsSource
     private let wallClock: any WallClock
 
-    /// Applications whose focus is a break, by bundle identifier. Set from
+    /// Applications whose running is a break, by bundle identifier. Set from
     /// outside, like `displayGranularity`; picked up at the next tick.
     var excludedBundleIDs: Set<String> = []
 
@@ -80,6 +80,19 @@ final class ActivityEngine {
     /// open on their own. The sleep reasons do not.
     private var hasHardAbsenceReason: Bool {
         !absenceReasons.subtracting(AbsenceReason.soft).isEmpty
+    }
+    /// An excluded app is running: the user is somewhere they asked not to be
+    /// counted, and the pill keeps off the screen until they leave.
+    private var excludedAppRunning: Bool { absenceReasons.contains(.excludedApp) }
+    /// How long the current absence lasts before it is a break.
+    ///
+    /// An excluded app gets the pause threshold rather than the break one. The
+    /// user is not away from the desk, they have chosen to stop working — and a
+    /// second episode started two minutes after the first would otherwise leave
+    /// a session of two minutes behind it. The pause is still there as a
+    /// debounce: opening the player for a moment does not cost the session.
+    private var absenceBreakThreshold: TimeInterval {
+        excludedAppRunning ? thresholds.pause : thresholds.realBreak
     }
 
     private var counters: Counters
@@ -147,9 +160,9 @@ final class ActivityEngine {
     /// Nobody can see the screen: it is asleep, locked, or showing another
     /// user's session. Not the same thing as "absent" — a dropped `didWake`
     /// leaves an absence standing with no reason behind it, and in that case the
-    /// screen is demonstrably on. So is an excluded app: the user is right there
-    /// looking at it, which is why its break reads as a pause and then a break
-    /// rather than as a dark screen.
+    /// screen is demonstrably on. So it is with an excluded app running — the
+    /// pill is kept off it for a different reason, `excludedAppRunning`, and the
+    /// menu bar still counts the break.
     private var screenIsOff: Bool { !absenceReasons.subtracting([.excludedApp]).isEmpty }
 
     /// The finest unit the HUD is currently showing, in seconds: 1 when the user
@@ -175,7 +188,7 @@ final class ActivityEngine {
     init(clock: any MonotonicClock,
          idleSource: any IdleTimeSource,
          sessionState: any SessionStateSource,
-         frontmostApp: any FrontmostAppSource,
+         runningApps: any RunningAppsSource,
          wallClock: any WallClock,
          thresholds: Thresholds = .default,
          restoring restored: Counters? = nil,
@@ -183,7 +196,7 @@ final class ActivityEngine {
         self.clock = clock
         self.idleSource = idleSource
         self.sessionState = sessionState
-        self.frontmostApp = frontmostApp
+        self.runningApps = runningApps
         self.wallClock = wallClock
         self.thresholds = thresholds
         self.day = DayBoundary(dayStartHour: thresholds.dayStartHour, wallClock: wallClock)
@@ -252,7 +265,7 @@ final class ActivityEngine {
         if let since = absentSince {
             // The counter is frozen and nothing can change it until the absence
             // becomes a break, so ask for exactly one wakeup, at that instant.
-            let remaining = since + thresholds.realBreak - clock.nowSeconds()
+            let remaining = since + absenceBreakThreshold - clock.nowSeconds()
             guard remaining > 0 else { return screenIsOff ? 60 : breakTickInterval }
             // The cap exists for the dropped wake notification that would leave
             // a frozen clock on screen: bound the wait so it visibly unfreezes.
@@ -282,11 +295,16 @@ final class ActivityEngine {
 
     /// How often a live break counter needs redrawing. Lands *on* the unit
     /// rather than a moment past it, the same trick the menu-bar clipping uses.
+    ///
+    /// With an excluded app running the pill is off screen and only the menu
+    /// bar is counting, in whole minutes — a film watched with seconds switched
+    /// on would otherwise cost a wakeup every second of it.
     private var breakTickInterval: TimeInterval {
-        guard displayGranularity > 1 else { return 1 }
-        guard let since = breakSince else { return displayGranularity }
+        let unit = excludedAppRunning ? 60 : displayGranularity
+        guard unit > 1 else { return 1 }
+        guard let since = breakSince else { return unit }
         let elapsed = max(0, clock.nowSeconds() - since)
-        return max(0.25, displayGranularity - elapsed.truncatingRemainder(dividingBy: displayGranularity))
+        return max(0.25, unit - elapsed.truncatingRemainder(dividingBy: unit))
     }
 
     func tick() {
@@ -303,7 +321,7 @@ final class ActivityEngine {
             // idle counter is system-wide, so it is a password at the login
             // window or the other user typing at their own desk.
             let unbroken = hasHardAbsenceReason || now - idleSource.idleSeconds() <= since
-            if unbroken, now - since >= thresholds.realBreak {
+            if unbroken, now - since >= absenceBreakThreshold {
                 endSessionIfAny(trimming: graceAtFreeze)
             }
             publish()
@@ -379,11 +397,10 @@ final class ActivityEngine {
         // state; the distributed notifications are only a nudge to tick sooner.
         setAbsence(.screenLocked, sessionState.isScreenLocked)
         setAbsence(.userSwitched, !sessionState.isOnConsole)
-        // Polled rather than driven by the activation notification, which only
-        // asks for this tick sooner: a list edited while the app is in front
-        // has no notification of its own.
-        let inFront = frontmostApp.frontmostBundleID
-        setAbsence(.excludedApp, inFront.map(excludedBundleIDs.contains) ?? false)
+        // Polled rather than driven by the launch and terminate notifications,
+        // which only ask for this tick sooner: a list edited while the app is
+        // running has no notification of its own.
+        setAbsence(.excludedApp, !runningApps.runningBundleIDs.isDisjoint(with: excludedBundleIDs))
     }
 
     /// Ends an absence, but only on proof that the user is back.
@@ -545,7 +562,8 @@ final class ActivityEngine {
         sessionBeforeBreak = interrupted ?? counters.continuousWorkSeconds
         // `lastInputWall` is the wall twin of `lPrev`, the anchor just taken:
         // the break began at the last real input, not at the tick that noticed.
-        emit(.breakStarted, at: lastInputWall)
+        emit(.breakStarted, at: lastInputWall,
+             reason: excludedAppRunning ? AbsenceReason.excludedApp.rawValue : nil)
     }
 
     /// Marks the break as over at the instant of the input that ended it, not at
@@ -772,7 +790,7 @@ final class ActivityEngine {
             // shut lid — but it is not a *break* until it has lasted as long as
             // one. Deliberately not routed through the idle ladder below, which
             // would report `.active` for the first two minutes.
-            state = now - since >= thresholds.realBreak ? .realBreak : .shortIdle
+            state = now - since >= absenceBreakThreshold ? .realBreak : .shortIdle
         } else {
             let idle = max(0, now - lPrev)
             if idle < thresholds.pause {
@@ -843,7 +861,10 @@ final class ActivityEngine {
         // Before the equality guard below: a break republished without moving
         // the snapshot is still a break on screen, and this anchor records the
         // first *frame*, not the first *difference*.
-        if presentation.isBreak, breakShownAt == nil { breakShownAt = now }
+        //
+        // Not while an excluded app runs: the pill is held off screen, and a
+        // break nobody saw is the one that gets its summary on the way back.
+        if presentation.isBreak, !excludedAppRunning, breakShownAt == nil { breakShownAt = now }
 
         let next = EngineSnapshot(
             state: state,
@@ -853,7 +874,8 @@ final class ActivityEngine {
             breaksToday: counters.breaksToday,
             breakSeconds: breakElapsed,
             sessionBeforeBreak: interrupted,
-            presentation: presentation
+            presentation: presentation,
+            excludedAppRunning: excludedAppRunning
         )
         guard next != snapshot else { return }
         snapshot = next

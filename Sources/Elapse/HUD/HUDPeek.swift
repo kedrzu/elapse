@@ -83,18 +83,21 @@ struct HUDPeek: Equatable, Sendable {
         return expiresAt - now
     }
 
-    /// What the pill shows, given what the engine says and whether the latch is down.
+    /// What the pill shows, given what the engine says, whether the latch is
+    /// down and whether an excluded app is running.
     ///
-    /// A peek outranks both silences. The engine's `.hidden` means "this session
-    /// has not earned the pill yet" and the latch means "not this session at
-    /// all" — but the user has just opened the surface that asks the question
-    /// the pill answers, so it answers it, and goes quiet again after. The latch
-    /// itself is never written here: it is still in force when the peek ends.
+    /// A peek outranks all three silences. The engine's `.hidden` means "this
+    /// session has not earned the pill yet", the latch means "not this session
+    /// at all" and an excluded app means "not while I am watching this" — but
+    /// the user has just opened the surface that asks the question the pill
+    /// answers, so it answers it, and goes quiet again after. The latch itself
+    /// is never written here: it is still in force when the peek ends.
     ///
     /// Anything the engine *is* saying passes through untouched, so a peek taken
     /// during a break shows the real break pill rather than a fictional session.
-    func presentation(for engine: HUDPresentation, latched: Bool, at now: Double) -> HUDPresentation {
-        guard isActive(at: now) else { return latched ? .hidden : engine }
+    func presentation(for engine: HUDPresentation, latched: Bool, excluded: Bool = false,
+                      at now: Double) -> HUDPresentation {
+        guard isActive(at: now) else { return latched || excluded ? .hidden : engine }
         return engine == .hidden ? .session : engine
     }
 }

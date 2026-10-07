@@ -21,10 +21,10 @@ protocol SessionStateSource: Sendable {
     var isOnConsole: Bool { get }
 }
 
-/// The application in front of the user, by bundle identifier. `nil` when the
-/// system cannot say — which the engine reads as "nothing to exclude".
-protocol FrontmostAppSource: Sendable {
-    var frontmostBundleID: String? { get }
+/// The applications running in this login session, by bundle identifier. An
+/// app without one cannot be on the exclusion list, so it is simply left out.
+protocol RunningAppsSource: Sendable {
+    var runningBundleIDs: Set<String> { get }
 }
 
 /// Calendar time. Used for bucketing days and for timestamps — never for

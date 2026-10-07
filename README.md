@@ -86,10 +86,10 @@ liczy się dalej** — wtedy po prostu pracujesz na drugim ekranie.
 ### Aplikacje wykluczone
 
 W Ustawieniach (karta WYKLUCZENIA) można wskazać aplikacje, które nie są pracą — odtwarzacz,
-prywatny komunikator. Dopóki któraś z nich jest na pierwszym planie, Elapse traktuje to dokładnie
-jak zamkniętą pokrywę: licznik staje w chwili przełączenia, input w środku niczego nie dowodzi,
-pobyt krótszy niż próg przerwy to pauza, dłuższy kończy sesję. Powrót do pracy to pierwszy input
-po przełączeniu się z powrotem.
+prywatny komunikator. Dopóki któraś z nich jest uruchomiona (nie musi być na pierwszym planie),
+Elapse nie liczy pracy: licznik staje w chwili uruchomienia, input w tym czasie niczego nie dowodzi,
+pigułka znika, a menu bar liczy przerwę. Pobyt krótszy niż próg pauzy (2 min) to pauza i sesja trwa
+dalej, dłuższy ją kończy. Po zamknięciu aplikacji (⌘Q) pigułka pokazuje, ile trwała przerwa.
 
 ## HUD
 
@@ -240,8 +240,9 @@ i UserDefaults
 Żadnego keyloggingu, żadnych treści, żadnych screenshotów, żadnej aktywności per-aplikacja.
 Dziennik zawiera wyłącznie znaczniki czasu i rodzaje zdarzeń — start i koniec sesji, start i koniec
 przerwy, zmiana doby, start i zamknięcie aplikacji. Żadnych nazw aplikacji, okien ani tytułów.
-Aplikacja na pierwszym planie jest odczytywana przy każdym ticku wyłącznie po to, żeby porównać ją
-z listą wykluczeń — nie trafia ani do dziennika, ani do stanu.
+Lista uruchomionych aplikacji jest odczytywana przy każdym ticku wyłącznie po to, żeby porównać ją
+z listą wykluczeń — nie trafia ani do dziennika, ani do stanu. Dziennik zapisuje tylko, że przerwa
+zaczęła się przez wykluczenie (`"reason": "excludedApp"`), nie przez którą aplikację.
 Nic nie jest z niego usuwane — to jedyne źródło Historii. Każde zdarzenie trafia do pliku dnia,
 którego dotyczy (lokalna data jego znacznika czasu), więc przeszłość nie rośnie w jednym pliku,
 który trzeba czytać i przepisywać w całości.

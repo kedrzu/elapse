@@ -4643,120 +4643,120 @@
       }
     },
     "settings.exclusions.caption" : {
-      "comment" : "Above the list of excluded apps: while one of them is in front, the session counter stops at once and the session ends after the break threshold",
+      "comment" : "Above the list of excluded apps: while one of them is running, no work is counted and the pill hides; the counter stops at once, a break begins after the pause threshold, quitting the app resumes counting",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما دام أحد هذه التطبيقات في المقدمة، يعدّ Elapse ذلك استراحة: يتوقف عدّاد الجلسة فورًا، وبعد عتبة الاستراحة تنتهي الجلسة."
+            "value" : "ما دام أحد هذه التطبيقات قيد التشغيل، لا يحتسب Elapse العمل ويُخفي المؤشر: يتوقف عدّاد الجلسة فورًا، وبعد عتبة «إيقاف العدّاد بعد» تبدأ استراحة. لاستئناف العدّ، أنهِ التطبيق (⌘Q)."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dokud je některá z těchto aplikací v popředí, Elapse to počítá jako přestávku: počítadlo relace se hned zastaví a po prahu přestávky relace skončí."
+            "value" : "Dokud běží některá z těchto aplikací, Elapse nepočítá práci a skryje pilulku: počítadlo relace se hned zastaví a po prahu „Zastavit počítadlo po“ začne přestávka. Chcete-li znovu počítat, ukončete aplikaci (⌘Q)."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solange eine dieser Apps im Vordergrund ist, wertet Elapse das als Pause: Der Sitzungszähler stoppt sofort, und nach der Pausenschwelle endet die Sitzung."
+            "value" : "Solange eine dieser Apps läuft, zählt Elapse keine Arbeit und blendet die Anzeige aus: Der Sitzungszähler stoppt sofort, und nach der Schwelle „Zähler anhalten nach“ beginnt eine Pause. Um wieder zu zählen, beende die App (⌘Q)."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "While one of these apps is in front, Elapse counts it as a break: the session counter stops at once, and after the break threshold the session ends."
+            "value" : "While one of these apps is running, Elapse does not count work and hides the pill: the session counter stops at once, and after the “Stop the counter after” threshold a break begins. To start counting again, quit the app (⌘Q)."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mientras una de estas apps esté en primer plano, Elapse lo cuenta como descanso: el contador de sesión se detiene al instante y, pasado el umbral de descanso, la sesión termina."
+            "value" : "Mientras una de estas apps esté abierta, Elapse no cuenta trabajo y oculta la píldora: el contador de sesión se detiene al instante y, pasado el umbral «Detener el contador tras», empieza un descanso. Para volver a contar, cierra la app (⌘Q)."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tant qu’une de ces apps est au premier plan, Elapse compte une pause : le compteur de session s’arrête aussitôt, et la session se termine après le seuil de pause."
+            "value" : "Tant qu’une de ces apps est ouverte, Elapse ne compte pas de travail et masque la pastille : le compteur de session s’arrête aussitôt, et après le seuil « Arrêter le compteur après » une pause commence. Pour reprendre le décompte, quittez l’app (⌘Q)."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जब तक इनमें से कोई ऐप सामने है, Elapse इसे ब्रेक मानता है: सत्र काउंटर तुरंत रुक जाता है, और ब्रेक सीमा के बाद सत्र समाप्त हो जाता है।"
+            "value" : "जब तक इनमें से कोई ऐप चल रहा है, Elapse काम नहीं गिनता और सूचक छिपा देता है: सत्र काउंटर तुरंत रुक जाता है, और “गिनती रोकें इतने बाद” सीमा के बाद ब्रेक शुरू होता है। फिर से गिनती के लिए ऐप बंद करें (⌘Q)।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finché una di queste app è in primo piano, Elapse la conta come pausa: il contatore della sessione si ferma subito e, superata la soglia di pausa, la sessione finisce."
+            "value" : "Finché una di queste app è aperta, Elapse non conta il lavoro e nasconde la pillola: il contatore della sessione si ferma subito e, superata la soglia «Ferma il contatore dopo», inizia una pausa. Per riprendere a contare, chiudi l’app (⌘Q)."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "これらのアプリが最前面にある間、Elapse は休憩とみなします。セッションのカウンターはすぐに止まり、休憩のしきい値を過ぎるとセッションは終了します。"
+            "value" : "これらのアプリが起動している間、Elapse は作業を数えず、インジケータを隠します。セッションのカウンターはすぐに止まり、「カウンタを止めるまで」のしきい値を過ぎると休憩になります。再び数えるには、アプリを終了してください（⌘Q）。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 앱 중 하나가 앞에 있는 동안 Elapse는 휴식으로 봅니다. 세션 카운터는 즉시 멈추고, 휴식 기준을 넘으면 세션이 끝납니다."
+            "value" : "이 앱 중 하나가 실행 중인 동안 Elapse는 작업을 세지 않고 인디케이터를 숨깁니다. 세션 카운터는 즉시 멈추고, ‘카운터를 멈출 시점’ 기준을 넘으면 휴식이 시작됩니다. 다시 세려면 앱을 종료하세요(⌘Q)."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zolang een van deze apps vooraan staat, telt Elapse dat als pauze: de sessieteller stopt meteen en na de pauzedrempel eindigt de sessie."
+            "value" : "Zolang een van deze apps draait, telt Elapse geen werk en verbergt het de indicator: de sessieteller stopt meteen en na de drempel ‘Teller stoppen na’ begint een pauze. Stop de app (⌘Q) om weer te tellen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy któraś z tych aplikacji jest na pierwszym planie, Elapse uznaje to za przerwę: licznik sesji staje od razu, a po progu przerwy sesja się kończy."
+            "value" : "Dopóki któraś z tych aplikacji jest uruchomiona, Elapse nie liczy pracy i chowa pigułkę: licznik sesji staje od razu, a po progu „Zatrzymaj licznik po” zaczyna się przerwa. Żeby wrócić do liczenia, zamknij aplikację (⌘Q)."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enquanto um desses apps estiver em primeiro plano, o Elapse conta como pausa: o contador da sessão para na hora e, após o limite de pausa, a sessão termina."
+            "value" : "Enquanto um desses apps estiver aberto, o Elapse não conta trabalho e esconde a pílula: o contador da sessão para na hora e, após o limite “Parar o contador após”, começa uma pausa. Para voltar a contar, encerre o app (⌘Q)."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пока одно из этих приложений на переднем плане, Elapse считает это перерывом: счётчик сессии сразу останавливается, а после порога перерыва сессия завершается."
+            "value" : "Пока запущено одно из этих приложений, Elapse не считает работу и прячет плашку: счётчик сессии сразу останавливается, а после порога «Останавливать счётчик через» начинается перерыв. Чтобы снова считать, закройте приложение (⌘Q)."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Så länge någon av de här apparna ligger överst räknar Elapse det som paus: sessionsräknaren stannar direkt och efter pauströskeln avslutas sessionen."
+            "value" : "Så länge någon av de här apparna är igång räknar Elapse inte arbete och döljer indikatorn: sessionsräknaren stannar direkt och efter tröskeln ”Stoppa räknaren efter” börjar en paus. Avsluta appen (⌘Q) för att räkna igen."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu uygulamalardan biri öndeyken Elapse bunu mola sayar: oturum sayacı hemen durur, mola eşiği geçince oturum biter."
+            "value" : "Bu uygulamalardan biri çalışırken Elapse çalışma saymaz ve göstergeyi gizler: oturum sayacı hemen durur, “Sayacı şundan sonra durdur” eşiği geçince mola başlar. Yeniden saymak için uygulamadan çıkın (⌘Q)."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Поки одна з цих програм на передньому плані, Elapse вважає це перервою: лічильник сесії одразу зупиняється, а після порогу перерви сесія завершується."
+            "value" : "Поки запущена одна з цих програм, Elapse не рахує роботу й ховає пігулку: лічильник сесії одразу зупиняється, а після порогу «Зупиняти лічильник через» починається перерва. Щоб знову рахувати, закрийте програму (⌘Q)."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当其中任一应用位于最前面时，Elapse 视为休息：会话计时立即停止，超过休息阈值后会话结束。"
+            "value" : "只要其中任一应用正在运行，Elapse 就不计工作并隐藏胶囊：会话计时立即停止，超过“多久后停止计时”阈值后开始休息。要重新计时，请退出该应用（⌘Q）。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當其中任一 App 位於最前面時，Elapse 視為休息：工作階段計時立即停止，超過休息門檻後工作階段結束。"
+            "value" : "只要其中任一 App 正在執行，Elapse 就不計工作並隱藏膠囊：工作階段計時立即停止，超過「多久後停止計時」門檻後開始休息。要重新計時，請結束該 App（⌘Q）。"
           }
         }
       }
@@ -7142,7 +7142,7 @@
       }
     },
     "settings.section.exclusions" : {
-      "comment" : "Settings section: applications whose focus counts as a break, not as work",
+      "comment" : "Settings section: applications whose running counts as a break, not as work",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

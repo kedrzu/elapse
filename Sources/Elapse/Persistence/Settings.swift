@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// An application whose focus counts as a break rather than as work.
+/// An application whose running counts as a break rather than as work.
 ///
 /// The name is stored alongside the identifier so the list still has something
 /// to say about an app that has since been uninstalled.
@@ -86,7 +86,7 @@ final class Settings {
         set { withMutation(keyPath: \.showMenuBarTime) { defaults.set(newValue, forKey: Key.showMenuBarTime) } }
     }
 
-    /// Applications whose focus counts as a break. Kept in the order they were
+    /// Applications whose running counts as a break. Kept in the order they were
     /// added, which is the order the Settings card lists them in.
     var excludedApps: [ExcludedApp] {
         get {

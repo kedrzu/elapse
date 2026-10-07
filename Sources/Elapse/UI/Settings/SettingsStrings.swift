@@ -48,7 +48,7 @@ enum SettingsStrings {
             comment: "Settings section: a live preview of the pill")
         static let exclusions = String(
             localized: "settings.section.exclusions", defaultValue: "WYKLUCZENIA",
-            comment: "Settings section: applications whose focus counts as a break, not as work")
+            comment: "Settings section: applications whose running counts as a break, not as work")
     }
 
     /// Under the preview. The real pill is peeking too while this page is up,
@@ -205,8 +205,8 @@ enum SettingsStrings {
     enum Exclusions {
         static let caption = String(
             localized: "settings.exclusions.caption",
-            defaultValue: "Gdy któraś z tych aplikacji jest na pierwszym planie, Elapse uznaje to za przerwę: licznik sesji staje od razu, a po progu przerwy sesja się kończy.",
-            comment: "Above the list of excluded apps: while one of them is in front, the session counter stops at once and the session ends after the break threshold")
+            defaultValue: "Dopóki któraś z tych aplikacji jest uruchomiona, Elapse nie liczy pracy i chowa pigułkę: licznik sesji staje od razu, a po progu „Zatrzymaj licznik po” zaczyna się przerwa. Żeby wrócić do liczenia, zamknij aplikację (⌘Q).",
+            comment: "Above the list of excluded apps: while one of them is running, no work is counted and the pill hides; the counter stops at once, a break begins after the pause threshold, quitting the app resumes counting")
         static let empty = String(
             localized: "settings.exclusions.empty",
             defaultValue: "Żadna aplikacja nie jest wykluczona.",

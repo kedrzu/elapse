@@ -187,6 +187,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
         // the threshold — see `HUDPeek`.
         let target = peek.presentation(for: snapshot.presentation,
                                        latched: hiddenUntilNextSession,
+                                       excluded: snapshot.excludedAppRunning,
                                        at: now)
         if snapshot.presentation == .hidden { hiddenUntilNextSession = false }
 
