@@ -33,6 +33,12 @@ enum MenuBarStrings {
 /// running session, because the HUD says nothing for the first three quarters of
 /// an hour and "how long have I been at this?" is askable before then.
 ///
+/// At work the number stands alone. A glyph is there to say *which* number
+/// this is, and work is what the bar shows all day — so the mark appears only
+/// when the reading changes meaning: the pill's own `pause` bar for a pause,
+/// its `coffee` cup for a break. The clock comes back only when the time is
+/// switched off, because an item with neither has nothing left to click.
+///
 /// Two rules keep it from becoming a second ticking clock. It counts in minutes
 /// and never in seconds: a digit changing once a second in the strip of screen
 /// the eye returns to all day is precisely the pull the HUD exists to avoid. And
@@ -55,11 +61,16 @@ final class MenuBarController: NSObject {
     /// The last string actually pushed to the button, so repeat ticks are free.
     private var lastTitle: String?
     private var showsTime = true
-    private var lastWasBreak = false
+    /// What is beside the number. `nil` before the first refresh, so a fresh
+    /// button always gets its image set.
+    private var lastGlyph: Glyph?
     /// Built once each. The bar refreshes often enough that rasterising a glyph
-    /// per refresh would be waste, and both are immutable.
+    /// per refresh would be waste, and all three are immutable.
     private lazy var sessionGlyph = MenuBarController.glyph()
-    private lazy var breakGlyph = MenuBarController.breakGlyph()
+    private lazy var pauseGlyph = MenuBarController.breakGlyph("pause", description: "Paused")
+    private lazy var coffeeGlyph = MenuBarController.breakGlyph("coffee", description: "On a break")
+
+    private enum Glyph { case none, clock, pause, coffee }
     /// Built once and lent to the item only for the length of a right click;
     /// an item that owns a menu opens it on every click, left ones included.
     private lazy var menu = buildMenu()
@@ -84,7 +95,6 @@ final class MenuBarController: NSObject {
         if visible {
             guard item == nil else { return }
             let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            status.button?.image = sessionGlyph
             status.button?.font = MenuBarController.barFont()
             // `imageLeading`, not `imageLeft`: the glyph belongs before the
             // text in reading order, whichever way the system reads.
@@ -95,12 +105,14 @@ final class MenuBarController: NSObject {
             status.button?.action = #selector(buttonClicked)
             status.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
             item = status
-            lastTitle = nil                 // a fresh button has no title to match
+            lastTitle = nil                 // a fresh button has nothing to match
+            lastGlyph = nil
             refresh()
         } else {
             if let item { NSStatusBar.system.removeStatusItem(item) }
             item = nil
             lastTitle = nil
+            lastGlyph = nil
         }
     }
 
@@ -129,14 +141,27 @@ final class MenuBarController: NSObject {
         let onBreak = lastSnapshot.presentation.isBreak
         let seconds = onBreak ? lastSnapshot.breakSeconds : lastSnapshot.continuousWorkSeconds
         let title = showsTime ? TimeFormatter.compact(seconds) : ""
-        guard title != lastTitle || onBreak != lastWasBreak else { return }
+        let glyph: Glyph
+        switch lastSnapshot.presentation {
+        // The same split as the pill's `symbol(for:)`: only a pause has its
+        // own mark, every other kind of break is the cup.
+        case .onBreak(.paused): glyph = .pause
+        case .onBreak: glyph = .coffee
+        case .session, .hidden: glyph = title.isEmpty ? .clock : .none
+        }
+        guard title != lastTitle || glyph != lastGlyph else { return }
         lastTitle = title
-        if onBreak != lastWasBreak {
-            lastWasBreak = onBreak
-            button.image = onBreak ? breakGlyph : sessionGlyph
+        if glyph != lastGlyph {
+            lastGlyph = glyph
+            switch glyph {
+            case .none: button.image = nil
+            case .clock: button.image = sessionGlyph
+            case .pause: button.image = pauseGlyph
+            case .coffee: button.image = coffeeGlyph
+            }
         }
         button.title = title
-        button.imagePosition = title.isEmpty ? .imageOnly : .imageLeading
+        button.imagePosition = glyph == .none ? .noImage : title.isEmpty ? .imageOnly : .imageLeading
         // Square is the standard glyph-only slot; with a title the item has to
         // measure itself, and coming back needs the square restored by hand.
         item.length = title.isEmpty ? NSStatusItem.squareLength : NSStatusItem.variableLength
@@ -267,17 +292,22 @@ final class MenuBarController: NSObject {
         return image
     }
 
-    /// The break glyph, from SF Symbols rather than drawn by hand.
+    /// A pause or break glyph: the pill's own Lucide SVG, as a template image.
     ///
-    /// The clock above is bespoke because it is the app's mark; this one only
-    /// has to say "away from the desk", which the system already has a stock
-    /// figure for — and one the user has seen a thousand times elsewhere.
-    static func breakGlyph() -> NSImage {
-        let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
-        guard let image = NSImage(systemSymbolName: "figure.walk",
-                                  accessibilityDescription: "On a break")?
-            .withSymbolConfiguration(config) else { return glyph() }
+    /// The same file the pill draws from, so the bar and the pill cannot pick
+    /// different pictures for the same moment. A copy rather than the cached
+    /// `NSImage` itself: `HUDIcons.vector` is shared with the pill, and flagging
+    /// it as a template there would reach into the HUD's own rendering. The
+    /// drawing handler re-runs per context, so it stays vector to the bar.
+    static func breakGlyph(_ name: String, description: String) -> NSImage {
+        guard let vector = HUDIcons.vector(name) else { return glyph() }
+        let side: CGFloat = 16
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            vector.draw(in: rect)
+            return true
+        }
         image.isTemplate = true
+        image.accessibilityDescription = description
         return image
     }
 }

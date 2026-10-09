@@ -1,13 +1,14 @@
 //
 //  RenderMenuBarGlyph.swift
-//  Renders the real menu-bar glyph so it can be looked at.
+//  Renders the real menu-bar glyphs so they can be looked at.
 //
 //  Run with:  make menubar-preview
 //  Output:    Tools/out/menubar.png  (gitignored)
 //
-//  This compiles the app's own MenuBarController and calls its `glyph()`. A
-//  redrawn copy would prove nothing: the bug worth catching here is exactly the
-//  kind that comes from the two drifting apart.
+//  This compiles the app's own MenuBarController and calls its `glyph()` and
+//  `breakGlyph(_:description:)`. A redrawn copy would prove nothing: the bug
+//  worth catching here is exactly the kind that comes from the two drifting
+//  apart. One row per glyph — the clock (time switched off), pause, coffee.
 //
 //  Shown at 1x and at 4x, on a light bar and a dark one, because a template image
 //  is only an alpha mask — the system tints it either way and a shape that works
@@ -31,7 +32,10 @@ func tinted(_ image: NSImage, _ color: NSColor, scale: CGFloat) -> NSImage {
 
 @MainActor
 func render() throws {
-    let glyph = MenuBarController.glyph()
+    HUDIcons.searchPaths = [URL(fileURLWithPath: "Sources/Elapse/Resources/Icons", isDirectory: true)]
+    let glyphs = [MenuBarController.glyph(),
+                  MenuBarController.breakGlyph("pause", description: "Paused"),
+                  MenuBarController.breakGlyph("coffee", description: "On a break")]
     let bars: [(NSColor, NSColor, String)] = [
         (NSColor(white: 0.96, alpha: 1), .black, "light menu bar"),
         (NSColor(white: 0.13, alpha: 1), .white, "dark menu bar"),
@@ -41,14 +45,15 @@ func render() throws {
     let gap: CGFloat = 26
     let rowH: CGFloat = 18 * 8 + 44
     let width = pad * 2 + scales.reduce(0) { $0 + 18 * $1 + gap }
-    let height = pad * 2 + rowH * CGFloat(bars.count)
+    let rows = bars.flatMap { bar in glyphs.map { (bar, $0) } }
+    let height = pad * 2 + rowH * CGFloat(rows.count)
 
     let out = NSImage(size: NSSize(width: width, height: height))
     out.lockFocus()
     NSColor(white: 0.06, alpha: 1).setFill()
     NSRect(x: 0, y: 0, width: width, height: height).fill()
 
-    for (i, bar) in bars.enumerated() {
+    for (i, (bar, glyph)) in rows.enumerated() {
         let y = height - pad - rowH * CGFloat(i + 1)
         bar.0.setFill()
         NSRect(x: pad, y: y + 30, width: width - pad * 2, height: rowH - 40).fill()
@@ -56,8 +61,10 @@ func render() throws {
         for scale in scales {
             let side = 18 * scale
             let image = tinted(glyph, bar.1, scale: scale)
-            image.draw(in: NSRect(x: x, y: y + 30 + (rowH - 40 - side) / 2,
-                                  width: side, height: side))
+            let drawn = NSSize(width: glyph.size.width * scale, height: glyph.size.height * scale)
+            image.draw(in: NSRect(x: x + (side - drawn.width) / 2,
+                                  y: y + 30 + (rowH - 40 - drawn.height) / 2,
+                                  width: drawn.width, height: drawn.height))
             let label = NSAttributedString(
                 string: "\(Int(scale))x",
                 attributes: [.font: NSFont.systemFont(ofSize: 12),

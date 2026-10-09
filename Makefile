@@ -62,11 +62,12 @@ icon-concepts:
 icon-palettes:
 	$(call build_icon_tool,RenderIconPalettes)
 
-# Renders the app's own menu-bar glyph — the real function, not a copy of it.
+# Renders the app's own menu-bar glyphs — the real functions, not copies of them.
 menubar-preview:
 	@mkdir -p $(ICON_BIN)
-	$(SWIFTC) -O Sources/Elapse/UI/MenuBarController.swift Tools/RenderMenuBarGlyph.swift \
-		-o $(ICON_BIN)/RenderMenuBarGlyph
+	$(SWIFTC) -O Sources/Elapse/UI/MenuBarController.swift Sources/Elapse/HUD/HUDIcons.swift \
+		Sources/Elapse/Core/ActivityState.swift Sources/Elapse/HUD/TimeFormatter.swift \
+		Tools/RenderMenuBarGlyph.swift -o $(ICON_BIN)/RenderMenuBarGlyph
 	./$(ICON_BIN)/RenderMenuBarGlyph
 
 # Renders the app's own pill in every state it has — the real model builder and

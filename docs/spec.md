@@ -1080,3 +1080,16 @@ nic.
 
 **Dziennik mówi dlaczego.** `breakStarted` dostaje `reason: "excludedApp"`, bez nazwy aplikacji.
 To jedyny sposób, żeby po fakcie sprawdzić, że wykluczenie zadziałało.
+
+## 24. Menu bar bez ikony w pracy (2026-10-09)
+
+**W pracy sam czas.** Glif przed licznikiem mówi, *który* to licznik, a przez cały dzień jest to
+licznik sesji — zegar stał tam więc bez żadnej informacji. Teraz w pracy w pasku jest samo `12m`.
+Glif pojawia się tylko wtedy, gdy liczba zmienia znaczenie: znak pauzy przy `.onBreak(.paused)`,
+kubek przy każdej innej przerwie. Podział jest ten sam co `HUDModel.symbol(for:)`, a obrazki to te
+same pliki Lucide co w pigułce, przerobione na template image — wcześniejszy `figure.walk` z SF Symbols
+był trzecim znakiem na tę samą chwilę.
+
+**Zegar wraca, gdy czas jest wyłączony.** Item bez tytułu i bez obrazka ma zerową szerokość, a to
+jedyny uchwyt do okna, kiedy pigułka jest schowana. Przy wyłączonym liczniku w pracy zostaje więc
+zegar z wahadłem; w pauzie i przerwie — ich glif.

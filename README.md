@@ -205,10 +205,11 @@ zakładka Ustawień; Historia jej nie rusza.
 Każdy gest, którym się po Elapse sięga, robi to samo — **otwiera okno jednym ruchem**, na
 zakładce pokazanej ostatnio:
 
-1. **lewy klik w ikonę w menu barze** — drugi klik, gdy okno jest z przodu, zamyka je. Obok glifu
-   widać czas bieżącej sesji w minutach (`12m`, `1h23`); minuty, **nigdy sekundy** — pasek menu to
-   nie miejsce na migającą cyfrę. Licznik można wyłączyć w ustawieniach, ikona zostaje wtedy samym
-   uchwytem,
+1. **lewy klik w Elapse w menu barze** — drugi klik, gdy okno jest z przodu, zamyka je. W pracy
+   w pasku stoi sam czas bieżącej sesji w minutach (`12m`, `1h23`), bez ikony; minuty, **nigdy
+   sekundy** — pasek menu to nie miejsce na migającą cyfrę. W pauzie przed czasem pojawia się znak
+   pauzy, w przerwie kubek — te same glify co w pigułce. Licznik można wyłączyć w ustawieniach,
+   w pracy zostaje wtedy sam zegar jako uchwyt,
 2. **⌘Space → „Elapse” → Return** — apka nie ma ikony w Docku, więc drugie uruchomienie nie tworzy
    drugiej instancji, tylko wysyła reopen do działającego procesu,
 3. **klik w pigułkę** — po chwili postoju kursora, tej samej, która pozwala ją przeciągnąć.
@@ -321,7 +322,9 @@ zmienia się kadr. Dlatego każdy rozmiar renderowany jest od zera, a nie skalow
 
 Glif w menu barze to jedyna kopia — `MenuBarController.glyph()`. `make menubar-preview` kompiluje
 i wywołuje **tę właśnie funkcję**, a nie jej odpowiednik; poprzednio glif istniał równolegle w kodzie
-i w SVG, i zdążył się rozjechać na dwa różne znaki.
+i w SVG, i zdążył się rozjechać na dwa różne znaki. Glify pauzy i przerwy w pasku to nie osobne
+rysunki, tylko SVG pigułki (`pause`, `coffee` z `Resources/Icons`) przepuszczone przez
+`MenuBarController.breakGlyph` — podgląd renderuje je obok zegara.
 
 **Czego jeszcze nie ma:** ikona jest malowanym rastrem i nie została zwektoryzowana, więc nie ma
 `icon.json`, nie przeszła przez **Icon Composer** i nie dostaje systemowych wariantów
