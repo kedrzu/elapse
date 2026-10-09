@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "kedrzu-skills": {
+      "source": { "source": "github", "repo": "kedrzu/skills" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "design-doc@kedrzu-skills": true,
+    "dev@kedrzu-skills": true,
+    "git@kedrzu-skills": true
+  }
+}
