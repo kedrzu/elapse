@@ -27,6 +27,8 @@ wymuszonego countdownu.
 - nie jest aplikacją do zarządzania produktywnością.
 
 Jedyny cel: **przywrócenie świadomości upływu czasu**, kiedy zaczynasz siedzieć za długo.
+Na życzenie — i tylko na życzenie — obok czasu staje druga liczba: co z tego czasu wyszło
+(zob. [Dorobek dnia z GitHuba](#dorobek-dnia-z-githuba)).
 
 ## Model aktywności
 
@@ -178,6 +180,9 @@ samego kształtu — pigułka nie może zmienić szerokości, gdy cyfry się prz
 | Ikona w menu barze | tak |
 | Czas w menu barze | tak, w minutach |
 | Start przy logowaniu | do włączenia ręcznie |
+| Dorobek dnia z GitHuba | wyłączony |
+| Linie kodu w kapsule | wyłączone |
+| Wykluczone repozytoria | brak |
 
 Doba zaczyna się o 4:00, a nie o północy — inaczej sesja trwająca po północy miałaby wyzerowaną sumę
 dzienną w środku pracy.
@@ -195,10 +200,35 @@ poza te godziny). Niżej kalendarz miesiąca podbarwiony w czterech stopniach (d
 4–6 h, 6 h+), słupki tygodnia i lista sesji z przerwami między nimi. Wszystko liczone z dziennika
 zdarzeń; bieżąca sesja z silnika, na żywo. Sesja należy do dnia, w którym się zaczęła.
 
-**Ustawienia** w dwóch kolumnach: CZAS i PODGLĄD po lewej, WYGLĄD, OGÓLNE i WYKLUCZENIA po prawej. Podgląd to
+**Ustawienia** w dwóch kolumnach: CZAS i PODGLĄD po lewej, WYGLĄD, OGÓLNE, WYKLUCZENIA i GITHUB po prawej. Podgląd to
 prawdziwa pigułka (ten sam `HUDModel` i `HUDContentView`) na zastępczej tapecie — suwak rozmiaru
 ma wreszcie obok siebie to, co zmienia. Pigułka na ekranie peekuje tylko, gdy otwarta jest
 zakładka Ustawień; Historia jej nie rusza.
+
+### Dorobek dnia z GitHuba
+
+Opcjonalna integracja, domyślnie wyłączona: dopóki nie włączysz jej w karcie GITHUB, Elapse nie
+uruchamia `gh` ani razu i nie łączy się z siecią. Po włączeniu obok pigułki stoi druga szklana
+kapsuła — odpowiedź na „czy ten czas był produktywny?”, liczona, nie oceniana:
+
+- **fioletowy pas** — commity, które dziś wylądowały na gałęziach domyślnych Twoich repozytoriów.
+  Przy squash merge cały stos PR-ów ląduje jako jeden commit, więc to w praktyce liczba
+  skończonych rzeczy; widać też repozytoria commitowane prosto do `main`,
+- **zielony pas** — stosy PR-ów otwartych dziś, a obok szara liczba samych PR-ów. Stos to PR do
+  gałęzi domyślnej razem z PR-ami ułożonymi na jego gałęzi; nazwy gałęzi nie są parsowane,
+- **procent** — dziś na tle mediany z 14 ostatnich dni pracy (dni, w których praca sięgnęła progu
+  pigułki). Obrysy kwadracików to droga do normy, jaśniejsze kwadraciki to to, co ponad nią,
+- opcjonalnie **linie kodu** `+/−` tego, co wylądowało.
+
+Commity z gałęzi roboczych świadomie się nie liczą — agenci commitują bez przerwy i ta liczba
+mówiłaby, jak gadatliwy jest agent, a nie ile zrobiono. To obraz postępu dla motywacji, nie
+rozliczenie: liczby bywają przybliżone.
+
+Elapse nie trzyma własnego tokena — pożycza login zainstalowanego programu `gh`. Karta sprawdza,
+czy `gh` jest i czy jest zalogowany, i mówi, czego brakuje. GitHub jest odpytywany co 5 minut
+(od razu po włączeniu, starcie i wybudzeniu); po 30 minutach bez udanego pobrania kapsuła szarzeje
+i pokazuje wiek danych. Repozytoria, które nie są pracą (np. automatyczna kopia notatek), wyklucza
+się w tej samej karcie. Projekt i uzasadnienia: `docs/design/daily-output/`.
 
 ### Jak dostać się do okna
 
@@ -236,7 +266,15 @@ sesji”. Żadnego z nich nie kasuje — po czterech sekundach wszystko wraca ta
 Wszystko lokalnie: `~/Library/Application Support/Elapse/state.json` (liczniki),
 `~/Library/Application Support/Elapse/events/RRRR-MM-DD.jsonl` (dziennik zdarzeń, plik na dzień)
 i UserDefaults
-(ustawienia, pozycja HUD). Zero chmury, zero backendu, zero kont, zero kodu sieciowego w binarce.
+(ustawienia, pozycja HUD). Zero chmury, zero backendu, zero kont. Jedyny ruch sieciowy to
+integracja z GitHubem — wyłączona, dopóki jej nie włączysz, a i wtedy przez Twój własny program
+`gh`, nie przez kod sieciowy w Elapse.
+
+Integracja prowadzi osobny dziennik obserwacji, `github/RRRR-MM-DD.jsonl`: co zmieniło się w Twoich
+PR-ach między dwoma odpytaniami i które commity wylądowały na gałęziach domyślnych. Same
+identyfikatory i liczby — repozytorium, numer PR-a, gałęzie, SHA, rozmiary, czasy — bez tytułów
+i treści. Wszystko, co pokazuje kapsuła, jest z niego liczone, więc inna miara w przyszłości da się
+odtworzyć z historii. Wykluczone repozytoria są zapisywane dalej; wykluczenie działa przy liczeniu.
 
 Żadnego keyloggingu, żadnych treści, żadnych screenshotów, żadnej aktywności per-aplikacja.
 Dziennik zawiera wyłącznie znaczniki czasu i rodzaje zdarzeń — start i koniec sesji, start i koniec
@@ -344,7 +382,7 @@ Sources/Elapse/
   App/          bootstrap, delegat, korzeń kompozycji
   Core/         arytmetyka kredytu, maszyna stanów, harmonogram tików, granica doby
   Persistence/  stan na dysku, odtwarzanie po restarcie, ustawienia
-  System/       źródło idle, stan sesji, notyfikacje systemowe, autostart
+  System/       źródło idle, stan sesji, notyfikacje systemowe, autostart, `gh` i odpytywanie GitHuba
   HUD/          panel, rysowanie, formatowanie czasu, kotwiczenie pozycji
   UI/           menu bar, okno aplikacji (Historia + Ustawienia)
 ```
