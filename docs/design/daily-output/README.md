@@ -121,12 +121,6 @@ repository applies to today and to the norm alike. Three gaps were fixed — the
 backfill after a pause, exclusions that survive a rename — and a few rare miscounts were accepted
 as within "best effort".
 
-## What gets built first
-
-The whole current scope in one go: the GitHub switch and `gh` check in Settings, the list of
-excluded repositories, the observation log with its backfill, and the capsule from the chosen
-visual direction. Agent cost and Linear come after, as separate pieces.
-
 ## Open right now
 
 Nothing blocks building. The visual direction is settled down to the layout: each kind of thing
