@@ -75,7 +75,7 @@ final class AppEnvironment {
         engine.displayGranularity = settings.showSeconds ? 1 : 60
         engine.excludedBundleIDs = settings.excludedBundleIDs
 
-        hud = HUDController(settings: settings)
+        hud = HUDController(settings: settings, wallClock: wallClock)
 
         gitHubLog = GitHubLog()
         gitHubPoller = GitHubPoller(cli: gitHubCLI,
@@ -154,7 +154,8 @@ final class AppEnvironment {
         hud.onPeekChanged = { [weak self] in self?.scheduler.reschedule() }
         gitHubPoller.onPublish = { [weak self] in
             guard let self else { return }
-            hud.applyOutput(gitHubOutput.summary)
+            let output = gitHubOutput
+            hud.applyOutput(output.summary, lastSuccess: output.lastSuccess, failing: output.problem != nil)
         }
 
         menuBar.onRequestOpenWindow = { [weak self] in self?.toggleWindow() }
@@ -225,6 +226,7 @@ final class AppEnvironment {
     private func tick() {
         engine.tick()
         gitHubPoller.tick()
+        hud.refreshOutputAge()
         store.markDirty { [weak self] in self?.persistentState() ?? PersistentState() }
     }
 

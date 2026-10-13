@@ -17,12 +17,23 @@ struct OutputCapsuleModel: Equatable, Sendable {
     /// this is above zero. Not drawn yet.
     var landedWithoutSize: Int = 0
     var showLines: Bool = false
-    /// How old the numbers are when they are stale; nil while they are fresh.
-    var staleAge: TimeInterval?
+    /// Why the numbers are grey; nil while they are fresh.
+    var stale: OutputStaleness?
     /// The pill's scale — `Settings.fontSize`.
     var scale: CGFloat = 20
 
-    var isStale: Bool { staleAge != nil }
+    var isStale: Bool { stale != nil }
+}
+
+/// Why the capsule's numbers are greyed out.
+enum OutputStaleness: Equatable, Sendable {
+    /// The last successful poll was this long ago — already rounded down to
+    /// the unit `OutputCapsule.ageText` shows, so the model only changes when
+    /// the text does.
+    case age(TimeInterval)
+    /// No poll has ever succeeded and the last one failed: the cloud alone,
+    /// with no age to give.
+    case neverFetched
 }
 
 /// The capsule's arithmetic and colour policy, as pure functions.
@@ -98,10 +109,49 @@ enum OutputCapsule {
         "\u{2212}" + abbreviated(value, locale: locale)
     }
 
-    /// `25 min`, `3 h`.
+    // MARK: Age
+
+    /// How old the numbers may get before they go grey: six five-minute polls
+    /// missed in a row. Not divided under `ELAPSE_FAST`, unlike the work
+    /// thresholds — it is measured against the poller's cadence, which is a
+    /// fixed five minutes in every mode, so a 30-second threshold would grey
+    /// the capsule between any two polls.
+    static let staleAfter: TimeInterval = 30 * 60
+
+    /// Whether the numbers are stale and how that shows, from when a poll last
+    /// succeeded and whether the last one failed. A failure alone greys
+    /// nothing while the numbers are younger than `staleAfter`; a first poll
+    /// still in flight greys nothing either.
+    static func staleness(lastSuccess: Date?, failing: Bool, now: Date) -> OutputStaleness? {
+        guard let lastSuccess else { return failing ? .neverFetched : nil }
+        let age = now.timeIntervalSince(lastSuccess)
+        guard age >= staleAfter else { return nil }
+        return .age(shownAge(age))
+    }
+
+    /// The age rounded down to the unit it is shown in — the minute, the hour
+    /// or the day.
+    static func shownAge(_ seconds: TimeInterval) -> TimeInterval {
+        let seconds = max(0, seconds)
+        let unit: TimeInterval = seconds >= 86_400 ? 86_400 : seconds >= 3600 ? 3600 : 60
+        return (seconds / unit).rounded(.down) * unit
+    }
+
+    /// `35 min`, `3 h`, `2 d` — units only, like the rest of the capsule.
     static func ageText(_ seconds: TimeInterval) -> String {
         let minutes = max(0, Int(seconds / 60))
-        return minutes >= 60 ? "\(minutes / 60) h" : "\(minutes) min"
+        if minutes >= 24 * 60 {
+            let days = minutes / (24 * 60)
+            return String(localized: "hud.capsule.age.days", defaultValue: "\(days) d",
+                          comment: "Output capsule: how old stale numbers are, in whole days. Unit symbol only, as short as possible")
+        }
+        if minutes >= 60 {
+            let hours = minutes / 60
+            return String(localized: "hud.capsule.age.hours", defaultValue: "\(hours) h",
+                          comment: "Output capsule: how old stale numbers are, in whole hours. Unit symbol only, as short as possible")
+        }
+        return String(localized: "hud.capsule.age.minutes", defaultValue: "\(minutes) min",
+                      comment: "Output capsule: how old stale numbers are, in whole minutes. Unit symbol only, as short as possible")
     }
 
     // MARK: Palette
@@ -354,8 +404,16 @@ enum OutputCapsule {
             cursor += column
         }
 
-        // Age: the cloud over how old the numbers are, centred as one block.
-        if let age = model.staleAge {
+        // Age: the cloud over how old the numbers are, centred as one block —
+        // or the cloud alone, centred, when there is no age to give.
+        switch model.stale {
+        case nil:
+            break
+        case .neverFetched:
+            beginSection()
+            icon("cloud-off", x: cursor, centreY: centreY, side: m.staleIconSide, tint: staleMark)
+            cursor += m.staleIconSide
+        case .age(let age):
             beginSection()
             let string = ageText(age)
             let ageWidth = width(string, size: m.smallSize, tracking: m.tracking)

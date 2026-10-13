@@ -9,12 +9,13 @@ import Testing
 @MainActor
 struct HUDCapsulePanelTests {
 
-    private func controllerAndSettings() -> (hud: HUDController, settings: Settings) {
+    private func controllerAndSettings(wallClock: any WallClock = SystemWallClock())
+        -> (hud: HUDController, settings: Settings) {
         let suite = "dev.kedrzu.Elapse.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
         let settings = Settings(defaults: defaults)
-        return (HUDController(settings: settings), settings)
+        return (HUDController(settings: settings, wallClock: wallClock), settings)
     }
 
     private func session(_ seconds: TimeInterval) -> EngineSnapshot {
@@ -130,5 +131,102 @@ struct HUDCapsulePanelTests {
         quiet.presentation = .hidden
         hud.apply(quiet, formatter: TimeFormatter())
         #expect(!hud.panel.isVisible, "a summary alone never puts anything on screen")
+    }
+
+    // MARK: Stale data
+
+    private let polled = Date.local(2026, 10, 13, 10, 0)
+
+    /// A controller with the integration on, the pill on screen and the
+    /// capsule fed one poll at `polled`.
+    private func staleSetup(failing: Bool = true)
+        -> (hud: HUDController, clock: FixedWallClock, capsule: OutputCapsuleView) {
+        let clock = FixedWallClock(polled)
+        let (hud, settings) = controllerAndSettings(wallClock: clock)
+        settings.githubEnabled = true
+        hud.apply(session(46 * 60), formatter: TimeFormatter())
+        hud.applyOutput(summary, lastSuccess: polled, failing: failing)
+        return (hud, clock, hud.panel.glassHost!.capsule!)
+    }
+
+    @Test("The capsule goes grey at thirty minutes by itself, and back to colour on a good poll")
+    func greyAtThirtyMinutes() {
+        let (hud, clock, capsule) = staleSetup()
+        #expect(capsule.model?.stale == nil)
+
+        clock.date = polled.addingTimeInterval(29 * 60 + 59)
+        hud.refreshOutputAge()
+        #expect(capsule.model?.stale == nil, "a failed poll greys nothing before thirty minutes")
+
+        clock.date = polled.addingTimeInterval(30 * 60)
+        hud.refreshOutputAge()
+        #expect(capsule.model?.stale == .age(30 * 60), "no poll needed for the capsule to go grey")
+
+        clock.date = polled.addingTimeInterval(41 * 60)
+        hud.applyOutput(summary, lastSuccess: clock.date, failing: false)
+        #expect(capsule.model?.stale == nil)
+    }
+
+    /// `OutputCapsuleView.retarget` is a no-op for an equal model — no layout,
+    /// no redraw, no resize — so an unchanged model is an untouched capsule.
+    @Test("The age moves on while stale, the model changing only when its text does")
+    func ageMovesOnByItself() {
+        let (hud, clock, capsule) = staleSetup()
+        clock.date = polled.addingTimeInterval(35 * 60 + 10)
+        hud.refreshOutputAge()
+        let at35 = capsule.model
+        #expect(at35?.stale == .age(35 * 60))
+
+        clock.date = polled.addingTimeInterval(35 * 60 + 50)
+        hud.refreshOutputAge()
+        #expect(capsule.model == at35, "the same minute is the same text")
+
+        clock.date = polled.addingTimeInterval(36 * 60)
+        hud.refreshOutputAge()
+        #expect(capsule.model?.stale == .age(36 * 60), "no poll needed for the age to move on")
+
+        clock.date = polled.addingTimeInterval(3 * 3600 + 20 * 60)
+        hud.refreshOutputAge()
+        let at3h = capsule.model
+        let size = hud.panel.frame.size
+        #expect(at3h?.stale == .age(3 * 3600))
+        clock.date = polled.addingTimeInterval(3 * 3600 + 59 * 60)
+        hud.refreshOutputAge()
+        #expect(capsule.model == at3h, "the same hour is the same text")
+        #expect(hud.panel.frame.size == size)
+
+        clock.date = polled.addingTimeInterval(2 * 86_400 + 3600)
+        hud.refreshOutputAge()
+        #expect(capsule.model?.stale == .age(2 * 86_400))
+    }
+
+    @Test("A fresh capsule is left alone on every tick")
+    func freshCapsuleIsLeftAlone() {
+        let (hud, clock, capsule) = staleSetup(failing: false)
+        let model = capsule.model
+        let size = hud.panel.frame.size
+        for seconds: TimeInterval in [1, 60, 61, 10 * 60, 29 * 60 + 59] {
+            clock.date = polled.addingTimeInterval(seconds)
+            hud.refreshOutputAge()
+            #expect(capsule.model == model)
+        }
+        #expect(hud.panel.frame.size == size)
+    }
+
+    @Test("Never a good poll: grey with the cloud alone once one fails, colour while the first is in flight")
+    func neverFetched() {
+        let clock = FixedWallClock(polled)
+        let (hud, settings) = controllerAndSettings(wallClock: clock)
+        settings.githubEnabled = true
+        hud.applyOutput(summary, lastSuccess: nil, failing: false)
+        let capsule = hud.panel.glassHost!.capsule!
+        #expect(capsule.model?.stale == nil)
+
+        hud.applyOutput(summary, lastSuccess: nil, failing: true)
+        #expect(capsule.model?.stale == .neverFetched)
+
+        clock.date = polled.addingTimeInterval(5 * 86_400)
+        hud.refreshOutputAge()
+        #expect(capsule.model?.stale == .neverFetched, "no age is ever invented")
     }
 }

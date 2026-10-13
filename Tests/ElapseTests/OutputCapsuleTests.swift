@@ -14,7 +14,7 @@ struct OutputCapsuleTests {
                        scale: CGFloat = 20) -> OutputCapsuleModel {
         OutputCapsuleModel(landed: landed, landedNorm: landedNorm, stacks: stacks,
                            stacksNorm: stacksNorm, openedPRs: prs, added: 1300, deleted: 312,
-                           showLines: lines, staleAge: stale, scale: scale)
+                           showLines: lines, stale: stale.map(OutputStaleness.age), scale: scale)
     }
 
     // MARK: Squares
@@ -99,10 +99,50 @@ struct OutputCapsuleTests {
         #expect(OutputCapsule.deletedText(312, locale: pl) == "\u{2212}312")
     }
 
-    @Test("The age reads in hours past the hour, minutes below")
+    @Test("The age reads in minutes below the hour, hours below the day, days past it")
     func age() {
-        #expect(OutputCapsule.ageText(3 * 3600) == "3 h")
-        #expect(OutputCapsule.ageText(25 * 60) == "25 min")
+        #expect(OutputCapsule.ageText(35 * 60) == "35 min")
+        #expect(OutputCapsule.ageText(59 * 60 + 59) == "59 min")
+        #expect(OutputCapsule.ageText(3600) == "1 h")
+        #expect(OutputCapsule.ageText(3 * 3600 + 40 * 60) == "3 h")
+        #expect(OutputCapsule.ageText(23 * 3600 + 59 * 60) == "23 h")
+        #expect(OutputCapsule.ageText(86_400) == "1 d")
+        #expect(OutputCapsule.ageText(2 * 86_400 + 5 * 3600) == "2 d")
+    }
+
+    @Test("The age in the model is rounded down to the unit its text shows")
+    func shownAge() {
+        #expect(OutputCapsule.shownAge(35 * 60 + 20) == 35 * 60)
+        #expect(OutputCapsule.shownAge(3 * 3600 + 40 * 60) == 3 * 3600)
+        #expect(OutputCapsule.shownAge(2 * 86_400 + 5 * 3600) == 2 * 86_400)
+        for seconds: TimeInterval in [1800, 2000, 3599, 3600, 7000, 86_399, 86_400, 200_000] {
+            #expect(OutputCapsule.ageText(OutputCapsule.shownAge(seconds))
+                    == OutputCapsule.ageText(seconds))
+        }
+    }
+
+    // MARK: Staleness
+
+    private let polled = Date(timeIntervalSinceReferenceDate: 800_000_000)
+
+    @Test("Grey only once thirty minutes have passed since the last good poll")
+    func staleAfterThirtyMinutes() {
+        let fresh = polled.addingTimeInterval(29 * 60 + 59)
+        #expect(OutputCapsule.staleness(lastSuccess: polled, failing: true, now: fresh) == nil,
+                "a failing poll alone greys nothing while the numbers are young")
+        #expect(OutputCapsule.staleness(lastSuccess: polled, failing: false,
+                                        now: polled.addingTimeInterval(30 * 60)) == .age(30 * 60))
+        #expect(OutputCapsule.staleness(lastSuccess: polled, failing: true,
+                                        now: polled.addingTimeInterval(3 * 3600 + 7)) == .age(3 * 3600))
+        #expect(OutputCapsule.staleness(lastSuccess: polled, failing: false,
+                                        now: polled.addingTimeInterval(-60)) == nil,
+                "a clock set back is not an age")
+    }
+
+    @Test("Never a good poll: grey and cloud-only once one fails, normal while the first is in flight")
+    func neverFetched() {
+        #expect(OutputCapsule.staleness(lastSuccess: nil, failing: true, now: polled) == .neverFetched)
+        #expect(OutputCapsule.staleness(lastSuccess: nil, failing: false, now: polled) == nil)
     }
 
     // MARK: Sections
@@ -130,6 +170,18 @@ struct OutputCapsuleTests {
             #expect(grey.contains(colour.alpha))
         }
         #expect(!OutputCapsule.layout(model()).icons.contains { $0.name == "cloud-off" })
+    }
+
+    @Test("Never fetched greys the squares and closes with the cloud and no age")
+    func neverFetchedSection() {
+        var never = model()
+        never.stale = .neverFetched
+        let layout = OutputCapsule.layout(never)
+        let fresh = OutputCapsule.layout(model())
+        #expect(layout.icons.contains { $0.name == "cloud-off" })
+        #expect(layout.texts.map(\.string) == fresh.texts.map(\.string), "no age text, nothing else added")
+        #expect(layout.rules.count == fresh.rules.count + 1)
+        #expect(layout.squares.map(\.style) == OutputCapsule.layout(model(stale: 3600)).squares.map(\.style))
     }
 
     @Test("No pull requests, no PR scale")
@@ -177,6 +229,6 @@ struct OutputCapsuleTests {
         #expect(built == OutputCapsuleModel(landed: 4, landedNorm: 7, stacks: 6, stacksNorm: 5,
                                             openedPRs: 11, added: 1300, deleted: 312,
                                             landedWithoutSize: 2, showLines: true,
-                                            staleAge: nil, scale: 24))
+                                            stale: nil, scale: 24))
     }
 }

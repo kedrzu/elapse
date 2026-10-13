@@ -102,6 +102,11 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     private let capsule = OutputCapsuleView()
     /// The last summary the poller published; nil while the integration is off.
     private var lastOutput: DailyOutputSummary?
+    /// When a poll last succeeded, and whether the last one failed — what the
+    /// capsule's age and grey are worked out from, against `wallClock`.
+    private var outputLastSuccess: Date?
+    private var outputFailing = false
+    private let wallClock: any WallClock
     /// Readable from outside so a test can take the pill off screen the way
     /// AppKit can — behind this class's back. See `reassertIfStranded`.
     private(set) var panel: HUDPanel!
@@ -145,8 +150,9 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     var onRequestResetSession: (() -> Void)?
     var onRequestQuit: (() -> Void)?
 
-    init(settings: Settings) {
+    init(settings: Settings, wallClock: any WallClock = SystemWallClock()) {
         self.settings = settings
+        self.wallClock = wallClock
         self.placement = settings.placement ?? .default(for: NSScreen.main)
         super.init()
 
@@ -210,16 +216,28 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     }
 
     /// The day's output as the poller last published it; nil while the
-    /// integration is off.
-    func applyOutput(_ summary: DailyOutputSummary?) {
+    /// integration is off. `lastSuccess` nil and not `failing` is a first poll
+    /// still in flight.
+    func applyOutput(_ summary: DailyOutputSummary?, lastSuccess: Date? = nil, failing: Bool = false) {
         lastOutput = summary
+        outputLastSuccess = lastSuccess
+        outputFailing = failing
+        updateCapsule()
+    }
+
+    /// Called on every engine tick, so the age of stale numbers moves on — and
+    /// fresh ones go grey — without waiting for a poll. Costs nothing on most
+    /// ticks: the age in the model is rounded to what its text shows, so an
+    /// unchanged model leaves the view and the window alone.
+    func refreshOutputAge() {
         updateCapsule()
     }
 
     /// What the capsule shows: nothing unless the integration is on and has a
     /// summary to show.
     static func capsuleModel(_ summary: DailyOutputSummary?, enabled: Bool,
-                             showLines: Bool, scale: CGFloat) -> OutputCapsuleModel? {
+                             showLines: Bool, scale: CGFloat,
+                             stale: OutputStaleness? = nil) -> OutputCapsuleModel? {
         guard enabled, let summary else { return nil }
         let today = summary.today
         return OutputCapsuleModel(landed: today.landed, landedNorm: summary.landedNorm,
@@ -227,7 +245,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
                                   openedPRs: today.openedPRs,
                                   added: today.landedAdded, deleted: today.landedDeleted,
                                   landedWithoutSize: today.landedWithoutSize,
-                                  showLines: showLines, scale: scale)
+                                  showLines: showLines, stale: stale, scale: scale)
     }
 
     /// A capsule that changed width resizes the window only when nothing else
@@ -237,7 +255,10 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
         let model = HUDController.capsuleModel(lastOutput,
                                                enabled: settings.githubEnabled,
                                                showLines: settings.githubShowLines,
-                                               scale: CGFloat(settings.fontSize))
+                                               scale: CGFloat(settings.fontSize),
+                                               stale: OutputCapsule.staleness(lastSuccess: outputLastSuccess,
+                                                                              failing: outputFailing,
+                                                                              now: wallClock.now()))
         guard capsule.retarget(model) else { return }
         if frameOwner == .idle { resizeToFit() }
     }

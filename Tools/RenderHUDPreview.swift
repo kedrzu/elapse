@@ -106,7 +106,7 @@ func capsuleStates(scale: CGFloat = previewScale,
                 lines: Bool = false, stale: TimeInterval? = nil) -> OutputCapsuleModel {
         OutputCapsuleModel(landed: landed, landedNorm: 7, stacks: stacks, stacksNorm: 7,
                            openedPRs: prs, added: added, deleted: deleted,
-                           showLines: lines, staleAge: stale, scale: scale)
+                           showLines: lines, stale: stale.map(OutputStaleness.age), scale: scale)
     }
 
     let cases: [(String, OutputCapsuleModel)] = [
@@ -116,6 +116,10 @@ func capsuleStates(scale: CGFloat = previewScale,
         ("wielki dzień — 35 / 27 w 29", output(35, 27, prs: 29)),
         ("z liniami — +1,3k / −312", output(4, 6, prs: 11, lines: true)),
         ("dane sprzed 3 h", output(4, 6, prs: 11, lines: true, stale: 3 * 3600)),
+        ("dane sprzed 2 d", output(4, 6, prs: 11, stale: 2 * 86_400)),
+        ("nigdy nie pobrano", OutputCapsuleModel(landed: 0, landedNorm: 7, stacks: 0, stacksNorm: 7,
+                                                 openedPRs: 0, added: 0, deleted: 0,
+                                                 stale: .neverFetched, scale: scale)),
         ("bez normy — 3 / 2 w 4", OutputCapsuleModel(landed: 3, landedNorm: nil, stacks: 2,
                                                      stacksNorm: nil, openedPRs: 4, added: 0,
                                                      deleted: 0, scale: scale)),
