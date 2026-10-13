@@ -28,6 +28,8 @@ final class GitHubStatusModel {
     /// Bumped when the integration is switched off, so a check that was
     /// already running cannot land an answer on a card that has moved on.
     @ObservationIgnored private var generation = 0
+    /// Every answer as it lands — the poller resumes on a `gh` found here.
+    @ObservationIgnored var onAnswer: ((GitHubCLIStatus) -> Void)?
 
     init(cli: any GitHubCLI, settings: Settings) {
         self.cli = cli
@@ -51,6 +53,7 @@ final class GitHubStatusModel {
         guard asked == generation else { return }
         checking = false
         status = answer
+        onAnswer?(answer)
     }
 
     /// The button: drops the last answer first, so a click that changes

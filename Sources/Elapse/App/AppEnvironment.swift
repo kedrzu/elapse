@@ -16,6 +16,7 @@ final class AppEnvironment {
     /// The one `gh` the app talks to. Built here, run by nothing until the
     /// GitHub integration is switched on in Settings.
     private let gitHubCLI: any GitHubCLI = SystemGitHubCLI()
+    private let gitHubPoller: GitHubPoller
     private var scheduler: TickScheduler!
     private var observer: SystemEventObserver!
     private var window: AppWindowController?
@@ -75,6 +76,12 @@ final class AppEnvironment {
 
         hud = HUDController(settings: settings)
 
+        gitHubPoller = GitHubPoller(cli: gitHubCLI,
+                                    log: GitHubLog(),
+                                    settings: settings,
+                                    wallClock: wallClock,
+                                    loadEvents: { [eventLog] since in eventLog.recent(since: since) })
+
         scheduler = TickScheduler(
             // A peeked pill is a pill on screen, and the engine does not know
             // that: its cadence is chosen for a *hidden* HUD and jumps in
@@ -93,9 +100,14 @@ final class AppEnvironment {
         observer = SystemEventObserver(engine: engine,
                                        scheduler: scheduler,
                                        onFlushNeeded: { [weak self] in self?.flush() })
+        observer.onWake = { [weak self] in self?.gitHubPoller.systemDidWake() }
 
         wire()
     }
+
+    /// The day's output from GitHub, for the capsule. Empty while the
+    /// integration is off.
+    var gitHubOutput: GitHubOutputState { gitHubPoller.state }
 
     // MARK: Wiring
 
@@ -175,6 +187,7 @@ final class AppEnvironment {
         hud.apply(engine.snapshot, formatter: settings.timeFormatter)
         observer.start()
         scheduler.start()
+        gitHubPoller.start()
 
         // After `scheduler.start()`: the flash re-decides the tick interval
         // through `onPeekChanged`, and `reschedule()` on a scheduler that has not
@@ -195,6 +208,7 @@ final class AppEnvironment {
     func stop() {
         scheduler.stop()
         observer.stop()
+        gitHubPoller.stop()
         // The marker goes down before the snapshot, so the next launch can check
         // that the two belong together and read the gap since as a rebuild
         // rather than as time nobody watched.
@@ -204,6 +218,7 @@ final class AppEnvironment {
 
     private func tick() {
         engine.tick()
+        gitHubPoller.tick()
         store.markDirty { [weak self] in self?.persistentState() ?? PersistentState() }
     }
 
@@ -249,6 +264,7 @@ final class AppEnvironment {
             // Only re-arms the timer, as `onPeekChanged` does: the cadence is
             // decided in the interval closure, which reads the window itself.
             controller.onVisibilityChanged = { [weak self] _ in self?.scheduler.reschedule() }
+            controller.onGitHubChecked = { [weak self] status in self?.gitHubPoller.cliChecked(status) }
             window = controller
         }
         window?.present(tab)
@@ -310,5 +326,6 @@ final class AppEnvironment {
                                   thresholdMinutes: settings.showHUDAfterMinutes)
         let snapshot = engine.snapshot
         window?.apply(snapshot, formatter: settings.timeFormatter, live: liveSession(snapshot))
+        gitHubPoller.settingsChanged()
     }
 }

@@ -27,6 +27,8 @@ final class AppWindowController: NSWindowController {
     /// counter, so while it is visible the engine has to tick like it does for
     /// a visible pill.
     var onVisibilityChanged: ((Bool) -> Void)?
+    /// What the GitHub card's check of `gh` found.
+    var onGitHubChecked: ((GitHubCLIStatus) -> Void)?
 
     private(set) var isVisible = false
     private var settingsShown = false
@@ -68,6 +70,7 @@ final class AppWindowController: NSWindowController {
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         super.init(window: window)
         window.delegate = self
+        self.gitHub.onAnswer = { [weak self] in self?.onGitHubChecked?($0) }
 
         let view = AppWindowView(model: model,
                                  history: history,

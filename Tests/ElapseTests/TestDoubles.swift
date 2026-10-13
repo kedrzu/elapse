@@ -140,15 +140,19 @@ struct Harness {
 
 /// A `gh` that answers from a script and remembers what it was asked.
 final class FakeGitHubCLI: GitHubCLI {
-    private let outcome: GitHubCLIOutcome
+    private let respond: @Sendable ([String]) async -> GitHubCLIOutcome
     private let calls = Mutex<[[String]]>([])
 
-    init(_ outcome: GitHubCLIOutcome) { self.outcome = outcome }
+    /// The same answer to everything.
+    init(_ outcome: GitHubCLIOutcome) { respond = { _ in outcome } }
+
+    /// An answer chosen by the arguments.
+    init(respond: @escaping @Sendable ([String]) async -> GitHubCLIOutcome) { self.respond = respond }
 
     var receivedArguments: [[String]] { calls.withLock { $0 } }
 
     func run(arguments: [String]) async -> GitHubCLIOutcome {
         calls.withLock { $0.append(arguments) }
-        return outcome
+        return await respond(arguments)
     }
 }

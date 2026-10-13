@@ -49,6 +49,8 @@ final class GitHubLog {
     /// Every landed SHA known, and whether its logged entry carries a size.
     private var landed: [String: Bool] = [:]
     private var covered: Set<CoveredKey> = []
+    /// The latest `observedAt` of a `covered` entry, by source.
+    private var lastCoveredAt: [String: Date] = [:]
 
     init(directory base: URL? = nil, timeZone: TimeZone = .current, now: Date = Date()) {
         self.directory = base.map(Self.directory(in:)) ?? Self.defaultDirectory
@@ -125,6 +127,7 @@ final class GitHubLog {
             landed[commit.sha] = landed[commit.sha] == true || Self.hasSize(commit)
         case .covered(let day):
             covered.insert(CoveredKey(day: day.day, source: day.source))
+            lastCoveredAt[day.source] = max(lastCoveredAt[day.source] ?? .distantPast, day.observedAt)
         }
     }
 
@@ -140,6 +143,23 @@ final class GitHubLog {
     }
 
     // MARK: Reading
+
+    /// Whether a fetch of `source` has completed for the logical `day`.
+    func isCovered(day: String, source: String) -> Bool {
+        covered.contains(CoveredKey(day: day, source: source))
+    }
+
+    /// When a `covered` entry of `source` was last written. Each (day, source)
+    /// is written once, so for `"poll"` this is the first poll of the latest
+    /// day polled.
+    func lastCovered(source: String) -> Date? {
+        lastCoveredAt[source]
+    }
+
+    /// Whether `sha` is logged with its size already.
+    func hasSize(sha: String) -> Bool {
+        landed[sha] == true
+    }
 
     /// Observations made at or after `date`, oldest file first and in append
     /// order within a file. Reads only the files that can hold them — from the
