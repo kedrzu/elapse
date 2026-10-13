@@ -432,6 +432,24 @@ Credible failures — dispositions decided by the user 2026-10-12, all as propos
   Proposed: accept.
 - **f. Agent closes a PR and reopens the same branch as a new PR** — ACCEPTED. — counts as two. Proposed: accept.
 
+## D28
+
+After a day of use (2026-10-13) the user read "landed" as merged PRs and found the norm
+implausible: 3 landed = 21% of a 14.5 median. The derivation was correct; the metric counted
+what [D24](#d24) says — commits on default branches — and those include work pushed straight to
+`main`, where every agent commit counts once. Decision (user): keep commits on default branches,
+with the auto-backup repo excluded; that brought the number to a level they accepted.
+
+Offered and not taken: counting PRs merged into the default branch instead (a merged stack once,
+since upper PRs merge into their parent branch) — median 5.5, today 55%. Would have dropped repos
+committed to directly. Revisit if direct-to-main commits keep inflating the norm.
+
+> **Checked 2026-10-13, the user's log, 14 worked days 2026-09-22..10-12:** landed per day
+> 28, 11, 23, 17, 7, 4, 5, 39, 23, 12, 7, 28, 2, 24 (median 14.5); without `kedrzu/obisidian`
+> median 10.5; PRs merged into the default branch 5, 2, 6, 10, 1, 1, 3, 23, 13, 5, 6, 13, 1, 13
+> (median 5.5). Direct-to-main sources: `obisidian` 1–13/day (backups), `skills` 4–6/day,
+> also `elapse`, `umbra`, `cook-app`.
+
 ---
 
 # Findings

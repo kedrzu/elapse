@@ -21,3 +21,4 @@
 - 2026-10-12 — Failure sweep back (15 cases). Most resolved by 3 explicit rules (GitHub-timestamp attribution, idempotent by identifier, derive at display). Credible a–f recorded in D27 with proposed dispositions; asked user.
 - 2026-10-12 — User accepted all sweep dispositions (a,b,c fix; d defer; e,f accept). D5 amended (45-min worked day), D10 superseded by D26. README: norm, sweep, first slice, open list. Proposed closing.
 - 2026-10-13 — User chose grid variant A (D25). /dev:setup wrote verify + git-workflow skills; /dev:deliver starting on branch daily-output.
+- 2026-10-13 — Built (PR #1). User: "landed" read as merged PRs, norm 21% implausible → D28: kept commits on main + obisidian excluded; merged-PR alternative offered, not taken. DayBoundary DST bug fixed separately.
