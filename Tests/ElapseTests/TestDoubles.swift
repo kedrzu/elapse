@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 @testable import Elapse
 
 /// A monotonic clock that only moves when a test says so.
@@ -135,4 +136,19 @@ struct Harness {
     var counters: Counters { engine.currentCounters }
     var snapshot: EngineSnapshot { engine.snapshot }
     var presentation: HUDPresentation { engine.snapshot.presentation }
+}
+
+/// A `gh` that answers from a script and remembers what it was asked.
+final class FakeGitHubCLI: GitHubCLI {
+    private let outcome: GitHubCLIOutcome
+    private let calls = Mutex<[[String]]>([])
+
+    init(_ outcome: GitHubCLIOutcome) { self.outcome = outcome }
+
+    var receivedArguments: [[String]] { calls.withLock { $0 } }
+
+    func run(arguments: [String]) async -> GitHubCLIOutcome {
+        calls.withLock { $0.append(arguments) }
+        return outcome
+    }
 }
