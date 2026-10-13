@@ -6,3 +6,7 @@ Elapse.xcodeproj/
 .build/
 *.xcuserdatad
 Tools/out/
+
+# Local, per-person and pipeline scratch
+CLAUDE.local.md
+.context/
