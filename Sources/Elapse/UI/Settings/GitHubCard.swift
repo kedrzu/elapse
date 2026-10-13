@@ -164,7 +164,20 @@ struct GitHubCard: View {
 
     @ViewBuilder
     private var excludedRepos: some View {
-        ListCaption(text: SettingsStrings.GitHub.Excluded.caption)
+        VStack(alignment: .leading, spacing: SettingsMetrics.descriptionGap) {
+            Text(SettingsStrings.GitHub.Excluded.title)
+                .font(SettingsFonts.rowTitle)
+                .foregroundStyle(SettingsPalette.onGlass)
+            Text(SettingsStrings.GitHub.Excluded.caption)
+                .font(SettingsFonts.rowDescription)
+                .foregroundStyle(SettingsPalette.onGlass3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, SettingsMetrics.rowPaddingH)
+        .padding(.vertical, SettingsMetrics.rowPaddingV)
+        .overlay(alignment: .bottom) { Hairline() }
+        .accessibilityElement(children: .combine)
 
         let excluded = status.excludedRepos()
         if excluded.isEmpty {

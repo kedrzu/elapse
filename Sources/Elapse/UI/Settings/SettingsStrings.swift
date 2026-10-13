@@ -286,8 +286,12 @@ enum SettingsStrings {
                 message)
         }
 
-        /// A list, like `Exclusions`: its sentence heads the rows.
+        /// A list inside the GitHub card, so unlike `Exclusions` it needs its
+        /// own heading: the card's title does not say what the rows are.
         enum Excluded {
+            static let title = String(
+                localized: "settings.github.excluded.title", defaultValue: "Wykluczone repozytoria",
+                comment: "Heading of the list of GitHub repositories that do not count towards the day's output")
             static let caption = String(
                 localized: "settings.github.excluded.caption",
                 defaultValue: "Repozytoria, które nie liczą się do dorobku dnia — np. automatyczne kopie zapasowe.",
@@ -297,8 +301,8 @@ enum SettingsStrings {
                 defaultValue: "Żadne repozytorium nie jest wykluczone.",
                 comment: "The list of excluded GitHub repositories is empty")
             static let add = String(
-                localized: "settings.github.excluded.add", defaultValue: "Dodaj repozytorium",
-                comment: "Menu button: add a GitHub repository to the excluded list")
+                localized: "settings.github.excluded.add", defaultValue: "Wyklucz repozytorium",
+                comment: "Menu button: pick a GitHub repository to exclude from the day's output")
             static let none = String(
                 localized: "settings.github.excluded.none", defaultValue: "Na razie brak repozytoriów",
                 comment: "Disabled menu item: Elapse has not seen any GitHub repository yet, so there is nothing to exclude")

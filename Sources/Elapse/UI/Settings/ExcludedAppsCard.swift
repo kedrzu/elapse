@@ -17,7 +17,14 @@ struct ExcludedAppsCard: View {
 
     var body: some View {
         Card(icon: "coffee", title: SettingsStrings.Section.exclusions) {
-            ListCaption(text: SettingsStrings.Exclusions.caption)
+            Text(SettingsStrings.Exclusions.caption)
+                .font(SettingsFonts.rowDescription)
+                .foregroundStyle(SettingsPalette.onGlass3)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(EdgeInsets(top: 10, leading: SettingsMetrics.rowPaddingH,
+                                    bottom: 10, trailing: SettingsMetrics.rowPaddingH))
+                .overlay(alignment: .bottom) { Hairline() }
 
             if settings.excludedApps.isEmpty {
                 ListEmptyLine(text: SettingsStrings.Exclusions.empty)
@@ -154,22 +161,6 @@ struct ExcludedAppsCard: View {
         let image = source.copy() as? NSImage ?? source
         image.size = NSSize(width: side, height: side)
         return image
-    }
-}
-
-/// The sentence that heads a settings list.
-struct ListCaption: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(SettingsFonts.rowDescription)
-            .foregroundStyle(SettingsPalette.onGlass3)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(EdgeInsets(top: 10, leading: SettingsMetrics.rowPaddingH,
-                                bottom: 10, trailing: SettingsMetrics.rowPaddingH))
-            .overlay(alignment: .bottom) { Hairline() }
     }
 }
 
