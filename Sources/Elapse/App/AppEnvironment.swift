@@ -150,6 +150,10 @@ final class AppEnvironment {
         // fade-in takes 1.2 s — so the first legible frame is a fresh one either
         // way.
         hud.onPeekChanged = { [weak self] in self?.scheduler.reschedule() }
+        gitHubPoller.onPublish = { [weak self] in
+            guard let self else { return }
+            hud.applyOutput(gitHubOutput.summary)
+        }
 
         menuBar.onRequestOpenWindow = { [weak self] in self?.toggleWindow() }
         menuBar.onRequestHistory = { [weak self] in self?.showWindow(.history) }

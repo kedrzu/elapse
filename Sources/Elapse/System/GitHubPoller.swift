@@ -45,6 +45,9 @@ final class GitHubPoller {
     static let normDays = 14
 
     let state = GitHubOutputState()
+    /// Called after every change to `state`, so the HUD can follow it without
+    /// observing.
+    var onPublish: (() -> Void)?
 
     private let fetcherCLI: any GitHubCLI
     private let log: GitHubLog
@@ -212,6 +215,7 @@ final class GitHubPoller {
         state.summary = nil
         state.lastSuccess = nil
         state.problem = nil
+        onPublish?()
     }
 
     // MARK: Polling
@@ -226,6 +230,7 @@ final class GitHubPoller {
         case .failure(let error):
             if error.status == .notInstalled { halted = true }
             state.problem = error.status
+            onPublish?()
             return
         case .success(let entries):
             log.record(entries + [.covered(CoveredDay(observedAt: now, day: today, source: "poll"))])
@@ -330,6 +335,7 @@ final class GitHubPoller {
                                             workedDays: workedDays(now: now, boundary: boundary),
                                             excludedRepos: [])
         derivedDay = today
+        onPublish?()
     }
 
     /// Logical days whose work reached the pill's threshold, totalled the way

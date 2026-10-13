@@ -70,8 +70,8 @@ menubar-preview:
 		Tools/RenderMenuBarGlyph.swift -o $(ICON_BIN)/RenderMenuBarGlyph
 	./$(ICON_BIN)/RenderMenuBarGlyph
 
-# Renders the app's own pill in every state it has — the real model builder and
-# the real view, not a copy of either.
+# Renders the app's own pill in every state it has, and the day's-output capsule
+# beside it — the real model builder and the real views, not a copy of either.
 hud-preview:
 	@mkdir -p $(ICON_BIN)
 	$(SWIFTC) -O Sources/Elapse/Core/ActivityState.swift Sources/Elapse/HUD/TimeFormatter.swift \
@@ -79,7 +79,9 @@ hud-preview:
 		Sources/Elapse/HUD/HUDIcons.swift \
 		Sources/Elapse/HUD/HUDRenderState.swift \
 		Sources/Elapse/HUD/HUDContentView.swift \
-		Sources/Elapse/HUD/HUDModel.swift Tools/RenderHUDPreview.swift \
+		Sources/Elapse/HUD/HUDModel.swift \
+		Sources/Elapse/HUD/OutputCapsule.swift Sources/Elapse/HUD/OutputCapsuleView.swift \
+		Tools/RenderHUDPreview.swift \
 		-o $(ICON_BIN)/RenderHUDPreview
 	./$(ICON_BIN)/RenderHUDPreview
 
