@@ -12,6 +12,7 @@ final class AppWindowController: NSWindowController {
     let model: AppWindowModel
     let history: HistoryModel
     private let settings: Settings
+    private let gitHub: GitHubStatusModel
 
     var onSettingsChanged: (() -> Void)?
     var onResetPosition: (() -> Void)?
@@ -32,9 +33,10 @@ final class AppWindowController: NSWindowController {
 
     private static let frameName = "Elapse.window"
 
-    init(settings: Settings, history: HistoryModel) {
+    init(settings: Settings, history: HistoryModel, gitHub: any GitHubCLI) {
         self.settings = settings
         self.history = history
+        self.gitHub = GitHubStatusModel(cli: gitHub, settings: settings)
         self.model = AppWindowModel(tab: settings.windowTab.flatMap(WindowTab.init(rawValue:)) ?? .history)
         // Idempotent, and cheap: `HUDFonts.register` keeps a set of what it has
         // already handed the font manager. `AppEnvironment` has always called
@@ -70,6 +72,7 @@ final class AppWindowController: NSWindowController {
         let view = AppWindowView(model: model,
                                  history: history,
                                  settings: settings,
+                                 gitHub: self.gitHub,
                                  onSettingsChanged: { [weak self] in self?.onSettingsChanged?() },
                                  onResetPosition: { [weak self] in self?.onResetPosition?() })
         let host = NSHostingView(rootView: view)

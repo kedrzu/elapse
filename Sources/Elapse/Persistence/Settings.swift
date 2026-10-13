@@ -31,6 +31,8 @@ final class Settings {
             Key.fontSize: 20.0,
             Key.showMenuBarItem: true,
             Key.showMenuBarTime: true,
+            Key.githubEnabled: false,
+            Key.githubShowLines: false,
         ])
     }
 
@@ -47,6 +49,8 @@ final class Settings {
         static let hasLaunchedBefore = "hasLaunchedBefore"
         static let windowTab = "windowTab"
         static let excludedApps = "excludedApps"
+        static let githubEnabled = "githubEnabled"
+        static let githubShowLines = "githubShowLines"
     }
 
     var showHUDAfterMinutes: Double {
@@ -84,6 +88,20 @@ final class Settings {
     var showMenuBarTime: Bool {
         get { access(keyPath: \.showMenuBarTime); return defaults.bool(forKey: Key.showMenuBarTime) }
         set { withMutation(keyPath: \.showMenuBarTime) { defaults.set(newValue, forKey: Key.showMenuBarTime) } }
+    }
+
+    /// The day's output from GitHub, read through the user's own `gh`. Off by
+    /// default and opt-in (D14): until it is switched on Elapse runs no `gh`,
+    /// asks nothing of the network, and is the app it was without it.
+    var githubEnabled: Bool {
+        get { access(keyPath: \.githubEnabled); return defaults.bool(forKey: Key.githubEnabled) }
+        set { withMutation(keyPath: \.githubEnabled) { defaults.set(newValue, forKey: Key.githubEnabled) } }
+    }
+    /// Lines added and removed in what landed, beside the output. Only stored
+    /// for now; it means nothing while `githubEnabled` is off.
+    var githubShowLines: Bool {
+        get { access(keyPath: \.githubShowLines); return defaults.bool(forKey: Key.githubShowLines) }
+        set { withMutation(keyPath: \.githubShowLines) { defaults.set(newValue, forKey: Key.githubShowLines) } }
     }
 
     /// Applications whose running counts as a break. Kept in the order they were

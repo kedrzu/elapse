@@ -13,6 +13,9 @@ final class AppEnvironment {
     let hud: HUDController
     let menuBar = MenuBarController()
     private let assertion = ActivityAssertion()
+    /// The one `gh` the app talks to. Built here, run by nothing until the
+    /// GitHub integration is switched on in Settings.
+    private let gitHubCLI: any GitHubCLI = SystemGitHubCLI()
     private var scheduler: TickScheduler!
     private var observer: SystemEventObserver!
     private var window: AppWindowController?
@@ -236,7 +239,8 @@ final class AppEnvironment {
     /// Opens the window on `tab`, or on the page it showed last.
     func showWindow(_ tab: WindowTab? = nil) {
         if window == nil {
-            let controller = AppWindowController(settings: settings, history: makeHistory())
+            let controller = AppWindowController(settings: settings, history: makeHistory(),
+                                                 gitHub: gitHubCLI)
             controller.onSettingsChanged = { [weak self] in self?.settingsChanged() }
             controller.onResetPosition = { [weak self] in self?.hud.resetPosition() }
             controller.onSettingsVisibilityChanged = { [weak self] visible in

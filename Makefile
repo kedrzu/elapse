@@ -95,7 +95,7 @@ WINDOW_SOURCES := \
 	Sources/Elapse/HUD/HUDPlacement.swift Sources/Elapse/HUD/HUDRenderState.swift \
 	Sources/Elapse/HUD/HUDContentView.swift Sources/Elapse/HUD/HUDModel.swift \
 	Sources/Elapse/Persistence/StorageLocation.swift Sources/Elapse/Persistence/Settings.swift \
-	Sources/Elapse/System/LoginItem.swift \
+	Sources/Elapse/System/LoginItem.swift Sources/Elapse/System/GitHubCLI.swift \
 	Sources/Elapse/UI/Settings/*.swift Sources/Elapse/UI/Window/*.swift \
 	Sources/Elapse/UI/History/*.swift
 
