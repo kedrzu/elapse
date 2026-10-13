@@ -51,6 +51,7 @@ final class GitHubLog {
     private var covered: Set<CoveredKey> = []
     /// The latest `observedAt` of a `covered` entry, by source.
     private var lastCoveredAt: [String: Date] = [:]
+    private var repositories: [Int64: SeenRepository] = [:]
 
     init(directory base: URL? = nil, timeZone: TimeZone = .current, now: Date = Date()) {
         self.directory = base.map(Self.directory(in:)) ?? Self.defaultDirectory
@@ -123,12 +124,19 @@ final class GitHubLog {
         switch entry {
         case .pullRequest(let pr):
             pullRequests[PullRequestKey(repoId: pr.repoId, number: pr.number)] = pr
+            saw(repoId: pr.repoId, name: pr.repo, at: pr.observedAt)
         case .landed(let commit):
             landed[commit.sha] = landed[commit.sha] == true || Self.hasSize(commit)
+            saw(repoId: commit.repoId, name: commit.repo, at: commit.observedAt)
         case .covered(let day):
             covered.insert(CoveredKey(day: day.day, source: day.source))
             lastCoveredAt[day.source] = max(lastCoveredAt[day.source] ?? .distantPast, day.observedAt)
         }
+    }
+
+    private func saw(repoId: Int64, name: String, at date: Date) {
+        if let known = repositories[repoId], known.lastSeen > date { return }
+        repositories[repoId] = SeenRepository(id: repoId, name: name, lastSeen: date)
     }
 
     private static func observable(_ pr: PullRequestObservation) -> PullRequestObservation {
@@ -154,6 +162,15 @@ final class GitHubLog {
     /// day polled.
     func lastCovered(source: String) -> Date? {
         lastCoveredAt[source]
+    }
+
+    /// The repositories logged in the remembered window, most recently seen
+    /// first. A PR or commit is only logged when something about it changes,
+    /// so a rename shows once the repository next has something new.
+    func seenRepositories() -> [SeenRepository] {
+        repositories.values.sorted {
+            $0.lastSeen != $1.lastSeen ? $0.lastSeen > $1.lastSeen : $0.id < $1.id
+        }
     }
 
     /// Whether `sha` is logged with its size already.

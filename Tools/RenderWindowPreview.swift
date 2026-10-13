@@ -74,7 +74,7 @@ func render(tab: WindowTab, size: NSSize, name: String) throws {
     settings.excludedApps = [ExcludedApp(bundleID: "com.apple.Music", name: "Music"),
                              ExcludedApp(bundleID: "com.apple.TV", name: "TV")]
     // Switched off, as out of the box, so the card never runs `gh`.
-    let gitHub = GitHubStatusModel(cli: SystemGitHubCLI(), settings: settings)
+    let gitHub = GitHubStatusModel(cli: SystemGitHubCLI(), settings: settings, repositories: { [] })
 
     let clock = PreviewClock(date: DateComponents(calendar: .init(identifier: .gregorian),
                                                   timeZone: TimeZone(identifier: "Europe/Warsaw"),

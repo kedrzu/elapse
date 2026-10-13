@@ -31,7 +31,7 @@ struct GitHubSettingsTests {
     func offRunsNothing() async {
         await withSettings { settings in
             let cli = FakeGitHubCLI(Self.loggedIn)
-            let model = GitHubStatusModel(cli: cli, settings: settings)
+            let model = GitHubStatusModel(cli: cli, settings: settings, repositories: { [] })
 
             await model.refresh()
             await model.recheck()
@@ -45,7 +45,7 @@ struct GitHubSettingsTests {
     func onChecks() async {
         await withSettings { settings in
             let cli = FakeGitHubCLI(Self.loggedIn)
-            let model = GitHubStatusModel(cli: cli, settings: settings)
+            let model = GitHubStatusModel(cli: cli, settings: settings, repositories: { [] })
             settings.githubEnabled = true
 
             await model.refresh()
@@ -59,7 +59,7 @@ struct GitHubSettingsTests {
     func offForgets() async {
         await withSettings { settings in
             let cli = FakeGitHubCLI(Self.loggedIn)
-            let model = GitHubStatusModel(cli: cli, settings: settings)
+            let model = GitHubStatusModel(cli: cli, settings: settings, repositories: { [] })
             settings.githubEnabled = true
             await model.refresh()
 
@@ -80,7 +80,7 @@ struct GitHubSettingsTests {
                 settings.githubEnabled = false
                 await holder.model?.refresh()
             }
-            let model = GitHubStatusModel(cli: cli, settings: settings)
+            let model = GitHubStatusModel(cli: cli, settings: settings, repositories: { [] })
             holder.model = model
             settings.githubEnabled = true
 
@@ -93,6 +93,58 @@ struct GitHubSettingsTests {
             await model.refresh()
             #expect(model.status == .loggedIn(login: "kedrzu"))
         }
+    }
+
+    // MARK: Excluded repositories
+
+    private static let seen = [
+        SeenRepository(id: 7, name: "kedrzu/vault", lastSeen: Date.local(2026, 10, 13, 11, 0)),
+        SeenRepository(id: 42, name: "kedrzu/elapse", lastSeen: Date.local(2026, 10, 13, 10, 0)),
+        SeenRepository(id: 3, name: "kedrzu/umbra", lastSeen: Date.local(2026, 10, 1, 10, 0)),
+    ]
+
+    @Test("The excluded list names each repository as the log last saw its id, else as it was added")
+    func excludedNames() async {
+        await withSettings { settings in
+            let model = GitHubStatusModel(cli: FakeGitHubCLI(Self.loggedIn), settings: settings,
+                                          repositories: { Self.seen })
+            settings.githubExcludedRepos = [ExcludedRepo(id: 7, name: "kedrzu/obisidian"),
+                                            ExcludedRepo(id: 99, name: "kedrzu/gone")]
+
+            #expect(model.excludedRepos() == [ExcludedRepo(id: 7, name: "kedrzu/vault"),
+                                              ExcludedRepo(id: 99, name: "kedrzu/gone")])
+            // Shown renamed, stored as added: the id is what is matched.
+            #expect(settings.githubExcludedRepos.map(\.name) == ["kedrzu/obisidian", "kedrzu/gone"])
+        }
+    }
+
+    @Test("The add menu offers what the log has seen, latest first, minus what is already excluded")
+    func candidates() async {
+        await withSettings { settings in
+            let model = GitHubStatusModel(cli: FakeGitHubCLI(Self.loggedIn), settings: settings,
+                                          repositories: { Self.seen })
+            #expect(model.exclusionCandidates().map(\.id) == [7, 42, 3])
+
+            settings.githubExcludedRepos = [ExcludedRepo(id: 42, name: "kedrzu/elapse")]
+            #expect(model.exclusionCandidates() == [ExcludedRepo(id: 7, name: "kedrzu/vault"),
+                                                    ExcludedRepo(id: 3, name: "kedrzu/umbra")])
+
+            let empty = GitHubStatusModel(cli: FakeGitHubCLI(Self.loggedIn), settings: settings,
+                                          repositories: { [] })
+            #expect(empty.exclusionCandidates().isEmpty)
+        }
+    }
+
+    @Test("The excluded list survives a relaunch, by id")
+    func excludedPersists() async {
+        let suite = "dev.kedrzu.Elapse.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        #expect(Settings(defaults: defaults).githubExcludedRepos.isEmpty)
+
+        Settings(defaults: defaults).githubExcludedRepos = [ExcludedRepo(id: 7, name: "kedrzu/obisidian")]
+
+        #expect(Settings(defaults: defaults).githubExcludedRepos == [ExcludedRepo(id: 7, name: "kedrzu/obisidian")])
     }
 }
 

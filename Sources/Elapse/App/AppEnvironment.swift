@@ -16,6 +16,7 @@ final class AppEnvironment {
     /// The one `gh` the app talks to. Built here, run by nothing until the
     /// GitHub integration is switched on in Settings.
     private let gitHubCLI: any GitHubCLI = SystemGitHubCLI()
+    private let gitHubLog: GitHubLog
     private let gitHubPoller: GitHubPoller
     private var scheduler: TickScheduler!
     private var observer: SystemEventObserver!
@@ -76,8 +77,9 @@ final class AppEnvironment {
 
         hud = HUDController(settings: settings)
 
+        gitHubLog = GitHubLog()
         gitHubPoller = GitHubPoller(cli: gitHubCLI,
-                                    log: GitHubLog(),
+                                    log: gitHubLog,
                                     settings: settings,
                                     wallClock: wallClock,
                                     loadEvents: { [eventLog] since in eventLog.recent(since: since) })
@@ -259,7 +261,10 @@ final class AppEnvironment {
     func showWindow(_ tab: WindowTab? = nil) {
         if window == nil {
             let controller = AppWindowController(settings: settings, history: makeHistory(),
-                                                 gitHub: gitHubCLI)
+                                                 gitHub: gitHubCLI,
+                                                 gitHubRepositories: { [gitHubLog] in
+                                                     gitHubLog.seenRepositories()
+                                                 })
             controller.onSettingsChanged = { [weak self] in self?.settingsChanged() }
             controller.onResetPosition = { [weak self] in self?.hud.resetPosition() }
             controller.onSettingsVisibilityChanged = { [weak self] visible in

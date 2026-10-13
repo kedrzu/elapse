@@ -121,7 +121,8 @@ final class GitHubPoller {
     }
 
     /// Switching on polls at once; switching off forgets everything shown;
-    /// anything else — the threshold, the day's start — only re-derives.
+    /// anything else — the threshold, the day's start, the excluded
+    /// repositories — only re-derives.
     func settingsChanged() {
         let enabled = settings.githubEnabled
         defer { wasEnabled = enabled }
@@ -333,7 +334,7 @@ final class GitHubPoller {
                                             boundary: boundary,
                                             day: today,
                                             workedDays: workedDays(now: now, boundary: boundary),
-                                            excludedRepos: [])
+                                            excludedRepos: Set(settings.githubExcludedRepos.map(\.id)))
         derivedDay = today
         onPublish?()
     }

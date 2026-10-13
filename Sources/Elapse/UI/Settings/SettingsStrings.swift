@@ -285,6 +285,27 @@ enum SettingsStrings {
                 comment: "Error: running gh failed. %@ is gh's own message, in English"),
                 message)
         }
+
+        /// A list, like `Exclusions`: its sentence heads the rows.
+        enum Excluded {
+            static let caption = String(
+                localized: "settings.github.excluded.caption",
+                defaultValue: "Repozytoria, które nie liczą się do dorobku dnia — np. automatyczne kopie zapasowe.",
+                comment: "Above the list of excluded GitHub repositories: their commits and pull requests do not count towards the day's output; e.g. a repository that backs itself up automatically")
+            static let empty = String(
+                localized: "settings.github.excluded.empty",
+                defaultValue: "Żadne repozytorium nie jest wykluczone.",
+                comment: "The list of excluded GitHub repositories is empty")
+            static let add = String(
+                localized: "settings.github.excluded.add", defaultValue: "Dodaj repozytorium",
+                comment: "Menu button: add a GitHub repository to the excluded list")
+            static let none = String(
+                localized: "settings.github.excluded.none", defaultValue: "Na razie brak repozytoriów",
+                comment: "Disabled menu item: Elapse has not seen any GitHub repository yet, so there is nothing to exclude")
+            static let remove = String(
+                localized: "settings.github.excluded.remove", defaultValue: "Usuń",
+                comment: "Button: take a GitHub repository off the excluded list")
+        }
     }
 
     // MARK: Controls

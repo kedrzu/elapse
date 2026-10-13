@@ -35,10 +35,11 @@ final class AppWindowController: NSWindowController {
 
     private static let frameName = "Elapse.window"
 
-    init(settings: Settings, history: HistoryModel, gitHub: any GitHubCLI) {
+    init(settings: Settings, history: HistoryModel, gitHub: any GitHubCLI,
+         gitHubRepositories: @escaping @MainActor () -> [SeenRepository]) {
         self.settings = settings
         self.history = history
-        self.gitHub = GitHubStatusModel(cli: gitHub, settings: settings)
+        self.gitHub = GitHubStatusModel(cli: gitHub, settings: settings, repositories: gitHubRepositories)
         self.model = AppWindowModel(tab: settings.windowTab.flatMap(WindowTab.init(rawValue:)) ?? .history)
         // Idempotent, and cheap: `HUDFonts.register` keeps a set of what it has
         // already handed the font manager. `AppEnvironment` has always called

@@ -91,7 +91,7 @@ hud-preview:
 WINDOW_SOURCES := \
 	Sources/Elapse/Core/ActivityState.swift Sources/Elapse/Core/SessionEvent.swift \
 	Sources/Elapse/Core/DayBoundary.swift Sources/Elapse/Core/Seams.swift \
-	Sources/Elapse/Core/History.swift \
+	Sources/Elapse/Core/History.swift Sources/Elapse/Core/GitHubObservation.swift \
 	Sources/Elapse/HUD/TimeFormatter.swift Sources/Elapse/HUD/HUDPalette.swift \
 	Sources/Elapse/HUD/HUDFonts.swift Sources/Elapse/HUD/HUDIcons.swift \
 	Sources/Elapse/HUD/HUDPlacement.swift Sources/Elapse/HUD/HUDRenderState.swift \

@@ -211,6 +211,35 @@ struct GitHubLogTests {
         #expect(log(base).record([landed("old"), landed("recent")]) == [landed("old")])
     }
 
+    // MARK: Repositories
+
+    private func commit(_ sha: String, repoId: Int64, repo: String, at observedAt: Date) -> GitHubObservation {
+        .landed(LandedCommit(observedAt: observedAt, repoId: repoId, repo: repo, sha: sha,
+                             committedAt: Date.local(2026, 10, 12, 11, 0), additions: 1, deletions: 1))
+    }
+
+    @Test("Repositories seen: by id, under the latest name, most recently seen first — and again after a restart")
+    func seenRepositories() {
+        let base = tempDirectory()
+        let hour: TimeInterval = 3600
+        log(base).record([
+            commit("v1", repoId: 7, repo: "kedrzu/obisidian", at: now.addingTimeInterval(-3 * hour)),
+            commit("e1", repoId: 42, repo: "kedrzu/elapse", at: now.addingTimeInterval(-5 * 86_400)),
+            pr(at: now.addingTimeInterval(-2 * hour), repo: "kedrzu/elapse"),
+            // Renamed since: same id, the later name wins.
+            commit("v2", repoId: 7, repo: "kedrzu/vault", at: now.addingTimeInterval(-hour)),
+            commit("old", repoId: 9, repo: "kedrzu/forgotten", at: now.addingTimeInterval(-40 * 86_400)),
+            covered("2026-10-12"),
+        ])
+
+        let expected = [
+            SeenRepository(id: 7, name: "kedrzu/vault", lastSeen: now.addingTimeInterval(-hour)),
+            SeenRepository(id: 42, name: "kedrzu/elapse", lastSeen: now.addingTimeInterval(-2 * hour)),
+        ]
+        // Read back from disk: the remembered window only, so not the repository of 40 days ago.
+        #expect(log(base).seenRepositories() == expected)
+    }
+
     @Test("The log lives in github/ under the run's support directory, apart from events/")
     func ownDirectory() throws {
         #expect(GitHubLog.defaultDirectory

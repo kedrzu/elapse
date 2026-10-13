@@ -10,6 +10,17 @@ struct ExcludedApp: Codable, Hashable, Sendable {
     let name: String
 }
 
+/// A repository whose commits and pull requests do not count towards the
+/// day's output.
+///
+/// Matched by GitHub's numeric id, so a rename or a transfer keeps it excluded.
+/// The name is the one it had when it was added — shown only when the GitHub
+/// log no longer knows a newer one.
+struct ExcludedRepo: Codable, Hashable, Sendable {
+    let id: Int64
+    let name: String
+}
+
 /// User-facing preferences. These change rarely, so UserDefaults is the right
 /// home — unlike the running counters, which live in their own JSON file.
 @MainActor
@@ -51,6 +62,7 @@ final class Settings {
         static let excludedApps = "excludedApps"
         static let githubEnabled = "githubEnabled"
         static let githubShowLines = "githubShowLines"
+        static let githubExcludedRepos = "githubExcludedRepos"
     }
 
     var showHUDAfterMinutes: Double {
@@ -102,6 +114,23 @@ final class Settings {
     var githubShowLines: Bool {
         get { access(keyPath: \.githubShowLines); return defaults.bool(forKey: Key.githubShowLines) }
         set { withMutation(keyPath: \.githubShowLines) { defaults.set(newValue, forKey: Key.githubShowLines) } }
+    }
+
+    /// Repositories left out of the day's output, in the order they were added.
+    /// Applied when counting, never when logging, so taking one off the list
+    /// brings its history back.
+    var githubExcludedRepos: [ExcludedRepo] {
+        get {
+            access(keyPath: \.githubExcludedRepos)
+            guard let data = defaults.data(forKey: Key.githubExcludedRepos) else { return [] }
+            return (try? JSONDecoder().decode([ExcludedRepo].self, from: data)) ?? []
+        }
+        set {
+            withMutation(keyPath: \.githubExcludedRepos) {
+                guard let data = try? JSONEncoder().encode(newValue) else { return }
+                defaults.set(data, forKey: Key.githubExcludedRepos)
+            }
+        }
     }
 
     /// Applications whose running counts as a break. Kept in the order they were

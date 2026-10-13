@@ -95,6 +95,15 @@ struct LandedCommit: Codable, Sendable, Equatable {
     var deletions: Int?
 }
 
+/// A repository the GitHub log has an entry for, under the name it was last
+/// logged with.
+struct SeenRepository: Equatable, Sendable {
+    let id: Int64
+    let name: String
+    /// The latest `observedAt` of an entry for it.
+    let lastSeen: Date
+}
+
 /// A logical day for which a fetch of `source` completed — what tells "nothing
 /// happened" apart from "never looked".
 struct CoveredDay: Codable, Sendable, Equatable {

@@ -555,4 +555,81 @@ struct GitHubPollerTests {
         // The 11th, too short, would have pulled the median to 1.
         #expect(try #require(rig.poller.state.summary).landedNorm == 2)
     }
+
+    // MARK: Excluded repositories
+
+    private func commit(_ sha: String, repoId: Int64, repo: String, committedAt: Date) -> GitHubObservation {
+        .landed(LandedCommit(observedAt: noon, repoId: repoId, repo: repo, sha: sha,
+                             committedAt: committedAt, additions: 1, deletions: 1))
+    }
+
+    @Test("Excluding a repository re-derives today and the norm from the log at once, by id, without gh")
+    func exclusionRederives() async throws {
+        let rig = Rig(now: noon)
+        defer { rig.tearDown() }
+        rig.worked(Date.local(2026, 10, 12, 9, 0), seconds: rig.threshold + 600)
+        let yesterday = Date.local(2026, 10, 12, 10, 0)
+        let today = Date.local(2026, 10, 13, 10, 0)
+        rig.log.record([
+            // The vault backing itself up, logged under the name it had then…
+            commit("v1", repoId: 7, repo: "kedrzu/obisidian", committedAt: yesterday),
+            commit("v2", repoId: 7, repo: "kedrzu/obisidian", committedAt: yesterday),
+            commit("v3", repoId: 7, repo: "kedrzu/obisidian", committedAt: yesterday),
+            commit("e1", repoId: 42, repo: "kedrzu/elapse", committedAt: yesterday),
+            // …and since its rename.
+            commit("v4", repoId: 7, repo: "kedrzu/vault", committedAt: today),
+            commit("v5", repoId: 7, repo: "kedrzu/vault", committedAt: today),
+            commit("e2", repoId: 42, repo: "kedrzu/elapse", committedAt: today),
+        ])
+        rig.poller.start()
+        await rig.settle()
+        let counted = try #require(rig.poller.state.summary)
+        #expect(counted.today.landed == 3)
+        #expect(counted.landedNorm == 4)
+        let calls = rig.calls.count
+
+        // Added under its old name: still the same repository.
+        rig.settings.githubExcludedRepos = [ExcludedRepo(id: 7, name: "kedrzu/obisidian")]
+        rig.poller.settingsChanged()
+
+        let excluded = try #require(rig.poller.state.summary)
+        #expect(excluded.today.landed == 1)
+        #expect(excluded.landedNorm == 1)
+
+        rig.settings.githubExcludedRepos = []
+        rig.poller.settingsChanged()
+
+        #expect(rig.poller.state.summary == counted)
+        await rig.settle()
+        #expect(rig.calls.count == calls)
+    }
+
+    @Test("An excluded repository is still logged, so taking it off the list brings it back")
+    func excludedStillLogged() async throws {
+        let rig = Rig(now: noon)
+        defer { rig.tearDown() }
+        rig.settings.githubExcludedRepos = [ExcludedRepo(id: 42, name: "kedrzu/elapse")]
+        rig.github.script.withLock {
+            $0.pullRequests = ScriptedGitHub.pullRequest(number: 7, createdAt: "2026-10-13T08:00:00Z")
+            $0.commits = ScriptedGitHub.commits(["a1", "a2"], at: "2026-10-13T09:00:00+02:00")
+        }
+
+        rig.poller.start()
+        await rig.settle()
+
+        #expect(try #require(rig.poller.state.summary).today == .zero)
+        let logged = rig.log.entries(since: noon)
+        #expect(logged.filter { if case .landed(let c) = $0 { c.repoId == 42 } else { false } }.count == 2)
+        #expect(logged.contains { if case .pullRequest(let pr) = $0 { pr.repoId == 42 } else { false } })
+
+        let calls = rig.calls.count
+        rig.settings.githubExcludedRepos = []
+        rig.poller.settingsChanged()
+
+        let summary = try #require(rig.poller.state.summary)
+        #expect(summary.today.landed == 2)
+        #expect(summary.today.openedPRs == 1)
+        await rig.settle()
+        #expect(rig.calls.count == calls)
+    }
 }
