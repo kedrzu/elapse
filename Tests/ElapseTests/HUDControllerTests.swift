@@ -12,17 +12,14 @@ import Testing
 @MainActor
 struct HUDControllerTests {
 
-    /// Never `StorageLocation.defaults`: this suite runs inside the real app
-    /// bundle, and the real domain is the running instance's own preferences.
+    private let scratch = ScratchDefaults()
+
     private func controller() -> HUDController {
         controllerAndSettings().hud
     }
 
     private func controllerAndSettings() -> (hud: HUDController, settings: Settings) {
-        let suite = "dev.kedrzu.Elapse.tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
-        let settings = Settings(defaults: defaults)
+        let settings = Settings(defaults: scratch.defaults)
         return (HUDController(settings: settings), settings)
     }
 

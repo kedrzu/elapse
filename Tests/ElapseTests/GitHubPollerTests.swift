@@ -88,8 +88,8 @@ struct GitHubPollerTests {
     @MainActor
     final class Rig {
         let base: URL
+        let scratch = ScratchDefaults()
         let defaults: UserDefaults
-        let suite: String
         let settings: Settings
         let wall: FixedWallClock
         let eventLog: EventLog
@@ -102,8 +102,7 @@ struct GitHubPollerTests {
              interval: Duration = .seconds(3600)) {
             base = FileManager.default.temporaryDirectory
                 .appendingPathComponent("ElapseTests-\(UUID().uuidString)", isDirectory: true)
-            suite = "dev.kedrzu.Elapse.tests.\(UUID().uuidString)"
-            defaults = UserDefaults(suiteName: suite)!
+            defaults = scratch.defaults
             settings = Settings(defaults: defaults)
             settings.githubEnabled = enabled
             // Two hours, so that a day just under it is still a session worth
@@ -155,7 +154,6 @@ struct GitHubPollerTests {
 
         func tearDown() {
             poller.stop()
-            UserDefaults.standard.removePersistentDomain(forName: suite)
             try? FileManager.default.removeItem(at: base)
         }
     }

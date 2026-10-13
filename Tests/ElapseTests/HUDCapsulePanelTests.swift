@@ -9,12 +9,11 @@ import Testing
 @MainActor
 struct HUDCapsulePanelTests {
 
+    private let scratch = ScratchDefaults()
+
     private func controllerAndSettings(wallClock: any WallClock = SystemWallClock())
         -> (hud: HUDController, settings: Settings) {
-        let suite = "dev.kedrzu.Elapse.tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
-        let settings = Settings(defaults: defaults)
+        let settings = Settings(defaults: scratch.defaults)
         return (HUDController(settings: settings, wallClock: wallClock), settings)
     }
 

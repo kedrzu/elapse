@@ -156,3 +156,31 @@ final class FakeGitHubCLI: GitHubCLI {
         return await respond(arguments)
     }
 }
+
+/// A preferences domain of its own for one test, gone again when the test is.
+///
+/// Never `StorageLocation.defaults`: the tests run inside the real app bundle,
+/// and the real domain is the running instance's own preferences. Tests run in
+/// parallel, so every instance gets a directory of its own.
+///
+/// The suite is a plist path in a temporary directory, not a name: a named suite
+/// lives in `~/Library/Preferences`, and there no cleanup holds — cfprefsd keeps
+/// the domain cached and writes a deleted plist back a few seconds later (`{}`
+/// after `removePersistentDomain`, which on its own leaves `{}` behind anyway).
+/// Outside that directory cfprefsd does not restore it.
+///
+/// Hold it for the whole test — as a stored property of the suite (Swift
+/// Testing builds a fresh suite value per test) or of a rig the test keeps —
+/// never as a local dropped inside a helper that returns the defaults.
+final class ScratchDefaults {
+    private let directory = FileManager.default.temporaryDirectory
+        .appendingPathComponent("ElapseTests-defaults-\(UUID().uuidString)", isDirectory: true)
+    let defaults: UserDefaults
+
+    init() {
+        try! FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defaults = UserDefaults(suiteName: directory.appendingPathComponent("defaults").path)!
+    }
+
+    deinit { try? FileManager.default.removeItem(at: directory) }
+}

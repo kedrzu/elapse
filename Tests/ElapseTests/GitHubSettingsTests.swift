@@ -12,11 +12,10 @@ struct GitHubSettingsTests {
     private static let loggedIn: GitHubCLIOutcome =
         .success(GitHubCLIOutput(exitCode: 0, stdout: "kedrzu\n", stderr: ""))
 
+    private let scratch = ScratchDefaults()
+
     private func withSettings(_ body: (Settings) async throws -> Void) async rethrows {
-        let suite = "dev.kedrzu.Elapse.tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
-        try await body(Settings(defaults: defaults))
+        try await body(Settings(defaults: scratch.defaults))
     }
 
     @Test("Both switches are off out of the box")
@@ -137,9 +136,7 @@ struct GitHubSettingsTests {
 
     @Test("The excluded list survives a relaunch, by id")
     func excludedPersists() async {
-        let suite = "dev.kedrzu.Elapse.tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let defaults = scratch.defaults
         #expect(Settings(defaults: defaults).githubExcludedRepos.isEmpty)
 
         Settings(defaults: defaults).githubExcludedRepos = [ExcludedRepo(id: 7, name: "kedrzu/obisidian")]
