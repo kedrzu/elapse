@@ -270,6 +270,16 @@ work that did not happen here either.
 - **`caffeinate`** does not touch the idle counter, but it blocks sleep, so under it only
   the plain idle logic operates.
 
+## Install
+
+```sh
+brew install --cask kedrzu/tap/elapse
+```
+
+Or download `Elapse-<version>.zip` from [GitHub Releases](https://github.com/kedrzu/elapse/releases) and move
+`Elapse.app` to `/Applications`. Elapse updates itself: a new version downloads in the background and installs
+during a break, never in the middle of work. The version and the update status are in Settings.
+
 ## Building
 
 Requires macOS 26+, Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
