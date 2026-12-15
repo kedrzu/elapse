@@ -57,78 +57,6 @@ func pill(_ state: HUDRenderState) -> NSImage {
     return out
 }
 
-/// The pill with the day's-output capsule to its right, the way the panel
-/// lays them out: the gap and the capsule's own glass come from the app's
-/// `OutputCapsule`, the drawing from the app's `OutputCapsuleView`.
-@MainActor
-func pillWithCapsule(_ state: HUDRenderState, _ model: OutputCapsuleModel) -> NSImage {
-    let pillImage = pill(state)
-    let layout = OutputCapsule.layout(model)
-    let view = OutputCapsuleView(frame: NSRect(origin: .zero, size: layout.size))
-    view.retarget(model)
-
-    let gap = OutputCapsule.Metrics(scale: model.scale).gap
-    let card = NSSize(width: pillImage.size.width + gap + layout.size.width,
-                      height: max(pillImage.size.height, layout.size.height + 24))
-    let out = NSImage(size: card)
-    out.lockFocus()
-    pillImage.draw(at: .zero, from: .zero, operation: .sourceOver, fraction: 1)
-
-    // `pill` pads its card by 12 on every side.
-    let body = NSRect(x: pillImage.size.width - 12 + gap, y: 12,
-                      width: layout.size.width, height: layout.size.height)
-    NSColor(srgbRed: 0.110, green: 0.110, blue: 0.118, alpha: 0.95).setFill()
-    NSBezierPath(roundedRect: body, xRadius: layout.cornerRadius, yRadius: layout.cornerRadius).fill()
-    if let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
-        view.cacheDisplay(in: view.bounds, to: rep)
-        let cached = NSImage(size: layout.size)
-        cached.addRepresentation(rep)
-        cached.draw(in: body, from: .zero, operation: .sourceOver, fraction: 1)
-    }
-    out.unlockFocus()
-    return out
-}
-
-/// The capsule's states from `design.pen` (frame `jfdpL`, variant A), each
-/// beside the same session pill.
-@MainActor
-func capsuleStates(scale: CGFloat = previewScale,
-                   only names: Set<String>? = nil) -> [(String, NSImage)] {
-    var snapshot = EngineSnapshot()
-    snapshot.continuousWorkSeconds = 3877
-    snapshot.todayActiveSeconds = 14820
-    guard let model = HUDModel(scale: scale).build(snapshot, presentation: .session,
-                                                   formatter: TimeFormatter())
-    else { return [] }
-    let state = HUDContentView.renderState(for: model)
-
-    func output(_ landed: Int, _ stacks: Int, prs: Int, added: Int = 1300, deleted: Int = 312,
-                lines: Bool = false, stale: TimeInterval? = nil) -> OutputCapsuleModel {
-        OutputCapsuleModel(landed: landed, landedNorm: 7, stacks: stacks, stacksNorm: 7,
-                           openedPRs: prs, added: added, deleted: deleted,
-                           showLines: lines, stale: stale.map(OutputStaleness.age), scale: scale)
-    }
-
-    let cases: [(String, OutputCapsuleModel)] = [
-        ("rano — 0 / 0", output(0, 0, prs: 0)),
-        ("zwykły — 4 / 6 w 11", output(4, 6, prs: 11)),
-        ("ponad normę — 9 / 9 w 18", output(9, 9, prs: 18)),
-        ("wielki dzień — 35 / 27 w 29", output(35, 27, prs: 29)),
-        ("z liniami — +1,3k / −312", output(4, 6, prs: 11, lines: true)),
-        ("dane sprzed 3 h", output(4, 6, prs: 11, lines: true, stale: 3 * 3600)),
-        ("dane sprzed 2 d", output(4, 6, prs: 11, stale: 2 * 86_400)),
-        ("nigdy nie pobrano", OutputCapsuleModel(landed: 0, landedNorm: 7, stacks: 0, stacksNorm: 7,
-                                                 openedPRs: 0, added: 0, deleted: 0,
-                                                 stale: .neverFetched, scale: scale)),
-        ("bez normy — 3 / 2 w 4", OutputCapsuleModel(landed: 3, landedNorm: nil, stacks: 2,
-                                                     stacksNorm: nil, openedPRs: 4, added: 0,
-                                                     deleted: 0, scale: scale)),
-    ]
-    return cases
-        .filter { names?.contains($0.0) ?? true }
-        .map { ("\($0.0) @\(Int(scale))", pillWithCapsule(state, $0.1)) }
-}
-
 @MainActor
 func states() -> [(String, HUDRenderState)] {
     let formatter = TimeFormatter()
@@ -203,57 +131,43 @@ func render() throws {
         let backdrop: NSColor
         let ink: NSColor
         let caption: String
-        let cells: [(String, NSImage)]
+        let cells: [(String, HUDRenderState)]
     }
 
-    func pills(_ cells: [(String, HUDRenderState)]) -> [(String, NSImage)] {
-        cells.map { ($0.0, pill($0.1)) }
-    }
-
-    let light = NSColor(white: 0.97, alpha: 1), lightInk = NSColor(white: 0.25, alpha: 1)
-    let dark = NSColor(white: 0.08, alpha: 1), darkInk = NSColor(white: 0.75, alpha: 1)
-    let capsules = capsuleStates()
     let bands = [
-        Band(backdrop: light, ink: lightInk, caption: "NA JASNYM EDYTORZE", cells: pills(states())),
-        Band(backdrop: dark, ink: darkInk, caption: "NA CZARNYM TERMINALU", cells: pills(states())),
+        Band(backdrop: NSColor(white: 0.97, alpha: 1), ink: NSColor(white: 0.25, alpha: 1),
+             caption: "NA JASNYM EDYTORZE", cells: states()),
+        Band(backdrop: NSColor(white: 0.08, alpha: 1), ink: NSColor(white: 0.75, alpha: 1),
+             caption: "NA CZARNYM TERMINALU", cells: states()),
         // Only over the dark backdrop: the transition is about movement, not
         // about contrast, and a second copy of it would double the sheet.
-        Band(backdrop: dark, ink: darkInk, caption: "PRZEJŚCIE — PRACA → PAUZA",
-             cells: pills(transitionStrip())),
-        // The capsule is wide, so its states take three rows of their own.
-        Band(backdrop: dark, ink: darkInk, caption: "DOROBEK DNIA — KAPSUŁA",
-             cells: Array(capsules.prefix(3))),
-        Band(backdrop: dark, ink: darkInk, caption: "DOROBEK DNIA — KAPSUŁA",
-             cells: Array(capsules.dropFirst(3).prefix(2))),
-        Band(backdrop: light, ink: lightInk, caption: "DOROBEK DNIA — KAPSUŁA",
-             cells: Array(capsules.dropFirst(5))),
-        Band(backdrop: dark, ink: darkInk, caption: "DOROBEK DNIA — SKALA",
-             cells: capsuleStates(scale: 12, only: ["dane sprzed 3 h"])
-                + capsuleStates(scale: 28, only: ["z liniami — +1,3k / −312"])),
+        Band(backdrop: NSColor(white: 0.08, alpha: 1), ink: NSColor(white: 0.75, alpha: 1),
+             caption: "PRZEJŚCIE — PRACA → PAUZA", cells: transitionStrip()),
     ]
+
+    let rendered = bands.map { band in band.cells.map { ($0.0, pill($0.1)) } }
+    let all = rendered.flatMap { $0 }
 
     let label = NSFont.systemFont(ofSize: 11, weight: .medium)
     let gutter: CGFloat = 20
     let labelHeight: CGFloat = 20
-    // Each band lays its cells out at its own column width.
-    let columnWidths = bands.map { ($0.cells.map { $0.1.size.width }.max() ?? 0) + gutter }
-    let rowHeights = bands.map { ($0.cells.map { $0.1.size.height }.max() ?? 0) + labelHeight + gutter }
+    let columns = rendered.map(\.count).max() ?? 0
+    let columnWidth = (all.map { $0.1.size.width }.max() ?? 0) + gutter
+    let rowHeight = (all.map { $0.1.size.height }.max() ?? 0) + labelHeight + gutter
 
-    let width = zip(bands, columnWidths).map { CGFloat($0.cells.count) * $1 }.max().map { $0 + gutter } ?? gutter
-    let height = rowHeights.reduce(0, +) + gutter
+    let width = columnWidth * CGFloat(columns) + gutter
+    let height = rowHeight * CGFloat(bands.count) + gutter
 
     let sheet = NSImage(size: NSSize(width: width, height: height))
     sheet.lockFocus()
 
-    var top = height
     for (index, band) in bands.enumerated() {
-        let rowHeight = rowHeights[index], columnWidth = columnWidths[index]
-        defer { top -= rowHeight }
+        let top = height - CGFloat(index) * rowHeight
         let strip = NSRect(x: 0, y: top - rowHeight, width: width, height: rowHeight)
         band.backdrop.setFill()
         strip.fill()
 
-        for (column, entry) in band.cells.enumerated() {
+        for (column, entry) in rendered[index].enumerated() {
             let slot = gutter / 2 + CGFloat(column) * columnWidth
             entry.1.draw(at: NSPoint(x: slot + (columnWidth - entry.1.size.width) / 2,
                                      y: strip.minY + labelHeight + gutter / 4),

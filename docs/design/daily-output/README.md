@@ -1,5 +1,7 @@
 # What I got done today
 
+> **Status:** built in #1, removed from the app in #3; the design stays here for a possible return.
+
 Elapse today answers one question: how long have I been sitting here without a real break. This
 design adds a second one, right next to it: **what did that time produce?** Counted from GitHub,
 not judged — how many pieces of work were started today, and how many landed — each shown against

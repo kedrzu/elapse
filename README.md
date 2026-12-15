@@ -27,8 +27,6 @@ forced countdown.
 - not a productivity management app.
 
 The only goal: **restoring awareness of elapsed time** when you start sitting for too long.
-On request — and only on request — a second number stands next to the time: what came out of that time
-(see [The day's output from GitHub](#the-days-output-from-github)).
 
 ## Activity model
 
@@ -180,9 +178,6 @@ same shape — the pill must not change width when the digits roll.
 | Menu bar icon | yes |
 | Time in the menu bar | yes, in minutes |
 | Launch at login | to be enabled manually |
-| The day's output from GitHub | off |
-| Lines of code in the capsule | off |
-| Excluded repositories | none |
 
 The day starts at 4:00, not at midnight — otherwise a session running past midnight would have its daily
 total zeroed in the middle of work.
@@ -200,35 +195,10 @@ beyond those hours). Further down is a month calendar shaded in four levels (up 
 4–6 h, 6 h+), week bars and the list of sessions with the breaks between them. Everything is computed from the
 event log; the current session comes from the engine, live. A session belongs to the day on which it started.
 
-**Settings** in two columns: TIME and PREVIEW on the left, APPEARANCE, GENERAL, EXCLUSIONS and GITHUB on the right. The preview is
+**Settings** in two columns: TIME and PREVIEW on the left, APPEARANCE, GENERAL and EXCLUSIONS on the right. The preview is
 the real pill (the same `HUDModel` and `HUDContentView`) on a placeholder wallpaper — the size slider
 finally has what it changes right next to it. The pill on the screen only peeks while the Settings
 tab is open; History does not touch it.
-
-### The day's output from GitHub
-
-An optional integration, off by default: until you turn it on in the GITHUB card, Elapse does not
-run `gh` even once and does not connect to the network. Once on, a second glass capsule stands next to
-the pill — an answer to "was this time productive?", counted, not judged:
-
-- **purple bar** — commits that landed today on the default branches of your repositories.
-  With squash merge a whole stack of PRs lands as one commit, so in practice this is the number of
-  finished things; repositories committed straight to `main` show up too,
-- **green bar** — PR stacks opened today, with the number of PRs alone in grey next to it. A stack is a PR
-  into the default branch together with the PRs stacked on its branch; branch names are not parsed,
-- **percentage** — today against the median of the last 14 working days (days on which work reached the
-  pill threshold). Square outlines are the way to the norm, lighter squares are what is above it,
-- optionally **lines of code** `+/−` of what landed.
-
-Commits on working branches deliberately do not count — agents commit all the time, and that number
-would say how chatty the agent is, not how much got done. It is a picture of progress for motivation, not
-an account: the numbers can be approximate.
-
-Elapse keeps no token of its own — it borrows the login of the installed `gh` program. The card checks
-whether `gh` is there and logged in, and says what is missing. GitHub is polled every 5 minutes
-(right after enabling, launch and wake); after 30 minutes without a successful fetch the capsule turns grey
-and shows the age of the data. Repositories that are not work (e.g. an automatic backup of notes) are
-excluded in the same card. Design and rationale: `docs/design/daily-output/`.
 
 ### How to get to the window
 
@@ -266,15 +236,7 @@ session" latch. It clears neither — after four seconds everything returns to w
 Everything is local: `~/Library/Application Support/Elapse/state.json` (counters),
 `~/Library/Application Support/Elapse/events/YYYY-MM-DD.jsonl` (event log, one file per day)
 and UserDefaults
-(settings, HUD position). Zero cloud, zero backend, zero accounts. The only network traffic is the
-GitHub integration — off until you turn it on, and even then through your own `gh` program,
-not through network code in Elapse.
-
-The integration keeps a separate observation log, `github/YYYY-MM-DD.jsonl`: what changed in your
-PRs between two polls and which commits landed on default branches. Identifiers and numbers only —
-repository, PR number, branches, SHA, sizes, times — no titles
-and no content. Everything the capsule shows is computed from it, so a different measure in the future can be
-reconstructed from history. Excluded repositories are still recorded; the exclusion applies when counting.
+(settings, HUD position). Zero cloud, zero backend, zero accounts, zero network code in the binary.
 
 No key logging, no content, no screenshots, no per-app activity.
 The log contains only timestamps and event kinds — session start and end, break start and end,
@@ -382,7 +344,7 @@ Sources/Elapse/
   App/          bootstrap, delegate, composition root
   Core/         credit arithmetic, state machine, tick scheduler, day boundary
   Persistence/  on-disk state, restoring after restart, settings
-  System/       idle source, session state, system notifications, autostart, `gh` and GitHub polling
+  System/       idle source, session state, system notifications, autostart
   HUD/          panel, drawing, time formatting, position anchoring
   UI/           menu bar, app window (History + Settings)
 ```

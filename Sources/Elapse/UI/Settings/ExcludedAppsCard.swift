@@ -27,7 +27,13 @@ struct ExcludedAppsCard: View {
                 .overlay(alignment: .bottom) { Hairline() }
 
             if settings.excludedApps.isEmpty {
-                ListEmptyLine(text: SettingsStrings.Exclusions.empty)
+                Text(SettingsStrings.Exclusions.empty)
+                    .font(SettingsFonts.rowDescription)
+                    .foregroundStyle(SettingsPalette.onGlass2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, SettingsMetrics.rowPaddingH)
+                    .padding(.vertical, SettingsMetrics.rowPaddingV)
+                    .overlay(alignment: .bottom) { Hairline() }
             } else {
                 ForEach(settings.excludedApps, id: \.bundleID) { app in
                     row(app)
@@ -92,7 +98,18 @@ struct ExcludedAppsCard: View {
         }
         if !candidates.isEmpty { menu.addItem(.separator()) }
         menu.addItem(actions.item(SettingsStrings.Exclusions.other, image: nil, action: chooseFromDisk))
-        anchor.popUp(menu, actions: actions)
+
+        // `NSMenuItem.target` is weak, and the menu outlives nothing past the
+        // click: `popUp` tracks synchronously and fires the action before it
+        // returns, so holding `actions` across the call is enough.
+        withExtendedLifetime(actions) {
+            if let view = anchor.view {
+                menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.isFlipped ? view.bounds.maxY + 4 : -4),
+                           in: view)
+            } else {
+                menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+            }
+        }
     }
 
     // MARK: Actions
@@ -164,45 +181,13 @@ struct ExcludedAppsCard: View {
     }
 }
 
-/// What a settings list says in place of rows when it has none.
-struct ListEmptyLine: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(SettingsFonts.rowDescription)
-            .foregroundStyle(SettingsPalette.onGlass2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, SettingsMetrics.rowPaddingH)
-            .padding(.vertical, SettingsMetrics.rowPaddingV)
-            .overlay(alignment: .bottom) { Hairline() }
-    }
-}
-
 /// Hands the button's own `NSView` to the card, so the menu can drop from it.
-struct MenuAnchor: NSViewRepresentable {
+private struct MenuAnchor: NSViewRepresentable {
 
     /// A reference, so writing to it from `makeNSView` does not count as a
     /// state change mid-update.
     final class Holder {
         weak var view: NSView?
-
-        /// Drops `menu` from under the button, or from the pointer if the
-        /// button's view is not there.
-        @MainActor
-        func popUp(_ menu: NSMenu, actions: MenuActions) {
-            // `NSMenuItem.target` is weak, and the menu outlives nothing past the
-            // click: `popUp` tracks synchronously and fires the action before it
-            // returns, so holding `actions` across the call is enough.
-            withExtendedLifetime(actions) {
-                if let view {
-                    menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.isFlipped ? view.bounds.maxY + 4 : -4),
-                               in: view)
-                } else {
-                    menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
-                }
-            }
-        }
     }
 
     let holder: Holder
@@ -220,7 +205,7 @@ struct MenuAnchor: NSViewRepresentable {
 
 /// Closures for `NSMenuItem`s, which only know target–action.
 @MainActor
-final class MenuActions: NSObject {
+private final class MenuActions: NSObject {
 
     private var actions: [() -> Void] = []
 

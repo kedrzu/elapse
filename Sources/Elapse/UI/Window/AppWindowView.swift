@@ -39,7 +39,6 @@ struct AppWindowView: View {
     let model: AppWindowModel
     let history: HistoryModel
     let settings: Settings
-    let gitHub: GitHubStatusModel
     var onSettingsChanged: () -> Void
     var onResetPosition: () -> Void
 
@@ -66,7 +65,6 @@ struct AppWindowView: View {
                     case .settings:
                         SettingsView(settings: settings,
                                      window: model,
-                                     gitHub: gitHub,
                                      twoColumns: twoColumns,
                                      onChange: onSettingsChanged,
                                      onResetPosition: onResetPosition)
