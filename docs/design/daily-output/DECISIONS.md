@@ -4,7 +4,7 @@
 
 The purpose is motivation: a glance-sized answer to "was today's screen time productive", shown
 against the user's own norm. Not measurement, not a report. Source: user, 2026-10-06 ("vanity
-metrics, ale … poczucie, że ten czas … jest produktywny").
+metrics, but … the feeling that this time … is productive").
 
 ## D2
 
@@ -58,7 +58,7 @@ Renaming the app is out of scope. Source: user, 2026-10-06.
 
 ## D7
 
-Elapse's privacy/locality principles (README "Dane i prywatność": zero network code, nothing read
+Elapse's privacy/locality principles (README "Data and privacy": zero network code, nothing read
 outside its own state) are deliberately broken by this feature: network access to GitHub and
 reading agent usage from outside the app. Accepted implicitly by the user choosing GitHub as the
 source (D3) and asking how agent counters read local files or APIs. The README of the app will
@@ -70,8 +70,8 @@ Resolved by [D14](#d14): every integration is opt-in.
 > `Sources/`. App is not sandboxed and has no hardened runtime (`project.yml:42-43`,
 > `ENABLE_APP_SANDBOX: NO`), so reading `~/.claude`/`~/.codex` and spawning `gh` need no entitlements.
 >
-> **Checked 2026-10-06, codebase:** `README.md` "Dane i prywatność" — "Zero chmury, zero backendu,
-> zero kont, zero kodu sieciowego w binarce"; `docs/spec.md:91-92` — "Bez konta, chmury i backendu."
+> **Checked 2026-10-06, codebase:** `README.md` "Data and privacy" — "No cloud, no backend,
+> no accounts, no networking code in the binary"; `docs/spec.md` §5 — "No account, cloud or backend."
 
 ## D8
 
@@ -167,9 +167,9 @@ default. With all off, Elapse is exactly what it is today. Source: user, 2026-10
 
 ## D15
 
-The day's output is visible whenever the pill shows the work state (PRACA) — from the moment it
+The day's output is visible whenever the pill shows the work state (WORK) — from the moment it
 appears, alongside session and today's time, not only at a break. Source: user, 2026-10-06
-("od razu kiedy pokazuje się apla PRACA").
+("right away, when the WORK patch shows").
 
 Rejected: output only in the break state (my recommendation) — would keep the working pill as it
 is today and avoid a number changing mid-work.

@@ -53,5 +53,3 @@ external dependencies; the product and its activity model are in `README.md`, th
 - **No nzyme practice skills besides design.** nzyme's practice documents (code conventions, IoC, logging, testing)
   are about TypeScript; the Swift code follows `docs/spec.md` and `CLAUDE.md`.
 - **No weekly package updates.** The app has no dependencies; the Bun tooling moves with the nzyme pin.
-- **Commits, PRs and docs are in English; the app's copy is Polish,** its development language. `README.md` and
-  `docs/spec.md` predate this and stay Polish until rewritten.

@@ -1,350 +1,350 @@
 # Elapse
 
-Pasywny monitor ciągłego siedzenia przy Macu. Liczy, jak długo pracujesz **bez porządnej przerwy**,
-i po przekroczeniu progu pokazuje małą, półprzezroczystą pigułkę w rogu ekranu:
+A passive monitor of continuous sitting at the Mac. It counts how long you have worked **without a proper break**
+and, once a threshold is crossed, shows a small, translucent pill in the corner of the screen:
 
 ```
 ╭──────────╮
-│  47:18   │   ← bieżąca sesja
-│   4h12   │   ← dzisiaj łącznie
+│  47:18   │   ← current session
+│   4h12   │   ← today's total
 ╰──────────╯
 ```
 
-Licznik dalej rośnie. Nic nie miga, nic nie blokuje ekranu, nic nie trzeba kliknąć.
+The counter keeps growing. Nothing blinks, nothing blocks the screen, nothing needs a click.
 
-## Zasada naczelna
+## Prime directive
 
-**Zero ręcznej obsługi w normalnym użyciu.** Kryterium sukcesu: da się używać Elapse przez cały dzień
-i nie wykonać ani jednej świadomej czynności w jego interfejsie.
+**Zero manual operation in normal use.** Success criterion: you can use Elapse all day long
+without performing a single conscious action in its interface.
 
-Nie ma: Start/Stop, projektów, tagów, timesheetów, potwierdzania przerw, „Skip break”, okien modalnych,
-wymuszonego countdownu.
+There is no: Start/Stop, projects, tags, timesheets, break confirmation, "Skip break", modal windows,
+forced countdown.
 
-## Czym Elapse **nie** jest
+## What Elapse is **not**
 
-- nie jest Pomodoro (sztywne cykle nie znoszą nieregularnego trybu pracy),
-- nie jest time trackerem (nie interesuje go, **nad czym** pracujesz),
-- nie jest aplikacją do zarządzania produktywnością.
+- not Pomodoro (rigid cycles do not survive an irregular way of working),
+- not a time tracker (it does not care **what** you work on),
+- not a productivity management app.
 
-Jedyny cel: **przywrócenie świadomości upływu czasu**, kiedy zaczynasz siedzieć za długo.
+The only goal: **restoring awareness of elapsed time** when you start sitting for too long.
 
-## Model aktywności
+## Activity model
 
-Źródłem prawdy jest systemowy idle time macOS (`CGEventSourceSecondsSinceLastEventType` ze stanem
-`hidSystemState`) — bez event tapów, bez logowania klawiszy, **bez jakichkolwiek uprawnień TCC**.
+The source of truth is the macOS system idle time (`CGEventSourceSecondsSinceLastEventType` with the
+`hidSystemState` state) — no event taps, no key logging, **no TCC permissions whatsoever**.
 
-| Idle | Stan | Efekt |
-|------|------|-------|
-| `< 2 min` | `ACTIVE` | `continuousWorkTime` rośnie |
-| `2–5 min` | `SHORT_IDLE` | licznik stoi, sesja **nie** jest resetowana |
-| `>= 5 min` | `REAL_BREAK` | `continuousWorkTime = 0`, HUD znika, sesja trafia do statystyk **skrócona do ostatniego inputu** |
-| pierwszy input po przerwie | — | nowa sesja startuje sama, od zera |
+| Idle | State | Effect |
+|------|-------|--------|
+| `< 2 min` | `ACTIVE` | `continuousWorkTime` grows |
+| `2–5 min` | `SHORT_IDLE` | counter stands still, session is **not** reset |
+| `>= 5 min` | `REAL_BREAK` | `continuousWorkTime = 0`, HUD disappears, session goes to the stats **cut short at the last input** |
+| first input after a break | — | a new session starts on its own, from zero |
 
-Rozdzielenie 2/5 min jest celowe: dwie minuty czytania dokumentu to nie przerwa, pięć minut ciszy to
-sensowne przybliżenie odejścia od biurka.
+The 2/5 min split is deliberate: two minutes of reading a document is not a break, five minutes of
+silence is a reasonable approximation of leaving the desk.
 
-Karencja jest łaskawością dla **trwającej** sesji, nie premią do jej zapisanej długości. Dopóki sesja
-żyje, te dwie minuty liczą się jako praca — wracasz przed piątą minutą i nic nie tracisz. W chwili gdy
-cisza okaże się przerwą, są cofane: do `longestSessionToday` i do sumy dziennej trafia czas do
-**ostatniego realnego inputu**. Praca od 9:00 do 9:20, potem odejście, daje sesję 20 minut, nie 22.
+The grace period is leniency toward a **running** session, not a bonus to its recorded length. As long as
+the session lives, those two minutes count as work — you come back before the fifth minute and lose nothing. The
+moment the silence turns out to be a break, they are taken back: `longestSessionToday` and the daily total get the time up to the
+**last real input**. Working from 9:00 to 9:20, then leaving, gives a 20-minute session, not 22.
 
-Czas liczony jest z różnicy timestampów, nie przez `+1` na tick. Naiwna reguła („jeśli idle poniżej
-progu, dodaj deltę”) zawyża czas przy każdym spóźnionym ticku: tick po 600 sekundach dopisałby
-600 sekund „pracy” za 600 sekund nieobecności. Elapse niesie moment ostatniego inputu z obu końców
-okna i rekonstruuje, co się naprawdę wydarzyło — ten sam tick zalicza dokładnie 120 sekund karencji,
-a przy uznaniu przerwy oddaje je z powrotem.
+Time is computed from timestamp differences, not by `+1` per tick. The naive rule ("if idle is below the
+threshold, add the delta") inflates time on every late tick: a tick after 600 seconds would credit
+600 seconds of "work" for 600 seconds of absence. Elapse carries the moment of the last input from both ends of the
+window and reconstructs what really happened — the same tick credits exactly 120 seconds of grace,
+and when the break is recognised, gives them back.
 
-Zegar jest monotoniczny (`CLOCK_MONOTONIC_RAW`, który **liczy podczas snu systemu**), więc korekty NTP,
-zmiany strefy czasowej i DST nie mogą zaburzyć liczników.
+The clock is monotonic (`CLOCK_MONOTONIC_RAW`, which **counts during system sleep**), so NTP corrections,
+time zone changes and DST cannot disturb the counters.
 
-### Kiedy Elapse przestaje liczyć
+### When Elapse stops counting
 
-Poza zwykłą bezczynnością licznik **zamraża natychmiast** każde zdarzenie, które dowodzi
-nieobecności: sen systemu, sen ekranu, zablokowany ekran i przełączenie na innego użytkownika.
-Natychmiast, bo dwuminutowa karencja jest dla kogoś, kto czyta przy biurku, a nie dla zamkniętej
-pokrywy. **Przerwą** taka nieobecność staje się dopiero po tych samych 5 minutach co cisza na
-klawiaturze — zamknięcie laptopa na minutę, żeby przesiąść się na inne krzesło, to nie jest przerwa.
+Beyond plain inactivity, the counter **freezes immediately** on any event that proves
+absence: system sleep, display sleep, a locked screen and a switch to another user.
+Immediately, because the two-minute grace period is for someone reading at the desk, not for a closed
+lid. Such an absence becomes a **break** only after the same 5 minutes as silence at the
+keyboard — closing the laptop for a minute to move to another chair is not a break.
 
-Na poziomie **zapisanej** długości sesji nieobecność i cisza kończą się dziś tym samym: obie tną sesję
-na ostatnim inpucie. Różnica została tam, gdzie widać ją na żywo — przy ciszy licznik rośnie jeszcze
-przez dwie minuty karencji, przy zamkniętej pokrywie zamarza od razu. Dlatego nieobecność oddaje przy
-przerwie tylko tyle karencji, ile zdążyła policzyć: pokrywa zamknięta 40 sekund po ostatnim kliknięciu
-oddaje 40 sekund, a nie ryczałtowe dwie minuty.
+At the level of the **recorded** session length, absence and silence end the same way today: both cut the session
+at the last input. The difference remains where it is visible live — with silence the counter keeps growing for
+two more minutes of grace, with a closed lid it freezes at once. That is why absence gives back at a
+break only as much grace as it managed to count: a lid closed 40 seconds after the last click
+gives back 40 seconds, not a flat two minutes.
 
-To nie są dodatki — licznik idle jest **systemowy**, więc bez strażnika konsoli pisanie drugiej osoby
-dopisywałoby się do Twojego czasu, a wpisanie hasła na ekranie blokady zerowałoby bezczynność.
+These are not extras — the idle counter is **system-wide**, so without a console guard a second person's typing
+would be added to your time, and typing a password on the lock screen would reset the idleness.
 
-Nieobecność kończy dopiero **pierwszy input**, nie sama notyfikacja wybudzenia. Dzięki temu czas
-liczy się tą samą arytmetyką co przy zwykłej bezczynności, dark wake nie cofa odliczania przerwy,
-a zgubiona notyfikacja `didWake` nie potrafi zamrozić licznika na stałe. Sen systemu i sen ekranu
-nie mają odpytywanego odpowiednika, więc same z siebie nie podtrzymują nieobecności — robią to
-tylko ekran blokady i stan konsoli, czytane z sesji okienkowej przy każdym ticku.
+Absence is ended only by the **first input**, not by the wake notification itself. Thanks to that, time
+is counted with the same arithmetic as for plain inactivity, a dark wake does not roll back the break countdown,
+and a lost `didWake` notification cannot freeze the counter permanently. System sleep and display sleep
+have no polled counterpart, so on their own they do not sustain absence — only the lock screen and the console state
+do, read from the windowed session on every tick.
 
-Zamknięta pokrywa z podpiętym monitorem zewnętrznym nie generuje żadnego z tych zdarzeń i **słusznie
-liczy się dalej** — wtedy po prostu pracujesz na drugim ekranie.
+A closed lid with an external monitor attached generates none of these events and **rightly
+keeps counting** — you are simply working on the second screen.
 
-### Aplikacje wykluczone
+### Excluded apps
 
-W Ustawieniach (karta WYKLUCZENIA) można wskazać aplikacje, które nie są pracą — odtwarzacz,
-prywatny komunikator. Dopóki któraś z nich jest uruchomiona (nie musi być na pierwszym planie),
-Elapse nie liczy pracy: licznik staje w chwili uruchomienia, input w tym czasie niczego nie dowodzi,
-pigułka znika, a menu bar liczy przerwę. Pobyt krótszy niż próg pauzy (2 min) to pauza i sesja trwa
-dalej, dłuższy ją kończy. Po zamknięciu aplikacji (⌘Q) pigułka pokazuje, ile trwała przerwa.
+In Settings (the EXCLUSIONS section) you can name apps that are not work — a media player,
+a private messenger. As long as one of them is running (it does not need to be in the foreground),
+Elapse does not count work: the counter stops the moment it launches, input proves nothing during that time,
+the pill disappears, and the menu bar counts the break. A stay shorter than the pause threshold (2 min) is a pause and the session carries
+on, a longer one ends it. After the app quits (⌘Q) the pill shows how long the break lasted.
 
 ## HUD
 
-Poziomy mikro-panel: kwadratowy kafel ze stanem, obok kolumny `ETYKIETA / liczba` rozdzielone
-pionowymi włosowymi kreskami.
+A horizontal micro-panel: a square tile with the state, next to it `LABEL / number` columns separated
+by vertical hairlines.
 
 ```
 ┌─────────────────────────────────────┐
-│  ⧖   PRACA     │  DZIŚ              │
+│  ⧖   WORK      │  TODAY             │
 │      45:00     │  4h 07m            │
 └─────────────────────────────────────┘
 ```
 
-- widoczny dopiero po progu (domyślnie 45 min) i od razu kompletny — nic przed progiem,
-- **na żądanie pokazuje się także przed progiem**: kiedy otwarte jest okno ustawień albo
-  rozwinięte menu ikony w pasku, pigułka wychodzi na wierzch i zostaje jeszcze trzy sekundy po
-  ich zamknięciu. Podgląd nadpisuje i próg, i „ukryj do następnej sesji" — a po nim jedno i
-  drugie wraca nietknięte,
-- **wysokość jest stała we wszystkich stanach** (65 pt przy domyślnym rozmiarze), a szerokość rośnie
-  w tę stronę, która nie rusza tego, co ustawiłeś: przy lewej krawędzi w prawo, przy prawej w lewo,
-  a na środku ekranu w obie strony naraz — wycentrowana pigułka zostaje wycentrowana. O przydział
-  decyduje podział ekranu na trzy części,
-- układ czyta się **tak samo w każdym rogu ekranu** (kafel po lewej, kolumny w prawo), a liczba
-  główna stoi w stałej odległości od krawędzi wiodącej, więc nie drgnie, gdy obok dojdzie albo
-  zniknie kolumna,
-- **licznik przerwy**: gdy licznik sesji zamarza (cisza ≥ `IDLE_PAUSE`), kolumna główna przełącza się
-  na czas przerwy — inna ikona, inny kolor, inna etykieta — a przerwana sesja zostaje obok jako
-  kolumna `PRACA`. Po przekroczeniu `REAL_BREAK` kolor dochodzi do pełni,
-- **powrót**: z prawdziwej przerwy zostaje podsumowanie wiszące jeszcze osiem sekund; z samej pauzy
-  (sesja nigdy nie umarła) pigułka wraca od razu na `PRACA`, liczy dalej i chowa się po czterech
-  sekundach,
-- **kolor stanu siedzi tylko na kaflu, jego ikonie i liczbie głównej**; szkło zostaje neutralnie
-  ciemne w każdym stanie. Sesja ma jeden kolor przez cały swój czas — ciepły bursztyn; przerwa
-  wychodzi z niego w chłodny błękit, pauza to wygaszenie do szarości,
-- ikony z [Lucide](https://lucide.dev) (jedna siatka, jeden kontur), liczby w JetBrains Mono,
-- always-on-top (poziom status bara), obecny na wszystkich Spaces, nie przejmuje focusu,
-- **domyślnie przezroczysty dla kliknięć**; zatrzymaj na nim kursor na 180 ms, a da się go chwycić
-  i przeciągnąć albo kliknąć, co otwiera okno aplikacji. Kursor tylko przejeżdżający po HUD nigdy go
-  nie aktywuje, więc kliknięcie „po drodze” nigdy nie ginie,
-- przeciąganie przyciąga się do krawędzi i osi ekranu; pozycja zapisywana jest jako
-  `(UUID monitora, zaczepienie w poziomie, zaczepienie w pionie, offset)`, więc przeżywa zmianę
-  rozdzielczości, ukrycie Docka i przepięcie kabla,
-- prawy klik otwiera małe menu (historia, ustawienia, ukryj do następnej sesji, zacznij sesję od
-  nowa, przywróć pozycję, wyjście),
-- zbudowany na `NSGlassEffectView` (Liquid Glass, macOS 26+); przy włączonym „Reduce Transparency”
-  albo ustawieniu „Reduce effects” zamienia się w litą pigułkę.
+- visible only after the threshold (45 min by default) and complete right away — nothing before the threshold,
+- **also shows on demand before the threshold**: while the Settings window is open or the
+  menu bar icon's menu is expanded, the pill comes to the front and stays for another three seconds after
+  they close. The preview overrides both the threshold and "hide until next session" — and afterwards both
+  come back untouched,
+- **the height is constant in all states** (65 pt at the default size), and the width grows
+  in the direction that does not move what you set: to the right at the left edge, to the left at the right edge,
+  and in both directions at once in the middle of the screen — a centred pill stays centred. The screen divided
+  into three parts decides which applies,
+- the layout reads **the same in every corner of the screen** (tile on the left, columns to the right), and the
+  main number stands at a constant distance from the leading edge, so it does not twitch when a column is added next to it
+  or disappears,
+- **break counter**: when the session counter freezes (silence ≥ `IDLE_PAUSE`), the main column switches
+  to the break time — different icon, different colour, different label — and the interrupted session stays beside it as a
+  `WORK` column. After `REAL_BREAK` is exceeded the colour reaches full strength,
+- **return**: after a real break a summary stays up for another eight seconds; after a mere pause
+  (the session never died) the pill returns straight to `WORK`, keeps counting and hides after four
+  seconds,
+- **state colour sits only on the tile, its icon and the main number**; the glass stays neutrally
+  dark in every state. A session has one colour for its whole duration — warm amber; a break
+  moves away from it into a cool blue, a pause is a fade to grey,
+- icons from [Lucide](https://lucide.dev) (one grid, one stroke), numbers in JetBrains Mono,
+- always-on-top (status bar level), present on all Spaces, does not take focus,
+- **click-through by default**; hold the cursor on it for 180 ms and it can be grabbed
+  and dragged or clicked, which opens the app window. A cursor merely passing over the HUD never
+  activates it, so a click "on the way" is never lost,
+- dragging snaps to screen edges and axes; the position is stored as
+  `(monitor UUID, horizontal anchor, vertical anchor, offset)`, so it survives a resolution change,
+  hiding the Dock and replugging a cable,
+- right click opens a small menu (history, settings, hide until next session, start the session
+  over, reset position, quit),
+- built on `NSGlassEffectView` (Liquid Glass, macOS 26+); with "Reduce Transparency" on
+  or the "Reduce effects" setting it turns into a solid pill.
 
-Pigułka jest przypięta do ciemnego wyglądu niezależnie od trybu systemu. Powód: unosi się nad dowolną
-treścią — białym edytorem o 10:00 i czarnym terminalem o 10:01. Podążanie za wyglądem systemu daje
-w Light mode ciemny tekst na ciemno próbkowanym szkle, czyli nieczytelne. Biel na ciemnej szklanej
-pigułce czyta się nad praktycznie każdym tłem.
+The pill is pinned to the dark appearance regardless of the system mode. Reason: it floats over arbitrary
+content — a white editor at 10:00 and a black terminal at 10:01. Following the system appearance gives
+dark text on dark sampled glass in Light mode, i.e. unreadable. White on a dark glass
+pill reads over practically any background.
 
-### Format czasu
+### Time format
 
-Dwie gramatyki, i różnica między nimi jest sensem całego formatu.
+Two grammars, and the difference between them is the point of the whole format.
 
-**Licznik, który żyje, jest zegarem**: `52:13`, po godzinie `1:22:05`. Dwukropki do samego końca,
-sekundy zawsze tykają — godziny to jedno pole więcej, a nie zmiana notacji. Dotyczy to tak samo sesji,
-jak i przerwy: obie liczby stoją jedna nad drugą, a druga gramatyka czytałaby się jak inny rodzaj
-wielkości. Rozróżnia je kolor, ikona i etykieta, nie interpunkcja.
+**A counter that is alive is a clock**: `52:13`, after an hour `1:22:05`. Colons all the way,
+seconds always tick — hours are one more field, not a change of notation. This applies equally to the session
+and to the break: the two numbers stand one above the other, and a second grammar would read as a different kind of
+quantity. Colour, icon and label tell them apart, not punctuation.
 
-**Liczba, która stoi, nosi jednostki**: suma dnia to `4h 07m` w kolumnie pod etykietą `DZIŚ`,
-cichszym krojem i bez własnego tła. Nic w niej nie tyka i litery to mówią. Wcześniej było `4h07`,
-co czyta się jak numer seryjny, a nie długość czasu.
+**A number that stands still carries units**: the daily total is `4h 07m` in the column under the `TODAY` label,
+in a quieter typeface and with no background of its own. Nothing in it ticks and the letters say so. It used to be `4h07`,
+which reads like a serial number, not a length of time.
 
-Wyłączenie „Show seconds" odbiera zegarowi ostatnie pole, nie jego kształt: `52m`, `1:04`. Pasek menu
-zostaje przy minutach niezależnie od tego ustawienia — to jedyny pasek ekranu, do którego oko wraca
-przez cały dzień, a cyfra zmieniająca się tam co sekundę to dokładnie ten pociąg za wzrokiem, którego
-ta aplikacja ma nie wywierać.
+Turning off "Show seconds" takes the last field from the clock, not its shape: `52m`, `1:04`. The menu bar
+stays at minutes regardless of this setting — it is the one strip of the screen the eye returns to
+all day long, and a digit changing there every second is exactly the pull on the gaze this
+app is supposed not to exert.
 
-Liczby są w JetBrains Mono, a każde pole układane w slocie o szerokości najszerszej wartości tego
-samego kształtu — pigułka nie może zmienić szerokości, gdy cyfry się przewijają.
+Numbers are in JetBrains Mono, and every field is laid out in a slot as wide as the widest value of the
+same shape — the pill must not change width when the digits roll.
 
-## Konfiguracja
+## Configuration
 
-| Ustawienie | Domyślnie |
-|------------|-----------|
-| Pokaż HUD po | 45 min |
-| Wstrzymaj licznik po idle | 2 min |
-| Pokaż licznik przerwy | włączony |
-| Reset sesji po idle | 5 min |
-| Początek doby | 4:00 |
-| Rozmiar tekstu | 20 pt (zakres 12–28; skaluje całą kompozycję) |
-| Sekundy | tak |
-| Suma dzienna | tak |
-| Ikona w menu barze | tak |
-| Czas w menu barze | tak, w minutach |
-| Start przy logowaniu | do włączenia ręcznie |
+| Setting | Default |
+|---------|---------|
+| Show the reminder after | 45 min |
+| Stop the counter after | 2 min |
+| Show break counter | on |
+| Start a break after | 5 min |
+| The day starts at | 4:00 |
+| Text size | 20 pt (range 12–28; scales the whole composition) |
+| Show seconds | yes |
+| Daily total | yes |
+| Menu bar icon | yes |
+| Time in the menu bar | yes, in minutes |
+| Launch at login | to be enabled manually |
 
-Doba zaczyna się o 4:00, a nie o północy — inaczej sesja trwająca po północy miałaby wyzerowaną sumę
-dzienną w środku pracy.
+The day starts at 4:00, not at midnight — otherwise a session running past midnight would have its daily
+total zeroed in the middle of work.
 
-### Okno: Historia i Ustawienia
+### Window: History and Settings
 
-Jedno okno o zmiennym rozmiarze (domyślnie 1120 × 804, minimum 820 × 640), z paskiem bocznym
-o dwóch miejscach. Na dole paska żyje bieżąca sesja i suma dnia — okno mówi to samo, co pigułka.
-Okno pamięta rozmiar, położenie i ostatnią zakładkę. Szersze okno zmienia układ, nie skalę:
-od ok. 1080 pt karty stoją w dwóch kolumnach, poniżej w jednej i treść się przewija.
+One resizable window (1120 × 804 by default, minimum 820 × 640), with a sidebar
+of two items. At the bottom of the sidebar live the current session and the day's total — the window says the same as the pill.
+The window remembers its size, position and last tab. A wider window changes the layout, not the scale:
+from about 1080 pt the cards stand in two columns, below that in one and the content scrolls.
 
-**Historia** pokazuje jeden dzień: pracę, liczbę sesji, ile przekroczyło próg pigułki,
-najdłuższą, średnią i rozpiętość dnia, a pod spodem oś dnia (9–23, rozciągana, gdy dzień wyszedł
-poza te godziny). Niżej kalendarz miesiąca podbarwiony w czterech stopniach (do 2 h, 2–4 h,
-4–6 h, 6 h+), słupki tygodnia i lista sesji z przerwami między nimi. Wszystko liczone z dziennika
-zdarzeń; bieżąca sesja z silnika, na żywo. Sesja należy do dnia, w którym się zaczęła.
+**History** shows one day: work, the number of sessions, how many crossed the pill threshold,
+the longest, the average and the span of the day, and below that the day timeline (9–23, stretched when the day went
+beyond those hours). Further down is a month calendar shaded in four levels (up to 2 h, 2–4 h,
+4–6 h, 6 h+), week bars and the list of sessions with the breaks between them. Everything is computed from the
+event log; the current session comes from the engine, live. A session belongs to the day on which it started.
 
-**Ustawienia** w dwóch kolumnach: CZAS i PODGLĄD po lewej, WYGLĄD, OGÓLNE i WYKLUCZENIA po prawej. Podgląd to
-prawdziwa pigułka (ten sam `HUDModel` i `HUDContentView`) na zastępczej tapecie — suwak rozmiaru
-ma wreszcie obok siebie to, co zmienia. Pigułka na ekranie peekuje tylko, gdy otwarta jest
-zakładka Ustawień; Historia jej nie rusza.
+**Settings** in two columns: TIME and PREVIEW on the left, APPEARANCE, GENERAL and EXCLUSIONS on the right. The preview is
+the real pill (the same `HUDModel` and `HUDContentView`) on a placeholder wallpaper — the size slider
+finally has what it changes right next to it. The pill on the screen only peeks while the Settings
+tab is open; History does not touch it.
 
-### Jak dostać się do okna
+### How to get to the window
 
-Każdy gest, którym się po Elapse sięga, robi to samo — **otwiera okno jednym ruchem**, na
-zakładce pokazanej ostatnio:
+Every gesture used to reach for Elapse does the same thing — **it opens the window in one move**, on the
+tab shown last:
 
-1. **lewy klik w Elapse w menu barze** — drugi klik, gdy okno jest z przodu, zamyka je. W pracy
-   w pasku stoi sam czas bieżącej sesji w minutach (`12m`, `1h23`), bez ikony; minuty, **nigdy
-   sekundy** — pasek menu to nie miejsce na migającą cyfrę. W pauzie przed czasem pojawia się znak
-   pauzy, w przerwie kubek — te same glify co w pigułce. Licznik można wyłączyć w ustawieniach,
-   w pracy zostaje wtedy sam zegar jako uchwyt,
-2. **⌘Space → „Elapse” → Return** — apka nie ma ikony w Docku, więc drugie uruchomienie nie tworzy
-   drugiej instancji, tylko wysyła reopen do działającego procesu,
-3. **klik w pigułkę** — po chwili postoju kursora, tej samej, która pozwala ją przeciągnąć.
+1. **left click on Elapse in the menu bar** — a second click, when the window is in front, closes it. While working,
+   the bar holds only the current session time in minutes (`12m`, `1h23`), with no icon; minutes, **never
+   seconds** — the menu bar is no place for a blinking digit. In a pause a pause sign appears before the time, in a break
+   a cup — the same glyphs as in the pill. The counter can be turned off in settings;
+   while working, only the clock remains then, as a handle,
+2. **⌘Space → "Elapse" → Return** — the app has no Dock icon, so a second launch does not create
+   a second instance, it sends a reopen to the running process,
+3. **click on the pill** — after the cursor rests for a moment, the same one that lets you drag it.
 
-Rzadsze rzeczy są pod **prawym klikiem** (albo ⌃klikiem): na ikonie w pasku — „Historia…”,
-„Ustawienia…”, „Zacznij sesję od nowa”, „Zakończ Elapse”; na pigułce — to samo plus „ukryj do
-następnej sesji” i „przywróć pozycję”. Oba menu trzymają pigułkę na ekranie, dopóki są rozwinięte.
-**⌘,** przy oknie na wierzchu zawsze prowadzi do Ustawień.
+Rarer things are under **right click** (or ⌃click): on the bar icon — "History…",
+"Settings…", "Start the session over", "Quit Elapse"; on the pill — the same plus "Hide until
+next session" and "Reset position". Both menus keep the pill on screen as long as they are expanded.
+**⌘,** with the window on top always leads to Settings.
 
-Wyjście: „Zakończ Elapse” na dole paska bocznego okna, w obu menu albo ⌘Q przy oknie na wierzchu.
+Quit: "Quit Elapse" at the bottom of the window sidebar, in both menus, or ⌘Q with the window on top.
 
-### Zimny start
+### Cold start
 
-Uruchomienie apki, która nie działa (login item, `make install`), **podnosi pigułkę na cztery
-sekundy** i nic poza tym — bez ikony w Docku to jedyny znak, że cokolwiek się wydarzyło, a okno
-wyskakujące przy każdym logowaniu byłoby przeciwieństwem pasywności. Wyjątek: pierwsze uruchomienie
-w ogóle otwiera Ustawienia.
+Launching an app that is not running (login item, `make install`) **raises the pill for four
+seconds** and nothing else — with no Dock icon it is the only sign that anything happened, and a window
+popping up on every login would be the opposite of passivity. Exception: the first launch
+opens Settings.
 
-Podgląd przebija oba milczenia: próg czterdziestu pięciu minut i zatrzask „ukryj do następnej
-sesji”. Żadnego z nich nie kasuje — po czterech sekundach wszystko wraca tam, gdzie było.
+The preview overrides both silences: the forty-five-minute threshold and the "hide until next
+session" latch. It clears neither — after four seconds everything returns to where it was.
 
-## Dane i prywatność
+## Data and privacy
 
-Wszystko lokalnie: `~/Library/Application Support/Elapse/state.json` (liczniki),
-`~/Library/Application Support/Elapse/events/RRRR-MM-DD.jsonl` (dziennik zdarzeń, plik na dzień)
-i UserDefaults
-(ustawienia, pozycja HUD). Zero chmury, zero backendu, zero kont, zero kodu sieciowego w binarce.
+Everything is local: `~/Library/Application Support/Elapse/state.json` (counters),
+`~/Library/Application Support/Elapse/events/YYYY-MM-DD.jsonl` (event log, one file per day)
+and UserDefaults
+(settings, HUD position). Zero cloud, zero backend, zero accounts, zero network code in the binary.
 
-Żadnego keyloggingu, żadnych treści, żadnych screenshotów, żadnej aktywności per-aplikacja.
-Dziennik zawiera wyłącznie znaczniki czasu i rodzaje zdarzeń — start i koniec sesji, start i koniec
-przerwy, zmiana doby, start i zamknięcie aplikacji. Żadnych nazw aplikacji, okien ani tytułów.
-Lista uruchomionych aplikacji jest odczytywana przy każdym ticku wyłącznie po to, żeby porównać ją
-z listą wykluczeń — nie trafia ani do dziennika, ani do stanu. Dziennik zapisuje tylko, że przerwa
-zaczęła się przez wykluczenie (`"reason": "excludedApp"`), nie przez którą aplikację.
-Nic nie jest z niego usuwane — to jedyne źródło Historii. Każde zdarzenie trafia do pliku dnia,
-którego dotyczy (lokalna data jego znacznika czasu), więc przeszłość nie rośnie w jednym pliku,
-który trzeba czytać i przepisywać w całości.
+No key logging, no content, no screenshots, no per-app activity.
+The log contains only timestamps and event kinds — session start and end, break start and end,
+day change, app start and quit. No app names, windows or titles.
+The list of running apps is read on every tick solely to compare it
+with the exclusion list — it reaches neither the log nor the state. The log records only that a break
+began because of an exclusion (`"reason": "excludedApp"`), not because of which app.
+Nothing is deleted from it — it is the only source of History. Each event goes to the file of the day
+it concerns (the local date of its timestamp), so the past does not pile up in one file
+that has to be read and rewritten in full.
 
-Stan zapisywany jest atomowo: co 60 s w trakcie pracy, natychmiast przy przejściach stanu
-i synchronicznie przed snem, wyłączeniem i zamknięciem. Zdarzenia dopisywane są od razu, bo to
-one przesądzają, czy sesja przeżyje restart.
+State is written atomically: every 60 s during work, immediately on state transitions
+and synchronously before sleep, shutdown and quit. Events are appended immediately, because
+they decide whether a session survives a restart.
 
-Po restarcie sesja jest przywracana **tylko** gdy zgadza się UUID sesji bootowania, bieżący odczyt
-idle potwierdza, że użytkownik jest przy maszynie, i przerwa mieści się w oknie. Okno zależy od
-tego, jak skończył się poprzedni przebieg: proces zabity albo padnięty nie mówi nic, więc obowiązuje
-próg przerwy; proces poproszony o wyjście zostawił znacznik i dostaje 10 minut — tyle, żeby przeżyć
-rebuild albo aktualizację. Szersze okno nie zwiększa kredytu: czas, którego nikt nie obserwował,
-liczy się najwyżej jako zwykła karencja, więc zegar ścienny i tu nie jest w stanie wyprodukować
-pracy, której nie było.
+After a restart the session is restored **only** if the boot session UUID matches, the current idle
+reading confirms the user is at the machine, and the gap fits within the window. The window depends on
+how the previous run ended: a killed or crashed process says nothing, so the break
+threshold applies; a process asked to quit left a marker and gets 10 minutes — enough to survive a
+rebuild or an update. A wider window does not increase the credit: time nobody observed
+counts at most as a plain grace period, so the wall clock cannot produce
+work that did not happen here either.
 
-## Znane ograniczenia
+## Known limitations
 
-- **Drgania Bluetooth.** Mysz BT na miękkim podłożu albo trackpad przyciśnięty notebookiem emituje
-  mikroruchy, które resetują licznik bezczynności. Bez event tapa (a ten wymagałby uprawnienia Input
-  Monitoring) nie da się ich odfiltrować. Zablokowanie ekranu przed odejściem obchodzi problem.
-- **Przechwycony ekran.** Aplikacje wołające `CGDisplayCapture` (część gier i odtwarzaczy), wygaszacz,
-  okno logowania i Screen Sharing rysują się nad HUD-em. Żadne publiczne API tego nie zmienia — i słusznie.
-- **`caffeinate`** nie dotyka licznika bezczynności, ale blokuje sen, więc pod nim działa wyłącznie
-  zwykła logika idle.
+- **Bluetooth jitter.** A BT mouse on a soft surface or a trackpad pressed by the notebook emits
+  micro-movements that reset the idle counter. Without an event tap (which would require the Input
+  Monitoring permission) they cannot be filtered out. Locking the screen before leaving works around the problem.
+- **Captured display.** Apps calling `CGDisplayCapture` (some games and media players), the screen saver,
+  the login window and Screen Sharing draw over the HUD. No public API changes that — and rightly so.
+- **`caffeinate`** does not touch the idle counter, but it blocks sleep, so under it only
+  the plain idle logic operates.
 
-## Budowanie
+## Building
 
-Wymaga macOS 26+, Xcode 26+ i [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Requires macOS 26+, Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
-# jednorazowo, jeśli xcodebuild odmawia z powodu licencji
+# once, if xcodebuild refuses because of the license
 sudo DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -license accept
 
-make gen        # wygeneruj Elapse.xcodeproj z project.yml (projekt nie jest w gicie)
-make test       # testy jednostkowe (nie dotykają stanu w Application Support)
-make run        # uruchom wersję Debug z ELAPSE_FAST=1
-make install    # zbuduj Release i zainstaluj do /Applications
+make gen        # generate Elapse.xcodeproj from project.yml (the project is not in git)
+make test       # unit tests (they do not touch state in Application Support)
+make run        # run the Debug build with ELAPSE_FAST=1
+make install    # build Release and install to /Applications
 ```
 
-`Makefile` sam ustawia `DEVELOPER_DIR`, więc nie trzeba przestawiać `xcode-select` i psuć reszty toolingu.
+The `Makefile` sets `DEVELOPER_DIR` itself, so there is no need to switch `xcode-select` and break the rest of the tooling.
 
 ### `ELAPSE_FAST=1`
 
-Dzieli wszystkie progi przez 60: 45 min → 45 s, 2 min → 2 s, 5 min → 5 s. Pełny cykl
-`ACTIVE → SHORT_IDLE → REAL_BREAK → nowa sesja` da się przejść ręcznie w minutę zamiast w godzinę.
+Divides all thresholds by 60: 45 min → 45 s, 2 min → 2 s, 5 min → 5 s. The full cycle
+`ACTIVE → SHORT_IDLE → REAL_BREAK → new session` can be walked through by hand in a minute instead of an hour.
 
-### Ikona
+### Icon
 
 ```sh
-make icon              # renderuje ikonę do katalogu assetów
-make icon-concepts     # arkusz odrzuconych kształtów obudowy
-make icon-palettes     # ten sam zegar na dwunastu tłach
-make menubar-preview   # glif menu baru w skali 1x–8x, na jasnym i ciemnym pasku
+make icon              # render the icon into the asset catalog
+make icon-concepts     # sheet of rejected case shapes
+make icon-palettes     # the same clock on twelve backgrounds
+make menubar-preview   # the menu bar glyph at 1x–8x, on a light and a dark bar
 ```
 
-Ikona przedstawia regulator wiedeński: mosiężna obudowa z kopulastym czubkiem, kremowa tarcza
-i wahadło złapane poza osią, na gradiencie bursztyn → róż → fiolet. Zegar wahadłowy, bo chodzi
-bez dotykania — dokładnie jak aplikacja.
+The icon depicts a Vienna regulator: a brass case with a domed top, a cream dial
+and a pendulum caught off-axis, on an amber → pink → violet gradient. A pendulum clock, because it runs
+without being touched — exactly like the app.
 
-Podział plików:
+File layout:
 
-| plik | rola |
+| file | role |
 |---|---|
-| `Tools/IconKit.swift` | kanwa, squircle, materiały (gradienty, odblaski, cienie), arkusze |
-| `Tools/Regulator.swift` | sam zegar: `RegulatorStyle`, `elapseRegulator`, `elapseBackground` |
-| `Tools/RenderAppIcon.swift` | zapis do `Assets.xcassets` |
+| `Tools/IconKit.swift` | canvas, squircle, materials (gradients, highlights, shadows), sheets |
+| `Tools/Regulator.swift` | the clock itself: `RegulatorStyle`, `elapseRegulator`, `elapseBackground` |
+| `Tools/RenderAppIcon.swift` | write to `Assets.xcassets` |
 
-Zegar jest zdefiniowany **raz**, w `Regulator.swift`, więc arkusze porównawcze i ikona produkcyjna
-nie mogą rysować dwóch różnych zegarów.
+The clock is defined **once**, in `Regulator.swift`, so the comparison sheets and the production icon
+cannot draw two different clocks.
 
-**Poniżej 32 px rysowany jest inny kadr, nie pomniejszenie.** Obudowa, oszklone okno, tarcza
-i wahadło to cztery obiekty walczące o szesnaście pikseli — wychodziła z tego mosiężna plama.
-Przy tym rozmiarze zostaje sama tarcza w pełnej skali z wahadłem pod nią; składniki są te same,
-zmienia się kadr. Dlatego każdy rozmiar renderowany jest od zera, a nie skalowany z 1024.
+**Below 32 px a different frame is drawn, not a downscale.** The case, glazed window, dial
+and pendulum are four objects fighting over sixteen pixels — the result was a brass smudge.
+At that size only the dial remains, at full scale, with the pendulum under it; the ingredients are the same,
+the frame changes. That is why every size is rendered from scratch rather than scaled down from 1024.
 
-Glif w menu barze to jedyna kopia — `MenuBarController.glyph()`. `make menubar-preview` kompiluje
-i wywołuje **tę właśnie funkcję**, a nie jej odpowiednik; poprzednio glif istniał równolegle w kodzie
-i w SVG, i zdążył się rozjechać na dwa różne znaki. Glify pauzy i przerwy w pasku to nie osobne
-rysunki, tylko SVG pigułki (`pause`, `coffee` z `Resources/Icons`) przepuszczone przez
-`MenuBarController.breakGlyph` — podgląd renderuje je obok zegara.
+The menu bar glyph has a single copy — `MenuBarController.glyph()`. `make menubar-preview` compiles
+and calls **that very function**, not an equivalent of it; previously the glyph existed in parallel in code
+and in SVG, and the two drifted into two different marks. The pause and break glyphs in the bar are not separate
+drawings, but the pill's SVGs (`pause`, `coffee` from `Resources/Icons`) passed through
+`MenuBarController.breakGlyph` — the preview renders them next to the clock.
 
-**Czego jeszcze nie ma:** ikona jest malowanym rastrem i nie została zwektoryzowana, więc nie ma
-`icon.json`, nie przeszła przez **Icon Composer** i nie dostaje systemowych wariantów
-light/dark/clear/tinted na macOS 26. To osobny krok — najpierw obrys do warstw wektorowych, potem
-jednorazowy przebieg przez Icon Composer i commit wynikowego `icon.json`. Stare warstwy
-z `Design/IconLayers/` opisywały poprzednią koncepcję (kropka w dwóch pierścieniach) i zostały
-usunięte, żeby nie wprowadzały w błąd.
+**What is still missing:** the icon is a painted raster and has not been vectorised, so there is no
+`icon.json`, it has not been through **Icon Composer** and does not get the system
+light/dark/clear/tinted variants on macOS 26. That is a separate step — first trace the outline into vector layers, then
+a single pass through Icon Composer and a commit of the resulting `icon.json`. The old layers
+from `Design/IconLayers/` described the previous concept (a dot in two rings) and were
+removed so they would not mislead.
 
-## Architektura
+## Architecture
 
-`Sources/Elapse/Core/` importuje **wyłącznie Foundation** — bez AppKit, bez CoreGraphics. Cały dostęp
-do systemu idzie przez cztery wstrzykiwane protokoły (`MonotonicClock`, `IdleTimeSource`,
-`SessionStateSource`, `WallClock`), co pozwala testować silnik jako czystą arytmetykę.
+`Sources/Elapse/Core/` imports **only Foundation** — no AppKit, no CoreGraphics. All access
+to the system goes through four injected protocols (`MonotonicClock`, `IdleTimeSource`,
+`SessionStateSource`, `WallClock`), which allows testing the engine as pure arithmetic.
 
 ```
 Sources/Elapse/
-  App/          bootstrap, delegat, korzeń kompozycji
-  Core/         arytmetyka kredytu, maszyna stanów, harmonogram tików, granica doby
-  Persistence/  stan na dysku, odtwarzanie po restarcie, ustawienia
-  System/       źródło idle, stan sesji, notyfikacje systemowe, autostart
-  HUD/          panel, rysowanie, formatowanie czasu, kotwiczenie pozycji
-  UI/           menu bar, okno aplikacji (Historia + Ustawienia)
+  App/          bootstrap, delegate, composition root
+  Core/         credit arithmetic, state machine, tick scheduler, day boundary
+  Persistence/  on-disk state, restoring after restart, settings
+  System/       idle source, session state, system notifications, autostart
+  HUD/          panel, drawing, time formatting, position anchoring
+  UI/           menu bar, app window (History + Settings)
 ```

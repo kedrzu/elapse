@@ -26,8 +26,6 @@ a brief: `README.md`.
 
 ## Naming
 
-- **Frame names, captions and on-screen copy are in Polish,** the app's development language. Names an agent adds
-  outside the canvas copy (logs, briefs) are English.
 - **Existing frames and their variants keep their names** (`Kierunek A`, `Wariant G6`): documents cite them.
 - **New screens take a code:** `H` HUD, `S` Settings, `HS` History, `W` the window, `M` the menu bar; a new surface
   takes letters no other uses. The first round that adds a coded screen to a frame writes the letters into its

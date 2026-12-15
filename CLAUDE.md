@@ -93,8 +93,6 @@ one-off dumps at the source too (`git show --stat`, `--jq`, a path).
   bundle, so otherwise `make test` would let a second instance into the live event log.
 - **`DEVELOPER_DIR` is pinned in the `Makefile`** — Xcode lives outside the active developer dir on this machine;
   `xcode-select -s` is not needed.
-- **Code comments, docs, commits and PRs are in English;** the app's own copy is Polish, its development language.
-  Older docs (`README.md`, `docs/spec.md`) are in Polish and stay so until rewritten.
 
 # Verification and the dev pipeline
 
