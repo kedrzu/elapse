@@ -9,12 +9,13 @@ description: >-
 # verify — Elapse
 
 Fulfils the dev pipeline's `verify` contract. Commands run from the repository root; the
-`Makefile` pins `DEVELOPER_DIR`, so no `xcode-select` is needed.
+`Makefile` pins `DEVELOPER_DIR`, so no `xcode-select` is needed. Wrap `make test` and `make build`
+in `bun nzyme quiet-run` (`CLAUDE.md`, "Keep command output out of context").
 
 ## Scoped
 
 ```bash
-make test
+bun nzyme quiet-run make test
 ```
 
 XcodeGen regenerates the project, then the whole XCTest suite runs, hosted by the app itself
@@ -33,6 +34,8 @@ the real model and write no state:
 | History | `make history-preview` | `Tools/out/history.png`, `history-narrow.png` |
 | menu bar glyph | `make menubar-preview` | `Tools/out/menubar.png` |
 
+If the change touched `design.pen`, run `bun pen check`.
+
 The previews compile explicit file lists from the `Makefile` (`hud-preview`, `WINDOW_SOURCES`): a
 new source file a previewed view depends on has to be added there, or the preview fails to build.
 
@@ -46,7 +49,9 @@ In order, all must pass:
    Release can fail where the Debug test build did not.
 3. `make hud-preview`, `make settings-preview`, `make history-preview` — each builds and writes
    its PNGs; look at the ones for surfaces the change touched.
+4. `bun run lint:check` — `bun pen check` on `design.pen`: conflict markers, duplicate ids,
+   instances of missing components, undefined variables.
 
 Not part of verification: `make install`. It replaces the app the owner is running all day (see
-`CLAUDE.md`, "Elapse działa tutaj na żywo") and is done only on green, as `CLAUDE.md` describes —
+`CLAUDE.md`, "Elapse runs live here") and is done only on green, as `CLAUDE.md` describes —
 never as a way to test.

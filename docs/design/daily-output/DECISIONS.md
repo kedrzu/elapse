@@ -4,7 +4,7 @@
 
 The purpose is motivation: a glance-sized answer to "was today's screen time productive", shown
 against the user's own norm. Not measurement, not a report. Source: user, 2026-10-06 ("vanity
-metrics, ale … poczucie, że ten czas … jest produktywny").
+metrics, but … the feeling that this time … is productive").
 
 ## D2
 
@@ -63,7 +63,7 @@ Renaming the app is out of scope. Source: user, 2026-10-06.
 
 ## D7
 
-Elapse's privacy/locality principles (README "Dane i prywatność": zero network code, nothing read
+Elapse's privacy/locality principles (README "Data and privacy": zero network code, nothing read
 outside its own state) are deliberately broken by this feature: network access to GitHub and
 reading agent usage from outside the app. Accepted implicitly by the user choosing GitHub as the
 source (D3) and asking how agent counters read local files or APIs. The README of the app will
@@ -75,8 +75,8 @@ Resolved by [D14](#d14): every integration is opt-in.
 > `Sources/`. App is not sandboxed and has no hardened runtime (`project.yml:42-43`,
 > `ENABLE_APP_SANDBOX: NO`), so reading `~/.claude`/`~/.codex` and spawning `gh` need no entitlements.
 >
-> **Checked 2026-10-06, codebase:** `README.md` "Dane i prywatność" — "Zero chmury, zero backendu,
-> zero kont, zero kodu sieciowego w binarce"; `docs/spec.md:91-92` — "Bez konta, chmury i backendu."
+> **Checked 2026-10-06, codebase:** `README.md` "Data and privacy" — "No cloud, no backend,
+> no accounts, no networking code in the binary"; `docs/spec.md` §5 — "No account, cloud or backend."
 
 ## D8
 
@@ -175,9 +175,9 @@ default. With all off, Elapse is exactly what it is today. Source: user, 2026-10
 
 ## D15
 
-The day's output is visible whenever the pill shows the work state (PRACA) — from the moment it
+The day's output is visible whenever the pill shows the work state (WORK) — from the moment it
 appears, alongside session and today's time, not only at a break. Source: user, 2026-10-06
-("od razu kiedy pokazuje się apla PRACA").
+("right away, when the WORK patch shows").
 
 Rejected: output only in the break state (my recommendation) — would keep the working pill as it
 is today and avoid a number changing mid-work.
@@ -213,7 +213,7 @@ to this design; lines reopen their rejection in [D2](#d2).
 The mockups: a separate glass capsule next to the unchanged time pill; inside, a grid of squares
 (one per event, coloured by kind: commit / PR opened / merge; outlined empty squares for what is
 still missing to the norm; a highlighted square per event above the norm), a legend with count and
-%, and in G7 a `KOD` column with lines. Caption counts "19 zdarzeń, 1 ponad normę".
+%, and in G7 a `CODE` column with lines. Caption counts "19 events, 1 above the norm".
 
 ## D19
 
@@ -284,8 +284,8 @@ cases.
 ## D22
 
 PRs are shown twice: as the **total number of PRs** and as the **number of stacks** (distinct
-pieces of work). Source: user, 2026-10-12 ("zarówno … ile łącznie było tych pull requestów, jak i
-… ile było stacków … best effort").
+pieces of work). Source: user, 2026-10-12 ("both … how many pull requests there were in total, and
+… how many stacks there were … best effort").
 
 Stack rule, proposed by me 2026-10-12 — no branch-name parsing: a PR whose base is the repo's
 default branch starts its own stack; a PR whose base is any other branch belongs to the stack of
@@ -349,12 +349,12 @@ commit onto `main` and inflates "landed"; remedy is excluding it.
 
 ## D25
 
-Visual direction for the GitHub capsule: `design.pen` frame `jfdpL` ("Runda 7 · dorobek dnia ·
-kwadraciki najpierw"), accepted by the user 2026-10-12 as the way to go. One square per thing from
-today, two kinds: purple = landed on main ("gotowe"), green = stack opened today ("zaczęte");
+Visual direction for the GitHub capsule: `design.pen` frame `jfdpL` ("Round 7 · the day's output ·
+squares first"), accepted by the user 2026-10-12 as the way to go. One square per thing from
+today, two kinds: purple = landed on main ("done"), green = stack opened today ("started");
 outlined squares in the kind's colour = the way to the norm; squares above the norm in a lighter
 shade; legend = number, icon, % of norm, no words; PRs as a grey scale next to stacks
-("9 stacków w 18 PR"); lines of code optional as two numbers on the right; data age shown as
+("9 stacks in 18 PRs"); lines of code optional as two numbers on the right; data age shown as
 "3 h" when GitHub is unreachable. Two grid variants were drawn (A: a band per kind; B: one 4 × n
 grid). **Variant A chosen by the user, 2026-10-13**: each kind has its own band of two rows, level
 with its number in the legend; squares fill column by column (top, bottom, next column), filled
@@ -370,8 +370,8 @@ switched on, new day at 4:00.
 
 ## D26
 
-Proposed 2026-10-12 after the user's request ("zapisywali … wszystkie możliwe informacje …
-żeby … dało się to odtworzyć z historii"): Elapse keeps a **log of what it observes on GitHub**,
+Proposed 2026-10-12 after the user's request ("record … all the information possible …
+so that … it can be reconstructed from history"): Elapse keeps a **log of what it observes on GitHub**,
 from which every displayed number is derived — not the numbers themselves. Requested so that a
 later change of what is shown (e.g. "how many things did I push forward today", which the user
 may never display) can be recomputed from history.

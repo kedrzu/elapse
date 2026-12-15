@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+# Pen design files: merged node by node by the `pen` merge driver (registered in setup.sh), diffed with
+# `bun pen diff`, not as text. How: the `ui-design` skill.
+*.pen merge=pen -diff linguist-generated

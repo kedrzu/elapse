@@ -3,8 +3,8 @@
 ## Purpose
 
 Elapse is a passive macOS monitor of continuous work. After 45 minutes of work without a real
-break it shows a small dark glass pill in a screen corner: the running session (`PRACA 1:04:37`)
-and today's total (`DZIŚ 4h 07m`), each with a % of the user's usual day. Nobody clicks it; it
+break it shows a small dark glass pill in a screen corner: the running session (`WORK 1:04:37`)
+and today's total (`TODAY 4h 07m`), each with a % of the user's usual day. Nobody clicks it; it
 is read in a glance while working.
 
 This brief adds a second capsule, next to the existing time pill, that answers **"what has today
@@ -52,7 +52,7 @@ Removed relative to the earlier mockups `Wariant G6` (`sR8CV`) and `Wariant G7` 
 - **Just switched on** — counts can arrive a few seconds before the percentages (14 days of
   history are fetched once).
 - **Break** — when the user steps away the time pill switches to its break states (`PAUZA`, then
-  `PRZERWA` with the frozen `PRACA` beside it, and an 8-second summary on return). The output
+  `BREAK` with the frozen `WORK` beside it, and an 8-second summary on return). The output
   capsule stays through all of them; the user specifically wants to see it as they step away.
 - **Peek** — the pill can be pulled up before the 45-minute threshold from the menu bar; the
   capsule comes with it.
@@ -81,7 +81,7 @@ GitHub reports no error for it.
   regardless of system appearance, because it floats over both white editors and black terminals;
   numbers in JetBrains Mono, icons from Lucide; the state colour (warm amber for work, cool blue
   for break, grey for pause) lives only on the time pill's main number; labels are uppercase
-  Polish (`PRACA`, `DZIŚ`, `PAUZA`, `PRZERWA`). The pill can sit in any corner or centred, and
+  and localised (`WORK`, `TODAY`, `PAUSED`, `BREAK`). The pill can sit in any corner or centred, and
   grows in width away from the screen edge it's anchored to — the capsule has to work on both
   sides.
 - **Width** — the pill and capsule are visible all the time the pill is up, so width is paid for
@@ -97,5 +97,5 @@ GitHub reports no error for it.
 4. How "these numbers are a few hours old" shows without becoming an alarm.
 5. What switching lines of code on costs in width, and whether the capsule stays balanced
    without it.
-6. The Polish words for *landed* and *opened* — they replace `MERGE`, `OTWARTE`, `COMMITY` from
-   the earlier mockups.
+6. The words for *landed* and *opened* — they replace `MERGE`, `OPENED`, `COMMITS` (Polish in
+   the earlier mockups).

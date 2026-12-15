@@ -9,7 +9,8 @@ description: >-
 # git-workflow — Elapse
 
 Fulfils the dev pipeline's `git-workflow` contract. A basic pull-request workflow: one branch per
-change, one PR per branch into `main`, no stacks, no tracker.
+change, one PR per branch into `main`, no stacks, no tracker. `main` takes no direct pushes from
+agents: `.claude/git.json` lists it as protected.
 
 Remote: `origin` → `https://github.com/kedrzu/elapse.git` (private, default branch `main`), driven
 with `gh`, which is logged in on this machine.
@@ -18,30 +19,33 @@ with `gh`, which is logged in on this machine.
 
 ```bash
 git switch main && git pull --ff-only
-git switch -c <slug>          # e.g. daily-output — short, English, kebab-case
-git push -u origin <slug>
+git switch -c <type>/<slug>   # e.g. feat/daily-output — a Conventional Commits type, short English kebab-case
+git push -u origin <type>/<slug>
 ```
 
+In a Paseo worktree the branch already exists and `zsh setup.sh` has caught it up with `main`.
 No PR is opened here — it is opened once, at **Publish**. No tracker issue: this project has none.
 
 ## Checkpoint
 
-**Message convention** (from `git log`): Polish, subject `Elapse: <co się zmieniło>` — what the
-user now gets, not which files moved. Body in Polish prose explaining the why, then `- ` bullets
-for the notable mechanics, with code identifiers in backticks. End with the co-author line:
+**Message convention:** Conventional Commits in English, `<type>: <summary>` — imperative,
+lowercase, no trailing period, no scope (the repo is one app). Types: feat, fix, perf, refactor,
+docs, test, build, ci, chore. The summary says what the user now gets, not which files moved. Body
+in prose explaining the why, then `- ` bullets for the notable mechanics, with code identifiers in
+backticks. End with the co-author line:
 
 ```text
-Elapse: <temat>
+feat: <summary>
 
-<dlaczego, prozą>
+<why, in prose>
 
-- <ważny szczegół>
+- <notable detail>
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
-A milestone marker, when the pipeline asks for one, goes right after the prefix:
-`Elapse: M2: <temat>`.
+A milestone marker, when the pipeline asks for one, goes right after the type:
+`feat: M2: <summary>`.
 
 **Commit everything and push:**
 
@@ -65,7 +69,9 @@ git commit -F <message-file>
 **Confirm the push landed:** `git status -sb` shows no `ahead`, or
 `git rev-parse HEAD` equals `git rev-parse @{u}`.
 
-Nothing has to be published separately first — no submodules, no sibling repositories.
+**The nzyme submodule:** a change inside `nzyme/` is a pull request to `kedrzu/nzyme`, merged
+there first (`nzyme/CLAUDE.md`); this repo then commits the moved gitlink. Never commit a gitlink
+that points at an unpushed nzyme commit. Nothing else is published separately.
 
 ## Publish
 
@@ -73,10 +79,11 @@ Open the PR ready for review (not a draft — whether the owner's GitHub plan al
 private repository was not confirmed):
 
 ```bash
-gh pr create --base main --title "Elapse: <temat>" --body-file <description-file>
+gh pr create --base main --title "<type>: <summary>" --body-file <description-file>
 ```
 
-The description is written in Polish. If the PR already exists, replace its description with
+The title follows the commit convention, since it becomes the squash commit. The description is
+written in English: what changed and why. If the PR already exists, replace its description with
 `gh pr edit <number> --body-file <description-file>`. There is no tracker to comment on.
 
 ## Stack
@@ -94,6 +101,6 @@ Done by the owner, never by an agent:
 gh pr merge <number> --squash --delete-branch
 ```
 
-Squash keeps `main` at one `Elapse: …` commit per change, as its history has always been. Then,
-locally: `git switch main && git pull --ff-only`, and — per `CLAUDE.md` — `make test && make install`
+Squash keeps `main` at one Conventional Commit per change. Then,
+locally: `git switch main && git pull --ff-only`, and — per `CLAUDE.md` — `git submodule update --checkout`, then `make test && make install`
 so the running app picks it up.
