@@ -35,7 +35,7 @@ The single question: **how much landed today, compared to my usual day?**
 3. **Lines of code (optional — a user setting)** — `+added / −deleted` of the
    landed commits. The design must work both with and without it.
 
-Removed relative to the earlier mockups `Wariant G6` (`sR8CV`) and `Wariant G7` (`k1ZCd`):
+Removed relative to the earlier mockups `Variant G6` (`sR8CV`) and `Variant G7` (`k1ZCd`):
 **commits on feature branches** (agents commit constantly — 105 on one day; it was noise) and
 **merged PRs** (replaced by "landed", which is the same fact seen from the main branch).
 
@@ -51,7 +51,7 @@ Removed relative to the earlier mockups `Wariant G6` (`sR8CV`) and `Wariant G7` 
   without a %.
 - **Just switched on** — counts can arrive a few seconds before the percentages (14 days of
   history are fetched once).
-- **Break** — when the user steps away the time pill switches to its break states (`PAUZA`, then
+- **Break** — when the user steps away the time pill switches to its break states (`PAUSED`, then
   `BREAK` with the frozen `WORK` beside it, and an 8-second summary on return). The output
   capsule stays through all of them; the user specifically wants to see it as they step away.
 - **Peek** — the pill can be pulled up before the 45-minute threshold from the menu bar; the

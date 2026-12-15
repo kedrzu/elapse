@@ -41,13 +41,13 @@ total is dominated by cache reads and means little.
 ## D5
 
 Each metric is shown as a percentage of the user's 14-day norm (median of the last 14 days), as in
-`design.pen` directions D and E. Source: mockups + user ("100% mojej 14-dniowej normy").
+`design.pen` directions D and E. Source: mockups + user ("100% of my 14-day norm").
 
 The 14 days are the last 14 days *on which the user worked*, per Elapse's own event log, excluding
 today. **Amended 2026-10-12 by [D27](#d27) b:** a day counts as worked when its total work reached
 the HUD threshold (45 min default) — not History's ≥ 60 s rule, which let 2-minute weekend checks
 drag the median to 0. Source: user, 2026-10-06, accepting my
-proposal ("norma - 14 dni" in answer to that question).
+proposal ("norm - 14 days" in answer to that question).
 
 Rejected: 14 calendar days — after a week off, 9 zero days make the median 0 and any PR "∞%";
 weekends drag it down. No history at all is not a real case: enabling a source backfills 14 days
@@ -204,8 +204,8 @@ stay as the design for it when it returns.
 
 ## D18
 
-Metrics in the git output, per the user's chosen direction (`design.pen` frames `sR8CV` "Wariant
-G6" and `k1ZCd` "Wariant G7", 2026-10-12): **commits today**, **PRs opened today**, **PRs merged
+Metrics in the git output, per the user's chosen direction (`design.pen` frames `sR8CV` "Variant
+G6" and `k1ZCd` "Variant G7", 2026-10-12): **commits today**, **PRs opened today**, **PRs merged
 today**, each with % of norm; plus **lines of code** (`+added / −deleted`, with its own %) as a
 user-selectable option — G6 is without lines, G7 with. Source: user, 2026-10-12. Commits are new
 to this design; lines reopen their rejection in [D2](#d2).
