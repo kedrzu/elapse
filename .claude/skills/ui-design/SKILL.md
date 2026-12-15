@@ -15,7 +15,7 @@ a brief: `README.md`.
 
 - **The file:** `design.pen` at the repo root. Each worktree has its own copy.
 - **One top-level frame per surface,** each starting with a `Header`: `HUD` (the pill in every state),
-  `Ustawienia` and its `Ustawienia — komponenty`, `Historia`, `Okno z nawigacją` (the window's sidebar), and one
+  `Settings` and its `Settings — components`, `History`, `Window with navigation` (the window's sidebar), and one
   frame per HUD exploration (`HUD — …`). A new surface gets a new frame; frames never overlap.
 - **Feature designs:** `docs/design/<feature>/`: `README.md` (what and why), `DECISIONS.md`, `JOURNAL.md` and the
   briefs in `ui/`, from `/dev:design`. The design log for that feature's Pen rounds is
@@ -26,7 +26,10 @@ a brief: `README.md`.
 
 ## Naming
 
-- **Existing frames and their variants keep their names** (`Kierunek A`, `Wariant G6`): documents cite them.
+- **The file is in English:** frame and node names, headers, kickers, notes and captions, and the copy in the mockups,
+  which is the app's English source text (the `en` values in `Sources/Elapse/Resources/Localizable.xcstrings`).
+  Other languages, Polish included, live only in the catalogue.
+- **Frames and their variants keep their names** (`Direction A`, `Variant G6`): documents cite them.
 - **New screens take a code:** `H` HUD, `S` Settings, `HS` History, `W` the window, `M` the menu bar; a new surface
   takes letters no other uses. The first round that adds a coded screen to a frame writes the letters into its
   `Header`.

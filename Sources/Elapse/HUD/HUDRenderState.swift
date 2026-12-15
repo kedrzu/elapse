@@ -156,7 +156,7 @@ struct HUDRenderState: Equatable, Sendable {
     }
 
     struct Column: Equatable, Sendable {
-        /// Identity across states, and the reason `PRACA` shrinks and recolours
+        /// Identity across states, and the reason `WORK` shrinks and recolours
         /// on its way from primary to secondary instead of cross-fading with
         /// itself. The label is the only thing about a column that is stable:
         /// its value ticks, its size and colour depend on which state it is in,
@@ -212,7 +212,7 @@ struct HUDRenderState: Equatable, Sendable {
     ///
     /// Strings do not interpolate: a column present in `to` carries `to`'s
     /// string from t = 0. The only column that survives a real transition is
-    /// `PRACA`, whose value goes from the live session to the frozen session the
+    /// `WORK`, whose value goes from the live session to the frozen session the
     /// break interrupted — the same number — so there is nothing to see.
     static func interpolated(from a: Self, to b: Self, t rawT: CGFloat) -> Self {
         let t = min(max(rawT, 0), 1)
@@ -383,7 +383,7 @@ struct HUDRenderState: Equatable, Sendable {
     private static func lerp(_ a: Text, _ b: Text, _ t: CGFloat, interior: Bool) -> Text {
         // The destination's word from the first frame. Nothing in this pill
         // ever cross-fades two different strings in one slot: the only column
-        // that survives a transition is `PRACA`, and the number it carries is
+        // that survives a transition is `WORK`, and the number it carries is
         // the same number on both sides of the break.
         Text(string: b.string,
              origin: lerp(a.origin, b.origin, t),

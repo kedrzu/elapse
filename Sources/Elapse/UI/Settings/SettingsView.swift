@@ -7,9 +7,9 @@ import SwiftUI
 /// one of its own — dark, amber, JetBrains Mono on anything that counts — which
 /// the user meets first in a pill floating over their editor.
 ///
-/// CZAS on the left with the preview under it, WYGLĄD, OGÓLNE and WYKLUCZENIA
+/// TIME on the left with the preview under it, APPEARANCE, GENERAL and EXCLUSIONS
 /// on the right.
-/// The preview fills the room CZAS leaves, which is also where it earns its
+/// The preview fills the room TIME leaves, which is also where it earns its
 /// place: the size slider finally has the thing it sizes beside it.
 struct SettingsView: View {
 

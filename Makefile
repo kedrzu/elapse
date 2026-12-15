@@ -104,11 +104,15 @@ window-preview-tool:
 	$(SWIFTC) -O -parse-as-library $(WINDOW_SOURCES) Tools/RenderWindowPreview.swift \
 		-o $(ICON_BIN)/RenderWindowPreview
 
+# The tools carry no bundle, so their strings are the English source text; the
+# locale is pinned to match, or dates would follow the machine's language.
+PREVIEW_LOCALE := -AppleLocale en_GB -AppleLanguages '(en)'
+
 settings-preview: window-preview-tool
-	./$(ICON_BIN)/RenderWindowPreview settings
+	./$(ICON_BIN)/RenderWindowPreview settings $(PREVIEW_LOCALE)
 
 history-preview: window-preview-tool
-	./$(ICON_BIN)/RenderWindowPreview history
+	./$(ICON_BIN)/RenderWindowPreview history $(PREVIEW_LOCALE)
 
 clean:
 	rm -rf build Elapse.xcodeproj Tools/out

@@ -183,7 +183,7 @@ final class HUDContentView: NSView {
     /// Every measurement in the pill, derived from one number so the whole thing
     /// scales with one setting.
     ///
-    /// The ratios come from the `Kierunek C2` sheet in `design.pen`, read at its
+    /// The ratios come from the `Direction C2` sheet in `design.pen`, read at its
     /// drawn size of 20: a 65pt band, a 40pt tile, a 20pt counter. Keeping them
     /// as ratios rather than constants is what lets the size slider run from 12
     /// to 28 without a second set of numbers.

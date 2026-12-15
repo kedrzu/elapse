@@ -5,14 +5,14 @@ import Testing
 /// What the shipped `Localizable.xcstrings` compiles down to, read back out of
 /// the bundle.
 ///
-/// These tests deliberately do not check a single translation. Whether `PRACA`
-/// is best rendered `WORK` or `ARBEIT` is not a thing a test can hold, and
+/// These tests deliberately do not check a single translation. Whether `WORK`
+/// is best rendered `ARBEIT` or `TRAVAIL` is not a thing a test can hold, and
 /// pinning one translation per language would only mean editing a test every
 /// time a word is improved. What a test *can* hold is the shape of the
 /// catalogue, and every failure mode this file guards against is silent:
 ///
 /// * a key added to the code and translated into fourteen of the nineteen
-///   languages, so five of them quietly fall back to Polish;
+///   languages, so five of them quietly fall back to English;
 /// * a `%@` lost in translation, which turns a VoiceOver line into one that
 ///   never says the number it exists to say;
 /// * two HUD labels that collide — which is not a wording problem but a
@@ -48,14 +48,36 @@ private func strings(in localisation: String) throws -> [String: String] {
 @Suite("Localisation catalogue")
 struct LocalizationCatalogueTests {
 
-    /// Polish is the source language, not English: `defaultValue` in the code is
-    /// Polish, so a bundle that called itself English would hand a French user
-    /// Polish words while insisting they were English ones.
-    @Test("Polish is the source language, and it is not the only one")
+    /// English is the source language: `defaultValue` in the code is English, so
+    /// the bundle has to say so too — the development region is what a user who
+    /// speaks none of the nineteen languages falls back to.
+    @Test("English is the source language, and it is not the only one")
     func shipsMoreThanOneLanguage() {
-        #expect(developmentLocalisation == "pl")
-        #expect(localisations.contains("pl"))
+        #expect(developmentLocalisation == "en")
+        #expect(localisations.contains("en"))
         #expect(localisations.count > 1)
+    }
+
+    /// Moving the source language to English must not move a Polish Mac: Polish
+    /// is a localisation like any other, picked by the system's language list,
+    /// and only a language the bundle lacks falls back to the source.
+    @Test("A Polish system gets Polish, a language the app lacks gets English")
+    func preferredLanguagesResolve() {
+        #expect(Bundle.preferredLocalizations(from: localisations,
+                                              forPreferences: ["pl-PL", "en-US"]).first == "pl")
+        #expect(Bundle.preferredLocalizations(from: localisations,
+                                              forPreferences: ["fi-FI"]).first == "en")
+    }
+
+    /// Polish was the source language until the code moved to English, so it is
+    /// the one localisation most likely to have been left holding the source
+    /// text. A Polish table identical to the English one would mean exactly that.
+    @Test("The Polish localisation is not a copy of the English source")
+    func polishIsTranslated() throws {
+        let source = try strings(in: developmentLocalisation)
+        let polish = try strings(in: "pl")
+        let identical = hudLabelKeys.filter { polish[$0] == source[$0] }
+        #expect(identical.isEmpty, "pl carries the English text for \(identical)")
     }
 
     @Test("Every language carries every key", arguments: localisations)
@@ -70,7 +92,7 @@ struct LocalizationCatalogueTests {
     }
 
     /// A blank translation is worse than a missing one: a missing key falls back
-    /// to Polish and reads oddly, an empty string draws nothing at all.
+    /// to English and reads oddly, an empty string draws nothing at all.
     @Test("No language ships a blank string", arguments: localisations)
     func nothingIsBlank(_ localisation: String) throws {
         for (key, value) in try strings(in: localisation).sorted(by: { $0.key < $1.key }) {
@@ -94,7 +116,7 @@ struct LocalizationCatalogueTests {
 
     /// The pill's labels are its column identities, so they have to be four
     /// different words in every language — even where the natural translation of
-    /// "przerwa" and "pauza" is the same one.
+    /// "break" and "paused" is the same one.
     @Test("The four HUD labels stay distinct", arguments: localisations)
     func hudLabelsAreDistinct(_ localisation: String) throws {
         let table = try strings(in: localisation)

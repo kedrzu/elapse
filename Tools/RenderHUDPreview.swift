@@ -75,14 +75,14 @@ func states() -> [(String, HUDRenderState)] {
     }
 
     let cases: [(String, EngineSnapshot, HUDPresentation)] = [
-        ("próg osiągnięty — 45:00", snapshot(session: 2700), .session),
-        ("godzina — 1:04:37", snapshot(session: 3877), .session),
-        ("ponad godzina — 1:22:00", snapshot(session: 4920), .session),
-        ("pauza — 2:30", snapshot(breakSeconds: 150, before: 3133), .onBreak(.paused)),
-        ("przerwa — 12:34", snapshot(breakSeconds: 754, before: 3133), .onBreak(.away)),
-        ("przerwa ponad godzinę", snapshot(breakSeconds: 4500, before: 4059), .onBreak(.away)),
-        ("powrót z pauzy — 12:03", snapshot(session: 723), .session),
-        ("bez sumy dziennej", snapshot(session: 2700, today: 0), .session),
+        ("threshold reached — 45:00", snapshot(session: 2700), .session),
+        ("an hour — 1:04:37", snapshot(session: 3877), .session),
+        ("over an hour — 1:22:00", snapshot(session: 4920), .session),
+        ("paused — 2:30", snapshot(breakSeconds: 150, before: 3133), .onBreak(.paused)),
+        ("break — 12:34", snapshot(breakSeconds: 754, before: 3133), .onBreak(.away)),
+        ("break over an hour", snapshot(breakSeconds: 4500, before: 4059), .onBreak(.away)),
+        ("back from a pause — 12:03", snapshot(session: 723), .session),
+        ("no daily total", snapshot(session: 2700, today: 0), .session),
     ]
 
     return cases.compactMap { name, snap, presentation in
@@ -136,13 +136,13 @@ func render() throws {
 
     let bands = [
         Band(backdrop: NSColor(white: 0.97, alpha: 1), ink: NSColor(white: 0.25, alpha: 1),
-             caption: "NA JASNYM EDYTORZE", cells: states()),
+             caption: "ON A LIGHT EDITOR", cells: states()),
         Band(backdrop: NSColor(white: 0.08, alpha: 1), ink: NSColor(white: 0.75, alpha: 1),
-             caption: "NA CZARNYM TERMINALU", cells: states()),
+             caption: "ON A BLACK TERMINAL", cells: states()),
         // Only over the dark backdrop: the transition is about movement, not
         // about contrast, and a second copy of it would double the sheet.
         Band(backdrop: NSColor(white: 0.08, alpha: 1), ink: NSColor(white: 0.75, alpha: 1),
-             caption: "PRZEJŚCIE — PRACA → PAUZA", cells: transitionStrip()),
+             caption: "TRANSITION — WORK → PAUSED", cells: transitionStrip()),
     ]
 
     let rendered = bands.map { band in band.cells.map { ($0.0, pill($0.1)) } }

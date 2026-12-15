@@ -1,5 +1,5 @@
 {
-  "sourceLanguage" : "pl",
+  "sourceLanguage" : "en",
   "strings" : {
     "history.button.nextDay" : {
       "comment" : "VoiceOver: the button that moves History one day forward",

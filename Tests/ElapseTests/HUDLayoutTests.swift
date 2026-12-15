@@ -145,7 +145,7 @@ struct HUDLayoutTests {
     /// That makes the panel's own midpoint the wrong thing to check against.
     @Test("The tile is square, scaled, and sits on the design's padding")
     func tileIsSquare() {
-        let layout = HUDContentView.layout(model([column("PRACA", "45:00", primary: true)]))
+        let layout = HUDContentView.layout(model([column("WORK", "45:00", primary: true)]))
         #expect(layout.tile.width == scale * 2)
         #expect(layout.tile.height == scale * 2)
         #expect(layout.tile.minY == 13)
@@ -157,9 +157,9 @@ struct HUDLayoutTests {
     @Test("A rule sits between each pair of columns and nowhere else")
     func rulesSitBetweenColumns() {
         let layout = HUDContentView.layout(model([
-            column("PRZERWA", "12:34", primary: true),
-            column("PRACA", "52:13"),
-            column("DZIŚ", "4h 07m"),
+            column("BREAK", "12:34", primary: true),
+            column("WORK", "52:13"),
+            column("TODAY", "4h 07m"),
         ]))
 
         #expect(layout.rules.count == 2)
@@ -176,7 +176,7 @@ struct HUDLayoutTests {
 
     @Test("A single column brings no rule with it")
     func oneColumnHasNoRule() {
-        let layout = HUDContentView.layout(model([column("PRACA", "45:00", primary: true)]))
+        let layout = HUDContentView.layout(model([column("WORK", "45:00", primary: true)]))
         #expect(layout.rules.isEmpty)
         #expect(layout.columns.count == 1)
         #expect(layout.columns[0].x > layout.tile.maxX)
@@ -184,7 +184,7 @@ struct HUDLayoutTests {
 
     @Test("Dropping the tile drops its width too")
     func tilelessIsNarrower() {
-        let columns = [column("PRACA", "45:00", primary: true)]
+        let columns = [column("WORK", "45:00", primary: true)]
         let withTile = HUDContentView.layout(model(columns))
         let without = HUDContentView.layout(model(columns, symbol: nil))
         #expect(without.size.width < withTile.size.width)
@@ -195,9 +195,9 @@ struct HUDLayoutTests {
     /// over, so a ticking clock never resizes the window.
     @Test("Values of the same shape occupy the same slot")
     func slotAbsorbsDigits() {
-        let a = HUDContentView.layout(model([column("PRACA", "11:11", primary: true)]))
-        let b = HUDContentView.layout(model([column("PRACA", "48:00", primary: true)]))
-        let longer = HUDContentView.layout(model([column("PRACA", "1:02:13", primary: true)]))
+        let a = HUDContentView.layout(model([column("WORK", "11:11", primary: true)]))
+        let b = HUDContentView.layout(model([column("WORK", "48:00", primary: true)]))
+        let longer = HUDContentView.layout(model([column("WORK", "1:02:13", primary: true)]))
 
         #expect(a.size == b.size)
         #expect(longer.size.width > a.size.width)
@@ -205,7 +205,7 @@ struct HUDLayoutTests {
 
     @Test("One setting scales the whole composition")
     func scaleDrivesEverything() {
-        let columns = [column("PRACA", "45:00", primary: true), column("DZIŚ", "4h 07m")]
+        let columns = [column("WORK", "45:00", primary: true), column("TODAY", "4h 07m")]
         let small = HUDContentView.layout(
             HUDContentView.Model(symbol: "hourglass", columns: columns, scale: 12))
         let large = HUDContentView.layout(
@@ -223,7 +223,7 @@ struct HUDLayoutTests {
     /// once a second has to fall on the cheap side of this line.
     @Test("Only a change of shape resizes the window")
     func metricsDiffer() {
-        let base = model([column("PRACA", "52:13", primary: true), column("DZIŚ", "4h 07m")])
+        let base = model([column("WORK", "52:13", primary: true), column("TODAY", "4h 07m")])
 
         var recoloured = base
         recoloured.accent = .rest
@@ -243,11 +243,11 @@ struct HUDLayoutTests {
         #expect(pastAnHour.metricsDiffer(from: base))
 
         var relabelled = base
-        relabelled.columns[0].label = "PRZERWA"
+        relabelled.columns[0].label = "BREAK"
         #expect(relabelled.metricsDiffer(from: base))
 
         var extra = base
-        extra.columns.append(column("PRACA", "52:13"))
+        extra.columns.append(column("WORK", "52:13"))
         #expect(extra.metricsDiffer(from: base))
 
         var tileless = base
