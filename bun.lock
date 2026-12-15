@@ -1316,8 +1316,11 @@
         "elapse": "src/cli.ts",
       },
       "dependencies": {
+        "@nzyme/bitwarden": "workspace:*",
         "@nzyme/cli-core": "workspace:*",
+        "@nzyme/ioc": "workspace:*",
         "@nzyme/pen": "workspace:*",
+        "@nzyme/secrets": "workspace:*",
       },
     },
   },
