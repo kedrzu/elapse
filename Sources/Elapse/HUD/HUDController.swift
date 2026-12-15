@@ -98,15 +98,6 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     // MARK: State
 
     private let content = HUDContentView()
-    /// The day's output, beside the pill in the same window.
-    private let capsule = OutputCapsuleView()
-    /// The last summary the poller published; nil while the integration is off.
-    private var lastOutput: DailyOutputSummary?
-    /// When a poll last succeeded, and whether the last one failed — what the
-    /// capsule's age and grey are worked out from, against `wallClock`.
-    private var outputLastSuccess: Date?
-    private var outputFailing = false
-    private let wallClock: any WallClock
     /// Readable from outside so a test can take the pill off screen the way
     /// AppKit can — behind this class's back. See `reassertIfStranded`.
     private(set) var panel: HUDPanel!
@@ -150,13 +141,12 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     var onRequestResetSession: (() -> Void)?
     var onRequestQuit: (() -> Void)?
 
-    init(settings: Settings, wallClock: any WallClock = SystemWallClock()) {
+    init(settings: Settings) {
         self.settings = settings
-        self.wallClock = wallClock
         self.placement = settings.placement ?? .default(for: NSScreen.main)
         super.init()
 
-        panel = HUDPanel(contentView: content, capsule: capsule)
+        panel = HUDPanel(contentView: content)
         panel.hudDelegate = self
         panel.alphaValue = 0
         resizeToFit()
@@ -190,9 +180,6 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     func apply(_ snapshot: EngineSnapshot, formatter: TimeFormatter) {
         lastSnapshot = snapshot
         lastFormatter = formatter
-        // Settings reach the capsule this way too: the text size, the switch,
-        // the lines.
-        updateCapsule()
 
         // The latch holds through a break as well: the break belongs to the
         // session the user asked to be left alone about. It lifts when the
@@ -213,54 +200,6 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
 
         setPresentation(target)
         reassertIfStranded()
-    }
-
-    /// The day's output as the poller last published it; nil while the
-    /// integration is off. `lastSuccess` nil and not `failing` is a first poll
-    /// still in flight.
-    func applyOutput(_ summary: DailyOutputSummary?, lastSuccess: Date? = nil, failing: Bool = false) {
-        lastOutput = summary
-        outputLastSuccess = lastSuccess
-        outputFailing = failing
-        updateCapsule()
-    }
-
-    /// Called on every engine tick, so the age of stale numbers moves on — and
-    /// fresh ones go grey — without waiting for a poll. Costs nothing on most
-    /// ticks: the age in the model is rounded to what its text shows, so an
-    /// unchanged model leaves the view and the window alone.
-    func refreshOutputAge() {
-        updateCapsule()
-    }
-
-    /// What the capsule shows: nothing unless the integration is on and has a
-    /// summary to show.
-    static func capsuleModel(_ summary: DailyOutputSummary?, enabled: Bool,
-                             showLines: Bool, scale: CGFloat,
-                             stale: OutputStaleness? = nil) -> OutputCapsuleModel? {
-        guard enabled, let summary else { return nil }
-        let today = summary.today
-        return OutputCapsuleModel(landed: today.landed, landedNorm: summary.landedNorm,
-                                  stacks: today.stacks, stacksNorm: summary.stacksNorm,
-                                  openedPRs: today.openedPRs,
-                                  added: today.landedAdded, deleted: today.landedDeleted,
-                                  landedWithoutSize: today.landedWithoutSize,
-                                  showLines: showLines, stale: stale, scale: scale)
-    }
-
-    /// A capsule that changed width resizes the window only when nothing else
-    /// owns the frame: a transition reads the new width on its next tick, the
-    /// entrance resizes when it lets go, and a drag when it ends.
-    private func updateCapsule() {
-        let model = HUDController.capsuleModel(lastOutput,
-                                               enabled: settings.githubEnabled,
-                                               showLines: settings.githubShowLines,
-                                               scale: CGFloat(settings.fontSize),
-                                               stale: OutputCapsule.staleness(lastSuccess: outputLastSuccess,
-                                                                              failing: outputFailing,
-                                                                              now: wallClock.now()))
-        guard capsule.retarget(model) else { return }
-        if frameOwner == .idle { resizeToFit() }
     }
 
     /// Re-derive the pill from the last snapshot the engine handed over.
@@ -322,7 +261,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
 
-        let size = panelSize(pill: content.advance(to: HUDEasing.easeInOut(progress)))
+        let size = content.advance(to: HUDEasing.easeInOut(progress))
         // Grown from the stored anchor, exactly as `resizeToFit` does, and set
         // directly rather than through `animator()`.
         panel.setFrame(placement.frame(for: size), display: false)
@@ -333,7 +272,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     /// watchdog and `cancel()` come through here too.
     private func transitionDidFinish() {
         content.settle()
-        panel.setFrame(placement.frame(for: fittingSize), display: true)
+        panel.setFrame(placement.frame(for: content.fittingSize), display: true)
         if frameOwner == .transition { frameOwner = .idle }
     }
 
@@ -379,7 +318,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
         dwellSuppressed = pointerIsInside()
         frameOwner = .presentation
 
-        let target = placement.frame(for: fittingSize)
+        let target = placement.frame(for: content.fittingSize)
         let offset = slideOffset(for: target)
 
         panel.alphaValue = 0
@@ -432,7 +371,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
         setInteractive(false)
         frameOwner = .presentation
 
-        let resting = placement.frame(for: fittingSize)
+        let resting = placement.frame(for: content.fittingSize)
         let offset = slideOffset(for: resting)
 
         // One group again, mirroring `show`: the pill dims and leaves as a
@@ -452,7 +391,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
                 // Back to the resting frame. The next `show` — and any
                 // `reanchor` in between — must start from a clean origin, not
                 // from one body-length into a departure.
-                self.panel.setFrame(self.placement.frame(for: self.fittingSize),
+                self.panel.setFrame(self.placement.frame(for: self.content.fittingSize),
                                     display: false)
                 self.frameOwner = .idle
             }
@@ -536,7 +475,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     }
 
     private func restoreInPlace() {
-        panel.setFrame(placement.frame(for: fittingSize), display: false)
+        panel.setFrame(placement.frame(for: content.fittingSize), display: false)
         panel.alphaValue = displayAlpha
         panel.present()
     }
@@ -549,7 +488,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
         let old = panel
         old?.hudDelegate = nil
         old?.orderOut(nil)
-        panel = HUDPanel(contentView: content, capsule: capsule)
+        panel = HUDPanel(contentView: content)
         panel.hudDelegate = self
         panel.ignoresMouseEvents = !isInteractive
         refreshMaterial()
@@ -721,17 +660,6 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
 
     // MARK: Geometry
 
-    /// The window's size for a pill of `pill`'s size: the pill alone, or the
-    /// pill, the gap and the capsule. Every frame this class sets goes
-    /// through here, so anchoring, the entrance, the drag and the hover all
-    /// see one shape.
-    private func panelSize(pill: NSSize) -> NSSize {
-        OutputCapsule.panelSize(pill: pill, capsuleSpan: capsule.span)
-    }
-
-    /// Where the panel is *going*: the pill's target size plus the capsule.
-    private var fittingSize: NSSize { panelSize(pill: content.fittingSize) }
-
     /// Always instant. There is exactly one authority for animated geometry in
     /// this class and it is `tick`; a second one is how a pill ends up being
     /// pulled toward two different frames at once.
@@ -739,7 +667,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     /// Grown from the stored anchor, so the edge — or the midline — the user
     /// parked the pill against is the one thing a resize cannot move.
     private func resizeToFit() {
-        let frame = placement.frame(for: fittingSize)
+        let frame = placement.frame(for: content.fittingSize)
         guard frame != panel.frame else { return }
         panel.setFrame(frame, display: true)
     }
@@ -749,7 +677,7 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     /// one while keeping the same anchor and offsets.
     private func reanchor() {
         transition.cancel()
-        panel.setFrame(placement.frame(for: fittingSize), display: true)
+        panel.setFrame(placement.frame(for: content.fittingSize), display: true)
     }
 
     func resetPosition() {
@@ -793,8 +721,6 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
                 ?? NSScreen.main else { return }
         placement = HUDPlacement.from(frame: panel.frame, on: screen)
         settings.placement = placement
-        // The capsule changed under the drag; only now may the window follow.
-        if panel.frame.size != fittingSize { resizeToFit() }
     }
 
     /// A press that never moved. Nothing to store — the pill has not gone
@@ -802,7 +728,6 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
     /// that has to be closed before anything else happens.
     func hudPanelDidClick(_ panel: HUDPanel) {
         endGesture()
-        if panel.frame.size != fittingSize { resizeToFit() }
         onRequestOpenWindow?()
     }
 
@@ -871,7 +796,6 @@ final class HUDController: NSObject, HUDPanelDelegate, NSMenuDelegate {
         transition.cancel()
         panel.glassHost?.refreshMaterial()
         content.invalidateSymbols()
-        capsule.invalidateSymbols()
         resizeToFit()
     }
 }

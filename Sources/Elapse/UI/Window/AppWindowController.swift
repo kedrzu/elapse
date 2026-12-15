@@ -12,7 +12,6 @@ final class AppWindowController: NSWindowController {
     let model: AppWindowModel
     let history: HistoryModel
     private let settings: Settings
-    private let gitHub: GitHubStatusModel
 
     var onSettingsChanged: (() -> Void)?
     var onResetPosition: (() -> Void)?
@@ -27,19 +26,15 @@ final class AppWindowController: NSWindowController {
     /// counter, so while it is visible the engine has to tick like it does for
     /// a visible pill.
     var onVisibilityChanged: ((Bool) -> Void)?
-    /// What the GitHub card's check of `gh` found.
-    var onGitHubChecked: ((GitHubCLIStatus) -> Void)?
 
     private(set) var isVisible = false
     private var settingsShown = false
 
     private static let frameName = "Elapse.window"
 
-    init(settings: Settings, history: HistoryModel, gitHub: any GitHubCLI,
-         gitHubRepositories: @escaping @MainActor () -> [SeenRepository]) {
+    init(settings: Settings, history: HistoryModel) {
         self.settings = settings
         self.history = history
-        self.gitHub = GitHubStatusModel(cli: gitHub, settings: settings, repositories: gitHubRepositories)
         self.model = AppWindowModel(tab: settings.windowTab.flatMap(WindowTab.init(rawValue:)) ?? .history)
         // Idempotent, and cheap: `HUDFonts.register` keeps a set of what it has
         // already handed the font manager. `AppEnvironment` has always called
@@ -71,12 +66,10 @@ final class AppWindowController: NSWindowController {
         window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
         super.init(window: window)
         window.delegate = self
-        self.gitHub.onAnswer = { [weak self] in self?.onGitHubChecked?($0) }
 
         let view = AppWindowView(model: model,
                                  history: history,
                                  settings: settings,
-                                 gitHub: self.gitHub,
                                  onSettingsChanged: { [weak self] in self?.onSettingsChanged?() },
                                  onResetPosition: { [weak self] in self?.onResetPosition?() })
         let host = NSHostingView(rootView: view)

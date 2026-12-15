@@ -23,9 +23,7 @@ final class HUDPanel: NSPanel {
     override var canBecomeMain: Bool { false }
     override var acceptsFirstResponder: Bool { false }
 
-    /// `capsule` sits to the pill's right in the same window, so the two can
-    /// never be on screen apart.
-    init(contentView content: NSView, capsule: OutputCapsuleView? = nil) {
+    init(contentView content: NSView) {
         super.init(contentRect: NSRect(origin: .zero, size: content.fittingSize),
                    styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered,
@@ -67,7 +65,7 @@ final class HUDPanel: NSPanel {
 
         let host = HUDHostView(frame: NSRect(origin: .zero, size: content.fittingSize))
         host.panel = self
-        host.embed(content, capsule: capsule)
+        host.embed(content)
         self.contentView = host
     }
 
@@ -100,31 +98,14 @@ final class HUDHostView: NSView {
     private var wrapper: NSView?
     private(set) var content: NSView?
 
-    /// The day's-output capsule, in a shape of its own to the pill's right.
-    private(set) var capsule: OutputCapsuleView?
-    private var capsuleGlass: NSView?
-    private var capsuleWrapper: NSView?
-
     override var isOpaque: Bool { false }
     override var acceptsFirstResponder: Bool { false }
 
-    func embed(_ view: NSView, capsule: OutputCapsuleView? = nil) {
+    func embed(_ view: NSView) {
         glass?.removeFromSuperview()
-        capsuleGlass?.removeFromSuperview()
         content = view
-        self.capsule = capsule
+        let radius = cornerRadius
 
-        (glass, wrapper) = shape(around: view, radius: cornerRadius)
-        if let capsule {
-            (capsuleGlass, capsuleWrapper) = shape(around: capsule, radius: capsule.cornerRadius)
-        } else {
-            (capsuleGlass, capsuleWrapper) = (nil, nil)
-        }
-        positionShapes()
-    }
-
-    /// One rounded piece of material with `view` on top of it.
-    private func shape(around view: NSView, radius: CGFloat) -> (NSView, NSView) {
         let wrapper = NSView(frame: bounds)
         wrapper.wantsLayer = true
         wrapper.layer?.cornerRadius = radius
@@ -137,6 +118,7 @@ final class HUDHostView: NSView {
         // few minutes and is not something to rely on now that a transition
         // resizes the window every frame.
         wrapper.autoresizingMask = [.width, .height]
+        self.wrapper = wrapper
 
         let container: NSView
         if NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
@@ -170,16 +152,15 @@ final class HUDHostView: NSView {
             container = effect
         }
 
-        // Placed by `positionShapes`, not by autoresizing: the pill takes what
-        // the capsule leaves.
-        container.autoresizingMask = []
+        container.frame = bounds
+        container.autoresizingMask = [.width, .height]
         addSubview(container)
-        return (container, wrapper)
+        glass = container
     }
 
     func refreshMaterial() {
         guard let content else { return }
-        embed(content, capsule: capsule)
+        embed(content)
     }
 
     /// Deferred to `HUDContentView`, which derives it from the same scale as
@@ -195,45 +176,16 @@ final class HUDHostView: NSView {
             ?? HUDContentView.cornerRadius(scale: 20, size: bounds.size)
     }
 
-    /// The capsule is pinned to the right edge at its own width and the pill
-    /// fills the rest, so while the pill's width animates the capsule rides on
-    /// its right edge. Without a capsule the pill is the whole bounds, exactly
-    /// as before there was one.
-    private func positionShapes() {
-        let span = capsule?.span ?? 0
-        glass?.frame = NSRect(x: 0, y: 0, width: max(0, bounds.width - span), height: bounds.height)
-        setRadius(cornerRadius, of: glass, wrapper: wrapper)
-
-        let showsCapsule = span > 0
-        capsuleGlass?.isHidden = !showsCapsule
-        if let capsule, showsCapsule {
-            let width = capsule.fittingSize.width
-            let frame = NSRect(x: bounds.width - width, y: 0, width: width, height: bounds.height)
-            if capsuleGlass?.frame.size != frame.size { capsule.needsDisplay = true }
-            capsuleGlass?.frame = frame
-            setRadius(capsule.cornerRadius, of: capsuleGlass, wrapper: capsuleWrapper)
-        }
-    }
-
-    private func setRadius(_ radius: CGFloat, of container: NSView?, wrapper: NSView?) {
-        if let glass = container as? NSGlassEffectView {
-            glass.cornerRadius = radius
-        } else {
-            container?.layer?.cornerRadius = radius
-        }
-        wrapper?.layer?.cornerRadius = radius
-    }
-
-    /// Synchronous with every `setFrame`, so a transition frame never paints
-    /// the shapes at the previous frame's widths.
-    override func resizeSubviews(withOldSize oldSize: NSSize) {
-        super.resizeSubviews(withOldSize: oldSize)
-        positionShapes()
-    }
-
     override func layout() {
         super.layout()
-        positionShapes()
+        glass?.frame = bounds
+        let radius = cornerRadius
+        if let glass = glass as? NSGlassEffectView {
+            glass.cornerRadius = radius
+        } else {
+            glass?.layer?.cornerRadius = radius
+        }
+        wrapper?.layer?.cornerRadius = radius
     }
 
     // MARK: Mouse

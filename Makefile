@@ -70,8 +70,8 @@ menubar-preview:
 		Tools/RenderMenuBarGlyph.swift -o $(ICON_BIN)/RenderMenuBarGlyph
 	./$(ICON_BIN)/RenderMenuBarGlyph
 
-# Renders the app's own pill in every state it has, and the day's-output capsule
-# beside it — the real model builder and the real views, not a copy of either.
+# Renders the app's own pill in every state it has — the real model builder and
+# the real view, not a copy of either.
 hud-preview:
 	@mkdir -p $(ICON_BIN)
 	$(SWIFTC) -O Sources/Elapse/Core/ActivityState.swift Sources/Elapse/HUD/TimeFormatter.swift \
@@ -79,9 +79,7 @@ hud-preview:
 		Sources/Elapse/HUD/HUDIcons.swift \
 		Sources/Elapse/HUD/HUDRenderState.swift \
 		Sources/Elapse/HUD/HUDContentView.swift \
-		Sources/Elapse/HUD/HUDModel.swift \
-		Sources/Elapse/HUD/OutputCapsule.swift Sources/Elapse/HUD/OutputCapsuleView.swift \
-		Tools/RenderHUDPreview.swift \
+		Sources/Elapse/HUD/HUDModel.swift Tools/RenderHUDPreview.swift \
 		-o $(ICON_BIN)/RenderHUDPreview
 	./$(ICON_BIN)/RenderHUDPreview
 
@@ -91,13 +89,13 @@ hud-preview:
 WINDOW_SOURCES := \
 	Sources/Elapse/Core/ActivityState.swift Sources/Elapse/Core/SessionEvent.swift \
 	Sources/Elapse/Core/DayBoundary.swift Sources/Elapse/Core/Seams.swift \
-	Sources/Elapse/Core/History.swift Sources/Elapse/Core/GitHubObservation.swift \
+	Sources/Elapse/Core/History.swift \
 	Sources/Elapse/HUD/TimeFormatter.swift Sources/Elapse/HUD/HUDPalette.swift \
 	Sources/Elapse/HUD/HUDFonts.swift Sources/Elapse/HUD/HUDIcons.swift \
 	Sources/Elapse/HUD/HUDPlacement.swift Sources/Elapse/HUD/HUDRenderState.swift \
 	Sources/Elapse/HUD/HUDContentView.swift Sources/Elapse/HUD/HUDModel.swift \
 	Sources/Elapse/Persistence/StorageLocation.swift Sources/Elapse/Persistence/Settings.swift \
-	Sources/Elapse/System/LoginItem.swift Sources/Elapse/System/GitHubCLI.swift \
+	Sources/Elapse/System/LoginItem.swift \
 	Sources/Elapse/UI/Settings/*.swift Sources/Elapse/UI/Window/*.swift \
 	Sources/Elapse/UI/History/*.swift
 

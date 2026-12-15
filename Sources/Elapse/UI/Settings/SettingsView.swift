@@ -1,21 +1,20 @@
 import AppKit
 import SwiftUI
 
-/// The Settings page: six cards, in two columns when the window has the room.
+/// The Settings page: five cards, in two columns when the window has the room.
 ///
 /// Not a `Form`. The grouped form style is macOS's own voice, and this app has
 /// one of its own — dark, amber, JetBrains Mono on anything that counts — which
 /// the user meets first in a pill floating over their editor.
 ///
-/// CZAS on the left with the preview under it, WYGLĄD, OGÓLNE, WYKLUCZENIA and
-/// GITHUB on the right.
+/// CZAS on the left with the preview under it, WYGLĄD, OGÓLNE and WYKLUCZENIA
+/// on the right.
 /// The preview fills the room CZAS leaves, which is also where it earns its
 /// place: the size slider finally has the thing it sizes beside it.
 struct SettingsView: View {
 
     let settings: Settings
     let window: AppWindowModel
-    let gitHub: GitHubStatusModel
     var twoColumns = true
     var onChange: () -> Void
     var onResetPosition: () -> Void
@@ -39,7 +38,6 @@ struct SettingsView: View {
                             appearance
                             general
                             exclusions
-                            gitHubCard
                         }
                     }
                 } else {
@@ -48,7 +46,6 @@ struct SettingsView: View {
                     appearance
                     general
                     exclusions
-                    gitHubCard
                 }
             }
             .padding(WindowMetrics.pagePadding)
@@ -56,13 +53,10 @@ struct SettingsView: View {
         .scrollBounceBehavior(.basedOnSize)
         // The window outlives every closing of it, so a login item switched off
         // in System Settings meanwhile would otherwise leave this switch lying
-        // for the rest of the session. The same goes for `gh`: the way to log it
-        // in is `gh auth login` in Terminal, and coming back from there is
-        // exactly this notification.
+        // for the rest of the session.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             launchAtLogin = LoginItem.isEnabled
             needsApproval = LoginItem.needsApproval
-            Task { await gitHub.refresh() }
         }
     }
 
@@ -146,10 +140,6 @@ struct SettingsView: View {
 
     private var exclusions: some View {
         ExcludedAppsCard(settings: settings, onChange: onChange)
-    }
-
-    private var gitHubCard: some View {
-        GitHubCard(settings: settings, status: gitHub, onChange: onChange)
     }
 
     // MARK: Wiring
