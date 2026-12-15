@@ -53,12 +53,12 @@ struct HistoryFormat {
 
     // MARK: Days
 
-    /// `Poniedziałek, 21 września`.
+    /// `Monday, 21 September`.
     func title(for key: String) -> String {
         capitalisedFirst(formatter("EEEEdMMMM").string(from: calendar.noon(of: key)))
     }
 
-    /// `2026 · trzy dni temu`.
+    /// `2026 · 3 days ago`.
     func subtitle(for key: String, today: String) -> String {
         let year = formatter("y").string(from: calendar.noon(of: key))
         let relative = RelativeDateTimeFormatter()
@@ -69,19 +69,19 @@ struct HistoryFormat {
         return "\(year) · \(relative.localizedString(from: DateComponents(day: days)))"
     }
 
-    /// `WRZESIEŃ 2026`.
+    /// `SEPTEMBER 2026`.
     func monthTitle(_ month: HistoryCalendar.Month) -> String {
         formatter("LLLLy").string(from: calendar.noon(of: calendar.firstDay(of: month)))
             .uppercased(with: locale)
     }
 
-    /// `WRZESIEŃ` — the calendar footer, where the year would be noise.
+    /// `SEPTEMBER` — the calendar footer, where the year would be noise.
     func monthName(_ month: HistoryCalendar.Month) -> String {
         formatter("LLLL").string(from: calendar.noon(of: calendar.firstDay(of: month)))
             .uppercased(with: locale)
     }
 
-    /// `PN`, `WT` — the shortest name the locale gives a weekday that is still
+    /// `MO`, `TU` — the shortest name the locale gives a weekday that is still
     /// more than one letter, because `P` would name two of them.
     func weekday(_ key: String) -> String {
         formatter("EEEEEE", template: false).string(from: calendar.noon(of: key))
@@ -92,7 +92,7 @@ struct HistoryFormat {
         String(Int(key.suffix(2)) ?? 0)
     }
 
-    /// `21–27 WRZEŚNIA`. The full month: the abbreviated template comes out
+    /// `21–27 SEPTEMBER`. The full month: the abbreviated template comes out
     /// all digits in Polish (`21.09–27.09`), which reads as a date format
     /// rather than a week.
     func weekRange(_ keys: [String]) -> String {

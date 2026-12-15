@@ -10,46 +10,46 @@ import Foundation
 ///
 /// Localised from the start, which is what made the catalogue cheap when it
 /// finally arrived: these are the first strings a second language needs, and
-/// they are now in nineteen. `defaultValue` still carries the Polish, so a
-/// build with no bundle at all — the preview tool, a test — renders the real
+/// they are now in nineteen. `defaultValue` carries the English source text, so
+/// a build with no bundle at all — the preview tool, a test — renders the real
 /// words.
 ///
 /// The four labels double as column identities in `HUDRenderState`, so no two
 /// of them may be the same word. That is a constraint on every translation,
-/// not just this one: several languages want one word for both `PRZERWA` and
-/// `PAUZA`, and `LocalizationCatalogueTests` refuses them.
+/// not just this one: several languages want one word for both `BREAK` and
+/// `PAUSED`, and `LocalizationCatalogueTests` refuses them.
 enum HUDStrings {
-    static let work = String(localized: "hud.label.work", defaultValue: "PRACA",
+    static let work = String(localized: "hud.label.work", defaultValue: "WORK",
                              comment: "HUD column label: the running work session")
-    static let restBreak = String(localized: "hud.label.break", defaultValue: "PRZERWA",
+    static let restBreak = String(localized: "hud.label.break", defaultValue: "BREAK",
                                   comment: "HUD column label: a real break away from the desk")
-    static let paused = String(localized: "hud.label.paused", defaultValue: "PAUZA",
+    static let paused = String(localized: "hud.label.paused", defaultValue: "PAUSED",
                                comment: "HUD column label: idle, session not yet broken")
-    static let today = String(localized: "hud.label.today", defaultValue: "DZIŚ",
+    static let today = String(localized: "hud.label.today", defaultValue: "TODAY",
                               comment: "HUD column label: total active time so far today")
 
     static func sessionSpoken(_ value: String) -> String {
-        String(localized: "hud.spoken.session", defaultValue: "\(value) w tej sesji",
+        String(localized: "hud.spoken.session", defaultValue: "\(value) in this session",
                comment: "VoiceOver: how long the current sitting session has run")
     }
 
     static func breakSpoken(_ value: String) -> String {
-        String(localized: "hud.spoken.break", defaultValue: "przerwa \(value)",
+        String(localized: "hud.spoken.break", defaultValue: "break \(value)",
                comment: "VoiceOver: how long the current break has run")
     }
 
     static func pausedSpoken(_ value: String) -> String {
-        String(localized: "hud.spoken.paused", defaultValue: "pauza \(value)",
+        String(localized: "hud.spoken.paused", defaultValue: "paused \(value)",
                comment: "VoiceOver: how long the counter has been paused")
     }
 
     static func satSpoken(_ value: String) -> String {
-        String(localized: "hud.spoken.sat", defaultValue: "po \(value) siedzenia",
+        String(localized: "hud.spoken.sat", defaultValue: "after \(value) of sitting",
                comment: "VoiceOver: the session that the current break interrupted")
     }
 
     static func todaySpoken(_ value: String) -> String {
-        String(localized: "hud.spoken.today", defaultValue: "dziś \(value)",
+        String(localized: "hud.spoken.today", defaultValue: "today \(value)",
                comment: "VoiceOver: total active time so far today")
     }
 }

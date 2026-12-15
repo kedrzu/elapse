@@ -3,23 +3,24 @@ import CoreText
 
 /// The words in the menu, in the same idiom as `HUDStrings`.
 ///
-/// Localised because this menu leads into a Polish window, and an English
-/// "Settings…" in front of it is a seam the user meets before anything else.
+/// Localised because this menu leads into a localised window, and an English
+/// "Settings…" in front of a translated one is a seam the user meets before
+/// anything else.
 /// The pill's own menu borrows the same words, so the two never disagree.
 enum MenuBarStrings {
-    static let history = String(localized: "menu.history", defaultValue: "Historia…",
+    static let history = String(localized: "menu.history", defaultValue: "History…",
                                 comment: "Menu bar item: open the window on History")
-    static let settings = String(localized: "menu.settings", defaultValue: "Ustawienia…",
+    static let settings = String(localized: "menu.settings", defaultValue: "Settings…",
                                  comment: "Menu bar item: open the Settings window")
-    static let resetSession = String(localized: "menu.resetSession", defaultValue: "Zacznij sesję od nowa",
+    static let resetSession = String(localized: "menu.resetSession", defaultValue: "Start the session over",
                                      comment: "Menu bar item: zero the running session counter")
-    static let quit = String(localized: "menu.quit", defaultValue: "Zakończ Elapse",
+    static let quit = String(localized: "menu.quit", defaultValue: "Quit Elapse",
                              comment: "Menu bar item: quit the app")
     static let hideUntilNextSession = String(localized: "menu.hideUntilNextSession",
-                                             defaultValue: "Ukryj do następnej sesji",
+                                             defaultValue: "Hide until next session",
                                              comment: "Pill context menu: hide the pill until a new work session starts")
     static let resetPosition = String(localized: "menu.resetPosition",
-                                      defaultValue: "Przywróć pozycję",
+                                      defaultValue: "Reset position",
                                       comment: "Pill context menu: move the pill back to its default place on screen")
 }
 

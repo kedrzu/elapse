@@ -103,7 +103,7 @@ struct SessionHistoryTests {
     }
 
     /// 2026-09-24, 18:43: a session with two pauses in it showed up twice —
-    /// `18:43 – 18:52` closed, and `18:43 – teraz` running. The log had read
+    /// `18:43 – 18:52` closed, and `18:43 – now` running. The log had read
     /// the start back without its fraction, and the engine had not.
     @Test("The live session is the log's open one even after the log dropped the fraction")
     func liveMatchesTruncatedStart() throws {

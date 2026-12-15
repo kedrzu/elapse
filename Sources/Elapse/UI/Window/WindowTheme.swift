@@ -46,7 +46,7 @@ enum WindowPalette {
     static var rest: Color { Color(nsColor: HUDPalette.accent(.rest)) }
 }
 
-/// The small upper-case caption over a number — `PRACA`, `SESJE`, `DZIŚ`. The
+/// The small upper-case caption over a number — `WORK`, `SESSIONS`, `TODAY`. The
 /// same face and tracking as the pill's own labels, at window size.
 struct CaptionLabel: View {
     let text: String

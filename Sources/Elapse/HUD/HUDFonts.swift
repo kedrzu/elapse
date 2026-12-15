@@ -51,8 +51,8 @@ enum HUDFonts {
             ?? .monospacedSystemFont(ofSize: size, weight: weight)
     }
 
-    /// The label face. The system font, because these are words — `PRACA`,
-    /// `DZIŚ` — and the system font is what words on this platform look like.
+    /// The label face. The system font, because these are words — `WORK`,
+    /// `TODAY` — and the system font is what words on this platform look like.
     static func label(size: CGFloat) -> NSFont {
         .systemFont(ofSize: size, weight: .semibold)
     }

@@ -2,7 +2,7 @@ import Foundation
 
 /// The words the Settings window uses.
 ///
-/// Same idiom as `HUDStrings`: Polish in `defaultValue`, stable keys, and the
+/// Same idiom as `HUDStrings`: English in `defaultValue`, stable keys, and the
 /// translations alongside them in `Resources/Localizable.xcstrings`. The
 /// descriptions are the longest strings in the app and the ones a translator
 /// has the most room to get wrong, which is the price of pairing every switch
@@ -32,22 +32,22 @@ enum SettingsStrings {
     // MARK: Sections
 
     /// Nouns, upper case — the grammar of the pill's own labels
-    /// (`PRACA` / `PRZERWA` / `PAUZA` / `DZIŚ`).
+    /// (`WORK` / `BREAK` / `PAUSED` / `TODAY`).
     enum Section {
         static let timing = String(
-            localized: "settings.section.timing", defaultValue: "CZAS",
+            localized: "settings.section.timing", defaultValue: "TIME",
             comment: "Settings section: the thresholds that drive when the pill appears")
         static let appearance = String(
-            localized: "settings.section.appearance", defaultValue: "WYGLĄD",
+            localized: "settings.section.appearance", defaultValue: "APPEARANCE",
             comment: "Settings section: what the pill shows and how large it is")
         static let general = String(
-            localized: "settings.section.general", defaultValue: "OGÓLNE",
+            localized: "settings.section.general", defaultValue: "GENERAL",
             comment: "Settings section: menu bar and launch behaviour")
         static let preview = String(
-            localized: "settings.section.preview", defaultValue: "PODGLĄD",
+            localized: "settings.section.preview", defaultValue: "PREVIEW",
             comment: "Settings section: a live preview of the pill")
         static let exclusions = String(
-            localized: "settings.section.exclusions", defaultValue: "WYKLUCZENIA",
+            localized: "settings.section.exclusions", defaultValue: "EXCLUSIONS",
             comment: "Settings section: applications whose running counts as a break, not as work")
     }
 
@@ -55,7 +55,7 @@ enum SettingsStrings {
     /// so the sentence says which of the two is the stand-in.
     static let previewCaption = String(
         localized: "settings.preview.caption",
-        defaultValue: "Tak pigułka wygląda przy obecnym rozmiarze i ustawieniach. Prawdziwa i tak stoi teraz w rogu ekranu.",
+        defaultValue: "This is how the pill looks at the current size and settings. The real one is sitting in the corner of the screen right now anyway.",
         comment: "Under the pill preview: this is how the pill looks with the current size and settings; the real one is in the screen corner")
 
     // MARK: Units
@@ -79,11 +79,11 @@ enum SettingsStrings {
     /// not know about it.
     static let showHUDAfter = Row(
         title: String(
-            localized: "settings.showHUDAfter.title", defaultValue: "Pokaż przypomnienie po",
+            localized: "settings.showHUDAfter.title", defaultValue: "Show the reminder after",
             comment: "Setting: how long a session runs before the pill shows itself"),
         description: String(
             localized: "settings.showHUDAfter.description",
-            defaultValue: "Ile nieprzerwanej pracy musi minąć, zanim pigułka sama pojawi się w rogu ekranu.",
+            defaultValue: "How much unbroken work has to pass before the pill shows itself in the corner of the screen.",
             comment: "Setting description: how long a session runs before the pill shows itself"))
 
     /// The break threshold comes before the pause one, against the clock.
@@ -96,106 +96,106 @@ enum SettingsStrings {
     /// least interesting sentence.
     static let resetAfterIdle = Row(
         title: String(
-            localized: "settings.resetAfterIdle.title", defaultValue: "Rozpocznij przerwę po",
+            localized: "settings.resetAfterIdle.title", defaultValue: "Start a break after",
             comment: "Setting: how much silence counts as having left the desk, which ends the session"),
         description: String(
             localized: "settings.resetAfterIdle.description",
-            defaultValue: "Tyle ciszy przy klawiaturze i Elapse uznaje to za odejście od biurka: sesja się kończy, licznik wraca do zera, a przepracowany czas ląduje w sumie dnia.",
+            defaultValue: "This much silence at the keyboard and Elapse takes it for having left the desk: the session ends, the counter goes back to zero, and the time worked lands in the day's total.",
             comment: "Setting description: how much silence counts as having left the desk"))
 
     static let pauseAfterIdle = Row(
         title: String(
-            localized: "settings.pauseAfterIdle.title", defaultValue: "Zatrzymaj licznik po",
+            localized: "settings.pauseAfterIdle.title", defaultValue: "Stop the counter after",
             comment: "Setting: the shorter threshold, at which the counter freezes but the session lives"),
         description: String(
             localized: "settings.pauseAfterIdle.description",
-            defaultValue: "Drobniejszy próg niż przerwa: po tylu minutach ciszy licznik sesji staje, ale sama sesja trwa dalej. Czytanie dokumentu to wciąż praca, więc po powrocie liczy się od tego samego miejsca.",
+            defaultValue: "A finer threshold than a break: after this many minutes of silence the session counter stops, but the session itself carries on. Reading a document is still work, so coming back picks up from the same place.",
             comment: "Setting description: the shorter threshold, at which the counter freezes"))
 
     static let dayStart = Row(
         title: String(
-            localized: "settings.dayStart.title", defaultValue: "Doba zaczyna się o",
+            localized: "settings.dayStart.title", defaultValue: "The day starts at",
             comment: "Setting: the hour at which the daily total rolls over"),
         description: String(
             localized: "settings.dayStart.description",
-            defaultValue: "O tej godzinie zeruje się suma dzienna. Domyślnie 4:00, żeby sesja ciągnąca się po północy nie traciła jej w środku pracy.",
+            defaultValue: "The hour at which the daily total resets. 4:00 by default, so a session running past midnight doesn't lose it mid-work.",
             comment: "Setting description: the hour at which the daily total rolls over"))
 
     // MARK: Appearance
 
     static let showSeconds = Row(
         title: String(
-            localized: "settings.showSeconds.title", defaultValue: "Pokazuj sekundy",
+            localized: "settings.showSeconds.title", defaultValue: "Show seconds",
             comment: "Setting: seconds in the HUD counters"),
         description: String(
             localized: "settings.showSeconds.description",
-            defaultValue: "Licznik sesji i przerwy czyta się jak zegar — 52:13, potem 1:22:05. Wyłączony schodzi do pełnych minut.",
+            defaultValue: "The session and break counters read like a clock — 52:13, then 1:22:05. Switched off, they drop to whole minutes.",
             comment: "Setting description: seconds in the HUD counters"))
 
     static let fontSize = Row(
         title: String(
-            localized: "settings.fontSize.title", defaultValue: "Rozmiar tekstu",
+            localized: "settings.fontSize.title", defaultValue: "Text size",
             comment: "Setting: the size of the session counter, which everything else scales from"),
         description: String(
             localized: "settings.fontSize.description",
-            defaultValue: "Rozmiar licznika sesji. Cała reszta pigułki — kafel stanu, etykiety, suma dnia — jest jego proporcją.",
+            defaultValue: "The size of the session counter. Everything else in the pill — the status tile, the labels, the day's total — is a proportion of it.",
             comment: "Setting description: the size of the session counter"))
 
     static let hudPosition = Row(
         title: String(
-            localized: "settings.hudPosition.title", defaultValue: "Pozycja pigułki",
+            localized: "settings.hudPosition.title", defaultValue: "Pill position",
             comment: "Setting: send the pill back to its default corner"),
         description: String(
             localized: "settings.hudPosition.description",
-            defaultValue: "Przywraca pigułkę do prawego górnego rogu głównego ekranu — przydatne, gdy zawędrowała na odłączony monitor.",
+            defaultValue: "Puts the pill back in the top-right corner of the main screen — handy when it has wandered off onto a monitor you have unplugged.",
             comment: "Setting description: send the pill back to its default corner"))
 
     static let resetPositionButton = String(
-        localized: "settings.hudPosition.button", defaultValue: "Przywróć domyślną",
+        localized: "settings.hudPosition.button", defaultValue: "Restore default",
         comment: "Button: move the pill back to the top-right corner of the main screen")
 
     // MARK: General
 
     static let showMenuBarItem = Row(
         title: String(
-            localized: "settings.showMenuBarItem.title", defaultValue: "Ikona w pasku menu",
+            localized: "settings.showMenuBarItem.title", defaultValue: "Menu bar icon",
             comment: "Setting: the menu bar item"),
         description: String(
             localized: "settings.showMenuBarItem.description",
-            defaultValue: "Uchwyt do tych ustawień i do licznika sesji.",
+            defaultValue: "A handle for these settings and for the session counter.",
             comment: "Setting description: the menu bar item"))
 
     static let showMenuBarTime = Row(
         title: String(
-            localized: "settings.showMenuBarTime.title", defaultValue: "Czas w pasku menu",
+            localized: "settings.showMenuBarTime.title", defaultValue: "Time in the menu bar",
             comment: "Setting: the session counter beside the menu bar glyph"),
         description: String(
             localized: "settings.showMenuBarTime.description",
-            defaultValue: "Tylko minuty, nigdy sekundy: pasek menu to ten skrawek ekranu, do którego oko wraca najczęściej. Kliknięcie ikony podnosi pigułkę, która niesie obie liczby.",
+            defaultValue: "Minutes only, never seconds: the menu bar is the strip of screen the eye returns to most often. Clicking the icon raises the pill, which carries both numbers.",
             comment: "Setting description: the session counter beside the menu bar glyph"))
 
     static let launchAtLogin = Row(
         title: String(
-            localized: "settings.launchAtLogin.title", defaultValue: "Uruchamiaj przy logowaniu",
+            localized: "settings.launchAtLogin.title", defaultValue: "Launch at login",
             comment: "Setting: register Elapse as a login item"),
         description: String(
             localized: "settings.launchAtLogin.description",
-            defaultValue: "Elapse startuje razem z systemem i liczy od pierwszej minuty przy biurku.",
+            defaultValue: "Elapse starts with the system and counts from the first minute at the desk.",
             comment: "Setting description: register Elapse as a login item"))
 
     static let notInstalled = String(
         localized: "settings.launchAtLogin.notInstalled",
-        defaultValue: "Przenieś Elapse do /Applications i uruchom go stamtąd — make install.",
+        defaultValue: "Move Elapse to /Applications and run it from there — make install.",
         comment: "Warning: a login item can only be registered from an app inside /Applications")
 
     static let needsApproval = String(
         localized: "settings.launchAtLogin.needsApproval",
-        defaultValue: "Element logowania czeka na zgodę.",
+        defaultValue: "The login item is waiting for approval.",
         comment: "Note: macOS has the login item registered but disabled until the user approves it")
 
     static let openLoginItems = String(
         localized: "settings.launchAtLogin.openSystemSettings",
-        defaultValue: "Otwórz Ustawienia systemowe",
+        defaultValue: "Open System Settings",
         comment: "Button: reveal Elapse in System Settings > General > Login Items")
 
     // MARK: Exclusions
@@ -205,34 +205,34 @@ enum SettingsStrings {
     enum Exclusions {
         static let caption = String(
             localized: "settings.exclusions.caption",
-            defaultValue: "Dopóki któraś z tych aplikacji jest uruchomiona, Elapse nie liczy pracy i chowa pigułkę: licznik sesji staje od razu, a po progu „Zatrzymaj licznik po” zaczyna się przerwa. Żeby wrócić do liczenia, zamknij aplikację (⌘Q).",
+            defaultValue: "While one of these apps is running, Elapse does not count work and hides the pill: the session counter stops at once, and after the “Stop the counter after” threshold a break begins. To start counting again, quit the app (⌘Q).",
             comment: "Above the list of excluded apps: while one of them is running, no work is counted and the pill hides; the counter stops at once, a break begins after the pause threshold, quitting the app resumes counting")
         static let empty = String(
             localized: "settings.exclusions.empty",
-            defaultValue: "Żadna aplikacja nie jest wykluczona.",
+            defaultValue: "No apps are excluded.",
             comment: "The list of excluded apps is empty")
         static let add = String(
-            localized: "settings.exclusions.add", defaultValue: "Dodaj aplikację",
+            localized: "settings.exclusions.add", defaultValue: "Add app",
             comment: "Menu button: add an application to the excluded list")
         static let other = String(
-            localized: "settings.exclusions.other", defaultValue: "Inna…",
+            localized: "settings.exclusions.other", defaultValue: "Other…",
             comment: "Menu item under the running apps: pick any application from disk")
         static let remove = String(
-            localized: "settings.exclusions.remove", defaultValue: "Usuń",
+            localized: "settings.exclusions.remove", defaultValue: "Remove",
             comment: "Button: take an application off the excluded list")
     }
 
     // MARK: Controls
 
     static let presets = String(
-        localized: "settings.field.presets", defaultValue: "Typowe wartości",
+        localized: "settings.field.presets", defaultValue: "Common values",
         comment: "VoiceOver: the menu of suggested values beside a number field")
 
     static let increase = String(
-        localized: "settings.stepper.increase", defaultValue: "Zwiększ",
+        localized: "settings.stepper.increase", defaultValue: "Increase",
         comment: "VoiceOver: the up step of a number field")
 
     static let decrease = String(
-        localized: "settings.stepper.decrease", defaultValue: "Zmniejsz",
+        localized: "settings.stepper.decrease", defaultValue: "Decrease",
         comment: "VoiceOver: the down step of a number field")
 }

@@ -625,9 +625,9 @@ struct ActivityEngineTests {
     }
 
     /// The bug this behaviour was written for: the pill used to answer a moved
-    /// mouse with the word "PRZERWA", a footprint and eight seconds of a break
+    /// mouse with the word "BREAK", a footprint and eight seconds of a break
     /// that never happened — while the counter behind it was already running.
-    @Test("Coming back from a pause says PRACA again, not PRZERWA")
+    @Test("Coming back from a pause says WORK again, not BREAK")
     func returningFromAPauseGoesBackToWorkAtOnce() {
         let h = Harness()
         h.work(600)
@@ -783,7 +783,7 @@ struct ActivityEngineTests {
     }
 
     /// The trap in giving a break a first-frame anchor: read it directly and a
-    /// pause discovered late says PAUZA for one frame, acquires the anchor, and
+    /// pause discovered late says PAUSED for one frame, acquires the anchor, and
     /// in the next frame decides it was on screen all along — turning into the
     /// work pill in front of the user. `breakSeenLive` is asked once, at the
     /// return, while the answer is still true.
@@ -800,7 +800,7 @@ struct ActivityEngineTests {
     }
 
     /// Eight seconds, not the pause's four: the four exist because a pill coming
-    /// back to PRACA has nothing new to say. This one does — it is the only
+    /// back to WORK has nothing new to say. This one does — it is the only
     /// mention those four minutes will ever get.
     @Test("A pause nobody saw gets the full linger, counted from its first frame")
     func aPauseNobodySawGetsTheFullLinger() {

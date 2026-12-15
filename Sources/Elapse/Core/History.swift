@@ -102,7 +102,7 @@ enum SessionHistory {
 
     /// Below this a session is noise — a keypress on the way past the desk
     /// that the engine dutifully opened and closed — and counting it would
-    /// make `SESJE` a number nobody recognises.
+    /// make `SESSIONS` a number nobody recognises.
     static let minimumSession: TimeInterval = 60
 
     /// Whether two instants are one as far as the log can tell.

@@ -123,7 +123,7 @@ struct HUDRenderStateTests {
 
     // MARK: Identity
 
-    /// `PRACA` is one column that changes rank, not two columns swapping
+    /// `WORK` is one column that changes rank, not two columns swapping
     /// places. Matching on the label is what makes that true.
     @Test("A column's identity is its label")
     func identityIsTheColumnLabel() {
@@ -224,7 +224,7 @@ struct HUDRenderStateTests {
     /// two faint ones stacked on each other.
     @Test("Departures finish before arrivals begin")
     func departuresFinishBeforeArrivalsBegin() throws {
-        // Leaving a break: PRZERWA goes, and the tile goes with it.
+        // Leaving a break: BREAK goes, and the tile goes with it.
         let mid = HUDRenderState.interpolated(from: away, to: work, t: 0.55)
         #expect(column(mid, HUDStrings.restBreak)?.opacity == 0)
         #expect(mid.tile?.opacity == 0)
