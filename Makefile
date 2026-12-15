@@ -8,16 +8,23 @@ APP_DEBUG  := $(DD)/Build/Products/Debug/Elapse.app
 APP_REL    := $(DD)/Build/Products/Release/Elapse.app
 INSTALLED  := /Applications/Elapse.app
 
+# The version is the last `vX.Y.Z` tag, never a number kept in the repo. A
+# release passes its own (`make build VERSION=1.2.3`); a local build gets the
+# last one released, or 0.0.0 before the first tag. Both keys carry it, because
+# Sparkle compares CFBundleVersion.
+VERSION ?= $(or $(patsubst v%,%,$(shell git describe --tags --abbrev=0 --match 'v*' 2>/dev/null)),0.0.0)
+VERSION_FLAGS := MARKETING_VERSION=$(VERSION) CURRENT_PROJECT_VERSION=$(VERSION)
+
 .PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview settings-preview history-preview window-preview-tool clean
 
 gen:
 	xcodegen generate
 
 build: gen
-	$(XCODEBUILD) -scheme Elapse -configuration Release -derivedDataPath $(DD) build
+	$(XCODEBUILD) -scheme Elapse -configuration Release -derivedDataPath $(DD) $(VERSION_FLAGS) build
 
 debug: gen
-	$(XCODEBUILD) -scheme Elapse -configuration Debug -derivedDataPath $(DD) build
+	$(XCODEBUILD) -scheme Elapse -configuration Debug -derivedDataPath $(DD) $(VERSION_FLAGS) build
 
 test: gen
 	$(XCODEBUILD) -scheme Elapse -destination 'platform=macOS' -derivedDataPath $(DD) test

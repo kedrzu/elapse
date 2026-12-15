@@ -12,6 +12,7 @@ final class AppEnvironment {
     let engine: ActivityEngine
     let hud: HUDController
     let menuBar = MenuBarController()
+    let updater: AppUpdater
     private let assertion = ActivityAssertion()
     private var scheduler: TickScheduler!
     private var observer: SystemEventObserver!
@@ -72,6 +73,15 @@ final class AppEnvironment {
 
         hud = HUDController(settings: settings)
 
+        // The environment is never built under tests (`AppDelegate`), but the
+        // policy is asked anyway: it is the one place that says when an
+        // updater may run, and a test host is one of the answers.
+        updater = AppUpdater(start: UpdaterStartPolicy.shouldStart(
+                                 isRunningTests: AppDelegate.isRunningTests,
+                                 isDebugBuild: UpdaterStartPolicy.isDebugBuild,
+                                 isAccelerated: StorageLocation.isAccelerated),
+                             currentState: { [engine] in engine.snapshot.state })
+
         scheduler = TickScheduler(
             // A peeked pill is a pill on screen, and the engine does not know
             // that: its cadence is chosen for a *hidden* HUD and jumps in
@@ -111,6 +121,9 @@ final class AppEnvironment {
             // assertion is otherwise released — and a throttled timer would show
             // as a counter that visibly stutters rather than ticks.
             assertion.setHeld(snapshot.state == .active || snapshot.presentation.breakTicks)
+            // A waiting update installs in a real break, when there is no
+            // session left for the relaunch to interrupt.
+            updater.activityChanged(snapshot.state)
         }
 
         engine.onEvent = { [weak self] event in
