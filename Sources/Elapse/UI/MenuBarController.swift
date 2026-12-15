@@ -12,6 +12,14 @@ enum MenuBarStrings {
                                 comment: "Menu bar item: open the window on History")
     static let settings = String(localized: "menu.settings", defaultValue: "Settings…",
                                  comment: "Menu bar item: open the Settings window")
+    static let checkForUpdates = String(localized: "menu.checkForUpdates", defaultValue: "Check for Updates…",
+                                        comment: "Menu bar item: check for a new version of Elapse")
+    /// The same item once an update is waiting for a break: restart now instead.
+    static func restartToUpdate(_ version: String) -> String {
+        String(format: String(localized: "menu.restartToUpdate", defaultValue: "Restart to Update to %@",
+                              comment: "Menu bar item: a downloaded update is waiting; restart now to install it. %@ is the version, e.g. 0.5.0"),
+               version)
+    }
     static let resetSession = String(localized: "menu.resetSession", defaultValue: "Start the session over",
                                      comment: "Menu bar item: zero the running session counter")
     static let quit = String(localized: "menu.quit", defaultValue: "Quit Elapse",
@@ -75,6 +83,8 @@ final class MenuBarController: NSObject {
     /// Built once and lent to the item only for the length of a right click;
     /// an item that owns a menu opens it on every click, left ones included.
     private lazy var menu = buildMenu()
+    /// Kept so its title can change between openings.
+    private let updateItem = NSMenuItem()
 
     /// A left click: the window, or away with it if it is already in front.
     var onRequestOpenWindow: (() -> Void)?
@@ -82,6 +92,12 @@ final class MenuBarController: NSObject {
     var onRequestSettings: (() -> Void)?
     var onRequestResetSession: (() -> Void)?
     var onRequestQuit: (() -> Void)?
+    /// The update item's title as of now, or `nil` for no item at all — a build
+    /// whose updater never starts. A title and a closure rather than the
+    /// updater's status: the menu has no business knowing what an update is,
+    /// and `make menubar-preview` compiles this file without any of that.
+    var updateItemTitle: (() -> String?)?
+    var onRequestUpdate: (() -> Void)?
     /// Asked for a fresh reading just before the menu opens.
     var onWillOpenMenu: (() -> Void)?
     /// The menu popped up, and then went away.
@@ -197,6 +213,10 @@ final class MenuBarController: NSObject {
             .target = self
         menu.addItem(withTitle: MenuBarStrings.settings, action: #selector(settings), keyEquivalent: ",")
             .target = self
+        updateItem.action = #selector(update)
+        updateItem.target = self
+        updateItem.isHidden = true
+        menu.addItem(updateItem)
         menu.addItem(withTitle: MenuBarStrings.resetSession, action: #selector(resetSession), keyEquivalent: "")
             .target = self
         menu.addItem(.separator())
@@ -229,6 +249,7 @@ final class MenuBarController: NSObject {
     @objc private func history() { onRequestHistory?() }
     @objc private func settings() { onRequestSettings?() }
     @objc private func resetSession() { onRequestResetSession?() }
+    @objc private func update() { onRequestUpdate?() }
     @objc private func quit() { onRequestQuit?() }
 
     /// A template image, drawn rather than loaded: the menu bar wants a
@@ -326,6 +347,15 @@ extension MenuBarController: NSMenuDelegate {
     /// runs before the menu is displayed rather than after tracking has begun.
     func menuNeedsUpdate(_ menu: NSMenu) {
         onWillOpenMenu?()
+        // Asked at every opening: an update can arrive while the menu is
+        // closed, and an item that read "Check for Updates…" once must not
+        // keep saying so over a waiting one.
+        if let title = updateItemTitle?() {
+            updateItem.title = title
+            updateItem.isHidden = false
+        } else {
+            updateItem.isHidden = true
+        }
     }
 
     func menuWillOpen(_ menu: NSMenu) { onMenuOpenChanged?(true) }

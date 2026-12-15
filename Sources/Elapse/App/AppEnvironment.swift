@@ -13,6 +13,9 @@ final class AppEnvironment {
     let hud: HUDController
     let menuBar = MenuBarController()
     let updater: AppUpdater
+    /// What Settings shows of the updater. Built here, outlives the window,
+    /// so a status that changed while it was closed is already there on opening.
+    let updates: UpdatesModel
     private let assertion = ActivityAssertion()
     private var scheduler: TickScheduler!
     private var observer: SystemEventObserver!
@@ -81,6 +84,11 @@ final class AppEnvironment {
                                  isDebugBuild: UpdaterStartPolicy.isDebugBuild,
                                  isAccelerated: StorageLocation.isAccelerated),
                              currentState: { [engine] in engine.snapshot.state })
+        updates = UpdatesModel(status: updater.status,
+                               version: UpdatesModel.bundleVersion,
+                               isEnabled: updater.isEnabled,
+                               checkForUpdates: { [updater] in updater.checkForUpdates() },
+                               installNow: { [updater] in updater.installNow() })
 
         scheduler = TickScheduler(
             // A peeked pill is a pill on screen, and the engine does not know
@@ -155,6 +163,21 @@ final class AppEnvironment {
         menuBar.onRequestResetSession = { [weak self] in self?.engine.resetSession() }
         menuBar.onRequestQuit = { NSApp.terminate(nil) }
         menuBar.onWillOpenMenu = { [weak self] in self?.refreshMenuBar() }
+        // The menu learns a title and an action, never the status: the same
+        // item checks, or restarts into an update that is already waiting.
+        menuBar.updateItemTitle = { [updater] in
+            guard updater.isEnabled else { return nil }
+            if case .ready(let version) = updater.status { return MenuBarStrings.restartToUpdate(version) }
+            return MenuBarStrings.checkForUpdates
+        }
+        menuBar.onRequestUpdate = { [updater] in
+            if case .ready = updater.status {
+                updater.installNow()
+            } else {
+                updater.checkForUpdates()
+            }
+        }
+        updater.onStatusChange = { [updates] status in updates.status = status }
         menuBar.onMenuOpenChanged = { [weak self] open in
             self?.hud.setPeek(.menu, held: open)
         }
@@ -249,7 +272,8 @@ final class AppEnvironment {
     /// Opens the window on `tab`, or on the page it showed last.
     func showWindow(_ tab: WindowTab? = nil) {
         if window == nil {
-            let controller = AppWindowController(settings: settings, history: makeHistory())
+            let controller = AppWindowController(settings: settings, history: makeHistory(),
+                                                 updates: updates)
             controller.onSettingsChanged = { [weak self] in self?.settingsChanged() }
             controller.onResetPosition = { [weak self] in self?.hud.resetPosition() }
             controller.onSettingsVisibilityChanged = { [weak self] visible in

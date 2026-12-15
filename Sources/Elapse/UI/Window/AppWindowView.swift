@@ -39,6 +39,7 @@ struct AppWindowView: View {
     let model: AppWindowModel
     let history: HistoryModel
     let settings: Settings
+    let updates: UpdatesModel
     var onSettingsChanged: () -> Void
     var onResetPosition: () -> Void
 
@@ -65,6 +66,7 @@ struct AppWindowView: View {
                     case .settings:
                         SettingsView(settings: settings,
                                      window: model,
+                                     updates: updates,
                                      twoColumns: twoColumns,
                                      onChange: onSettingsChanged,
                                      onResetPosition: onResetPosition)
