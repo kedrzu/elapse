@@ -236,25 +236,32 @@ jobs:
           echo "GIT_SSH_COMMAND=$ssh_command" >>"$GITHUB_ENV"
           GIT_SSH_COMMAND="$ssh_command" git clone --depth 1 git@github.com:kedrzu/homebrew-tap.git homebrew-tap
 
+      # `brew audit` reads a cask through an installed tap, so the commit is made first and the clone
+      # tapped from its own path; nothing reaches kedrzu/homebrew-tap until the push below. `--online`
+      # also fetches the zip from the release `publish` just made.
       - name: Check the cask in the tap
         working-directory: homebrew-tap
         run: |
           mkdir -p Casks
           cp ../release/elapse.rb Casks/elapse.rb
           brew style Casks/elapse.rb
-
-      - name: Push the cask
-        working-directory: homebrew-tap
-        run: |
           git add Casks/elapse.rb
           if git diff --cached --quiet; then
             echo "The tap already has elapse $VERSION"
-            exit 0
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "elapse $VERSION"
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "elapse $VERSION"
-          git push origin HEAD
+          brew tap kedrzu/tap "$PWD"
+          # Homebrew 7 refuses to load a cask from a tap nobody trusted; older versions have no
+          # `trust` and load it anyway.
+          if brew commands --quiet | grep -qx trust; then brew trust --tap kedrzu/tap; fi
+          brew audit --cask --online --strict kedrzu/tap/elapse
+
+      - name: Push the cask
+        working-directory: homebrew-tap
+        run: git push origin HEAD
 
       - name: Remove the deploy key
         if: always()
@@ -268,8 +275,12 @@ jobs:
     env:
       VERSION: ${{ needs.plan.outputs.version }}
     steps:
+      # What README tells a user to run: tap, trust (Homebrew 7 refuses untrusted taps), install.
       - name: Install from kedrzu/tap
-        run: brew install --cask kedrzu/tap/elapse
+        run: |
+          brew tap kedrzu/tap
+          if brew commands --quiet | grep -qx trust; then brew trust --cask kedrzu/tap/elapse; fi
+          brew install --cask kedrzu/tap/elapse
 
       - name: Check the installed app
         run: |

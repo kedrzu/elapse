@@ -273,6 +273,8 @@ work that did not happen here either.
 ## Install
 
 ```sh
+brew tap kedrzu/tap
+brew trust --cask kedrzu/tap/elapse   # Homebrew 7 loads casks from other taps only once trusted
 brew install --cask kedrzu/tap/elapse
 ```
 

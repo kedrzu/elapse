@@ -59,7 +59,8 @@ Repository secrets, set from Bitwarden with `bun secrets push-github`. Which one
 1. The run is green, including `tap` and `brew-verify`.
 2. `gh release view v0.1.0` lists `Elapse-0.1.0.zip` and `appcast.xml`.
 3. `kedrzu/homebrew-tap` has an `elapse 0.1.0` commit.
-4. On the owner's Mac, `brew install --cask --force kedrzu/tap/elapse` replaces the local `make install` build.
+4. On the owner's Mac, `brew trust --cask kedrzu/tap/elapse`, then `brew install --cask --force kedrzu/tap/elapse`
+   replaces the local `make install` build.
    Settings shows 0.1.0.
 
 **v0.1.1** (a small `fix:`), the first real update, on the owner's Mac:
