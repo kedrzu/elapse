@@ -1,0 +1,13 @@
+{
+    "name": "@elapse/cli",
+    "private": true,
+    "description": "The elapse CLI (`bun elapse …`): the pen commands for design.pen",
+    "bin": {
+        "elapse": "src/cli.ts"
+    },
+    "type": "module",
+    "dependencies": {
+        "@nzyme/cli-core": "workspace:*",
+        "@nzyme/pen": "workspace:*"
+    }
+}
