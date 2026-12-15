@@ -26,21 +26,31 @@ struct DayBoundary: Sendable {
     /// adding four *absolute* hours to midnight lands at 05:00, not 04:00.
     func startOfLogicalDay(containing date: Date) -> Date {
         let cal = calendar
-        let shifted = date.addingTimeInterval(-Double(dayStartHour) * 3600)
-        var parts = cal.dateComponents([.year, .month, .day], from: shifted)
+        var parts = logicalDate(of: date)
         parts.hour = dayStartHour
         parts.minute = 0
         parts.second = 0
-        return cal.date(from: parts) ?? cal.startOfDay(for: shifted)
+        return cal.date(from: parts) ?? cal.startOfDay(for: date)
     }
 
     /// A sortable `yyyy-MM-dd` key. Stored as a string rather than a `Date` so a
     /// timezone change cannot silently move a stored boundary.
     func dayKey(for date: Date) -> String {
-        let cal = calendar
-        let shifted = date.addingTimeInterval(-Double(dayStartHour) * 3600)
-        let parts = cal.dateComponents([.year, .month, .day], from: shifted)
+        let parts = logicalDate(of: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// The calendar date whose logical day contains `date`: its own local date,
+    /// or the one before while the local clock still reads earlier than
+    /// `dayStartHour`. Read off the local clock rather than by stepping back
+    /// `dayStartHour` absolute hours, which on a DST night lands in the wrong
+    /// date for one hour (04:00–04:59 in spring, 03:00–03:59 in autumn).
+    private func logicalDate(of date: Date) -> DateComponents {
+        let cal = calendar
+        let day = cal.component(.hour, from: date) < dayStartHour
+            ? cal.date(byAdding: .day, value: -1, to: date) ?? date
+            : date
+        return cal.dateComponents([.year, .month, .day], from: day)
     }
 
     /// Whether `new` is a *later* day than `stored`.

@@ -11,6 +11,7 @@ struct ExcludedAppTests {
 
     private let excluded = "com.example.Player"
     private let work = "com.example.Editor"
+    private let scratch = ScratchDefaults()
 
     private func harness() -> Harness {
         let h = Harness()
@@ -159,10 +160,7 @@ struct ExcludedAppTests {
 
     @Test("The list survives a round trip through the defaults")
     func settingsRoundTrip() {
-        let suite = "dev.kedrzu.Elapse.tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
-
+        let defaults = scratch.defaults
         let settings = Settings(defaults: defaults)
         #expect(settings.excludedApps.isEmpty)
 

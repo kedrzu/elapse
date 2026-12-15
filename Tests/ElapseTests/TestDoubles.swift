@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 @testable import Elapse
 
 /// A monotonic clock that only moves when a test says so.
@@ -135,4 +136,51 @@ struct Harness {
     var counters: Counters { engine.currentCounters }
     var snapshot: EngineSnapshot { engine.snapshot }
     var presentation: HUDPresentation { engine.snapshot.presentation }
+}
+
+/// A `gh` that answers from a script and remembers what it was asked.
+final class FakeGitHubCLI: GitHubCLI {
+    private let respond: @Sendable ([String]) async -> GitHubCLIOutcome
+    private let calls = Mutex<[[String]]>([])
+
+    /// The same answer to everything.
+    init(_ outcome: GitHubCLIOutcome) { respond = { _ in outcome } }
+
+    /// An answer chosen by the arguments.
+    init(respond: @escaping @Sendable ([String]) async -> GitHubCLIOutcome) { self.respond = respond }
+
+    var receivedArguments: [[String]] { calls.withLock { $0 } }
+
+    func run(arguments: [String]) async -> GitHubCLIOutcome {
+        calls.withLock { $0.append(arguments) }
+        return await respond(arguments)
+    }
+}
+
+/// A preferences domain of its own for one test, gone again when the test is.
+///
+/// Never `StorageLocation.defaults`: the tests run inside the real app bundle,
+/// and the real domain is the running instance's own preferences. Tests run in
+/// parallel, so every instance gets a directory of its own.
+///
+/// The suite is a plist path in a temporary directory, not a name: a named suite
+/// lives in `~/Library/Preferences`, and there no cleanup holds — cfprefsd keeps
+/// the domain cached and writes a deleted plist back a few seconds later (`{}`
+/// after `removePersistentDomain`, which on its own leaves `{}` behind anyway).
+/// Outside that directory cfprefsd does not restore it.
+///
+/// Hold it for the whole test — as a stored property of the suite (Swift
+/// Testing builds a fresh suite value per test) or of a rig the test keeps —
+/// never as a local dropped inside a helper that returns the defaults.
+final class ScratchDefaults {
+    private let directory = FileManager.default.temporaryDirectory
+        .appendingPathComponent("ElapseTests-defaults-\(UUID().uuidString)", isDirectory: true)
+    let defaults: UserDefaults
+
+    init() {
+        try! FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defaults = UserDefaults(suiteName: directory.appendingPathComponent("defaults").path)!
+    }
+
+    deinit { try? FileManager.default.removeItem(at: directory) }
 }

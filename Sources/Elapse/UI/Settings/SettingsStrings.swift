@@ -49,6 +49,10 @@ enum SettingsStrings {
         static let exclusions = String(
             localized: "settings.section.exclusions", defaultValue: "WYKLUCZENIA",
             comment: "Settings section: applications whose running counts as a break, not as work")
+        /// A name rather than a noun, so the same word in every language.
+        static let github = String(
+            localized: "settings.section.github", defaultValue: "GITHUB",
+            comment: "Settings section: the day's output read from GitHub. GitHub is a product name")
     }
 
     /// Under the preview. The real pill is peeking too while this page is up,
@@ -220,6 +224,92 @@ enum SettingsStrings {
         static let remove = String(
             localized: "settings.exclusions.remove", defaultValue: "Usuń",
             comment: "Button: take an application off the excluded list")
+    }
+
+    // MARK: GitHub
+
+    /// `gh` and `gh auth login` are a program and a command, never translated.
+    enum GitHub {
+        static let enabled = Row(
+            title: String(
+                localized: "settings.github.enabled.title", defaultValue: "Dorobek dnia z GitHuba",
+                comment: "Setting: show what the day produced on GitHub — work started and work landed"),
+            description: String(
+                localized: "settings.github.enabled.description",
+                defaultValue: "Obok pigułki: ile rzeczy dziś zacząłeś i ile wylądowało na main. Korzysta z zalogowanego programu gh.",
+                comment: "Setting description: beside the pill, how many things were started today and how many landed on main; uses the logged-in gh command-line tool. Keep 'main' and 'gh' as they are"))
+
+        static let showLines = Row(
+            title: String(
+                localized: "settings.github.showLines.title", defaultValue: "Linie kodu",
+                comment: "Setting: also show lines of code"),
+            description: String(
+                localized: "settings.github.showLines.description",
+                defaultValue: "Dodane i usunięte linie w tym, co wylądowało.",
+                comment: "Setting description: lines added and removed in the work that landed on main"))
+
+        static let checking = String(
+            localized: "settings.github.checking", defaultValue: "Sprawdzam gh…",
+            comment: "Note: checking whether the gh command-line tool is installed and logged in")
+
+        static let notInstalled = String(
+            localized: "settings.github.notInstalled", defaultValue: "Nie znaleziono programu gh.",
+            comment: "Warning: the gh command-line tool is not installed")
+
+        static let howToInstall = String(
+            localized: "settings.github.howToInstall", defaultValue: "Jak zainstalować",
+            comment: "Button: open the gh install page in the browser")
+
+        static let notLoggedIn = String(
+            localized: "settings.github.notLoggedIn",
+            defaultValue: "gh nie jest zalogowany. Uruchom w Terminalu: gh auth login",
+            comment: "Warning: gh is installed but not logged in; run the command 'gh auth login' in Terminal. Keep the command as it is")
+
+        static let checkAgain = String(
+            localized: "settings.github.checkAgain", defaultValue: "Sprawdź ponownie",
+            comment: "Button: check the gh command-line tool again")
+
+        /// `%@` is the GitHub login, e.g. kedrzu.
+        static func connected(as login: String) -> String {
+            String(format: String(
+                localized: "settings.github.connected", defaultValue: "Połączono jako %@.",
+                comment: "Note: gh is logged in. %@ is the GitHub username"),
+                login)
+        }
+
+        /// `%@` is what gh said, untranslated — its own first line of stderr,
+        /// or an English sentence from `GitHubCLIStatus`.
+        static func failed(_ message: String) -> String {
+            String(format: String(
+                localized: "settings.github.failed", defaultValue: "gh zgłosił błąd: %@",
+                comment: "Error: running gh failed. %@ is gh's own message, in English"),
+                message)
+        }
+
+        /// A list inside the GitHub card, so unlike `Exclusions` it needs its
+        /// own heading: the card's title does not say what the rows are.
+        enum Excluded {
+            static let title = String(
+                localized: "settings.github.excluded.title", defaultValue: "Wykluczone repozytoria",
+                comment: "Heading of the list of GitHub repositories that do not count towards the day's output")
+            static let caption = String(
+                localized: "settings.github.excluded.caption",
+                defaultValue: "Repozytoria, które nie liczą się do dorobku dnia — np. automatyczne kopie zapasowe.",
+                comment: "Above the list of excluded GitHub repositories: their commits and pull requests do not count towards the day's output; e.g. a repository that backs itself up automatically")
+            static let empty = String(
+                localized: "settings.github.excluded.empty",
+                defaultValue: "Żadne repozytorium nie jest wykluczone.",
+                comment: "The list of excluded GitHub repositories is empty")
+            static let add = String(
+                localized: "settings.github.excluded.add", defaultValue: "Wyklucz repozytorium",
+                comment: "Menu button: pick a GitHub repository to exclude from the day's output")
+            static let none = String(
+                localized: "settings.github.excluded.none", defaultValue: "Na razie brak repozytoriów",
+                comment: "Disabled menu item: Elapse has not seen any GitHub repository yet, so there is nothing to exclude")
+            static let remove = String(
+                localized: "settings.github.excluded.remove", defaultValue: "Usuń",
+                comment: "Button: take a GitHub repository off the excluded list")
+        }
     }
 
     // MARK: Controls

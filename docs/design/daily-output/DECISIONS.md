@@ -11,13 +11,16 @@ metrics, but … the feeling that this time … is productive").
 Metrics in scope: PRs opened today, PRs merged today, API-equivalent USD cost of Claude Code and
 Codex today. Source: user, 2026-10-06.
 
-Rejected: lines of code — user judged it a poor indicator. The `design.pen` mockups (frame
+Rejected 2026-10-06, **reopened 2026-10-12 by [D18](#d18)**: lines of code — user judged it a
+poor indicator. The `design.pen` mockups (frame
 `c79xO`, all directions A–E) still show `+1 284 / −312`; they predate this decision.
 Deferred: Linear tasks opened/closed — named by the user as a future direction, out of this design.
 
 Open: "PRs merged" — my PRs merged by anyone, or PRs I merged? Not yet asked.
 
 ## D3
+
+**Under question since 2026-10-12 — see [D19](#d19)**: commits can't be counted from GitHub.
 
 GitHub is the only source for anything git-related. Source: user, 2026-10-06.
 
@@ -40,8 +43,10 @@ total is dominated by cache reads and means little.
 Each metric is shown as a percentage of the user's 14-day norm (median of the last 14 days), as in
 `design.pen` directions D and E. Source: mockups + user ("100% mojej 14-dniowej normy").
 
-The 14 days are the last 14 days *on which the user worked*, per Elapse's own event log (same
-≥ 60 s rule as History's month summary), excluding today. Source: user, 2026-10-06, accepting my
+The 14 days are the last 14 days *on which the user worked*, per Elapse's own event log, excluding
+today. **Amended 2026-10-12 by [D27](#d27) b:** a day counts as worked when its total work reached
+the HUD threshold (45 min default) — not History's ≥ 60 s rule, which let 2-minute weekend checks
+drag the median to 0. Source: user, 2026-10-06, accepting my
 proposal ("norma - 14 dni" in answer to that question).
 
 Rejected: 14 calendar days — after a week off, 9 zero days make the median 0 and any PR "∞%";
@@ -101,6 +106,9 @@ Proposed, not confirmed: "merged" means *my PRs merged by anyone* — GitHub sea
 `merged-by` qualifier, so "PRs I merged" is not a search query.
 
 ## D10
+
+**Superseded 2026-10-12 by [D26](#d26)**: the user wants raw observations logged,
+from which totals are derived.
 
 Proposed, not confirmed (2026-10-06): Elapse stores its own per-day totals for every metric and
 computes the norm from them, rather than rescanning sources. Reasons: Claude Code deletes
@@ -187,6 +195,260 @@ When any of the day's agent usage could not be priced (model in neither the fetc
 bundled price list) or could not be read (an assistant entry with no usage Elapse understands),
 the dollar figure is shown as incomplete — e.g. `$38+` — never as if complete. Source: user,
 2026-10-06, accepting my proposal. Mirrors ccusage's `unpricedModels`.
+
+## D17
+
+Scope narrowed (2026-10-12, user): build only the git/GitHub output for now. Agent cost
+(Claude Code, Codex) is deferred, not rejected — [D4](#d4), [D8](#d8), [D11](#d11), [D16](#d16)
+stay as the design for it when it returns.
+
+## D18
+
+Metrics in the git output, per the user's chosen direction (`design.pen` frames `sR8CV` "Wariant
+G6" and `k1ZCd` "Wariant G7", 2026-10-12): **commits today**, **PRs opened today**, **PRs merged
+today**, each with % of norm; plus **lines of code** (`+added / −deleted`, with its own %) as a
+user-selectable option — G6 is without lines, G7 with. Source: user, 2026-10-12. Commits are new
+to this design; lines reopen their rejection in [D2](#d2).
+
+The mockups: a separate glass capsule next to the unchanged time pill; inside, a grid of squares
+(one per event, coloured by kind: commit / PR opened / merge; outlined empty squares for what is
+still missing to the norm; a highlighted square per event above the norm), a legend with count and
+%, and in G7 a `CODE` column with lines. Caption counts "19 events, 1 above the norm".
+
+## D19
+
+**Resolved 2026-10-12: commits are dropped as a metric** (user: agents produce many commits, the
+count is "straszny szum", disproportionate to what actually happens, a technical parameter rather
+than progress). The source question below is therefore moot; [D3](#d3) (GitHub only) stands.
+Supersedes the commits part of [D18](#d18).
+
+Raised 2026-10-12: where commits (and commit-based lines) come from. GitHub cannot count
+them usefully — evidence below. Options put to the user: commits and lines from local git, PRs
+from GitHub (my recommendation); or drop commits and take lines from the PRs on GitHub.
+
+> **Checked 2026-10-12, live on the user's account, at ~midday:** local git across `~/Dev/*`
+> (`git log --all --since=04:00 --author=…`) — **105** commits today, of which 103 already pushed,
+> on feature branches; 0 on `origin/main` in `sigma`/`nzyme`. GitHub: commit search
+> (`search/commits?q=author:kedrzu committer-date:>=…`) — **4**; `contributionsCollection
+> .totalCommitContributions` — **2** (plus `restrictedContributionsCount` 19). Both only see the
+> default branch. Same moment: 18 PRs opened, 4 merged (search).
+
+> **Checked 2026-10-12:** Events API is unusable as a fallback. `PushEvent` payload now lists only
+> `repository_id`, `push_id`, `ref`, `head`, `before` — no commit list or count
+> ([event types](https://docs.github.com/en/rest/using-the-rest-api/github-event-types)); confirmed
+> live (keys `before, head, push_id, ref, repository_id`). "The timeline will include up to 300
+> events", "Only events created within the past 30 days", "event latency can be anywhere from 30s
+> to 6h" ([events](https://docs.github.com/en/rest/activity/events)). The user had 86 events by
+> midday (46 of them review comments), so 300 is ~3 days.
+
+> **Checked 2026-10-12, local repos:** GitHub's squash merges are recognisable — committer
+> `GitHub <noreply@github.com>`, one parent — on every recent `origin/main` commit in `sigma`,
+> `nzyme`, `skills`. Skipping commits with that committer removes the squash duplicate that made me
+> reject local git in [D3](#d3). The user commits under two emails (`kedrzu@healed.care`,
+> `kedrzu@gmail.com`); `github-actions[bot]` also authors commits on main.
+
+## D20
+
+**Rejected 2026-10-12 by the user** — superseded by [D22](#d22). User: parsing branch names by a
+convention that happens to hold in one repository is not acceptable.
+
+Proposed 2026-10-12: the counted thing is not a PR but a **work item** — PRs
+grouped by the issue key in their branch name or title (`[A-Z]+-\d+`, e.g. `HLD-605`); a PR with no
+key is a work item on its own. Reason: PRs show the same inflation as commits one level up,
+because the user's tooling opens stacked PRs.
+
+> **Checked 2026-10-12, live:** 18 PRs opened today by midday = 9 work items by the key rule:
+> `HLD-606` is 5 PRs (`healed#472` on `main` + `#480`, `#482`, `#483`, `#484` stacked on its
+> `--s2…--s4` branches), `HLD-605` is 6 PRs (`#471` + `#474`, `#476`–`#479`), plus `skills#19`–`#22`,
+> `nzyme#214`, `#215`, `neolithic#3` with no key. GraphQL search nodes carry `baseRefName`,
+> `headRefName`, `title`, `additions`, `deletions`, `changedFiles`.
+
+Rejected: grouping by stack — a PR whose base branch is another PR's head belongs to it. Breaks
+on the first merge: "GitHub automatically updates any such pull requests, changing their base
+branch to the merged pull request's base branch"
+([merging a PR](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/merging-a-pull-request),
+checked 2026-10-12) — once `#472` merges and its branch is deleted, `#480` sits on `main` and
+would look like a separate item.
+
+Note: an issue key is what a future Linear integration would count as a task, so the unit
+survives that extension.
+
+## D21
+
+Accuracy principle: the output is a best-effort picture of today's progress, for motivation — not
+an exact record for accounting. Numbers may be approximate and need not stay consistent over time
+(a past day may read slightly differently later). Source: user, 2026-10-12. Use this to settle
+edge cases: prefer the simpler rule that is usually right over a precise rule that needs special
+cases.
+
+## D22
+
+PRs are shown twice: as the **total number of PRs** and as the **number of stacks** (distinct
+pieces of work). Source: user, 2026-10-12 ("both … how many pull requests there were in total, and
+… how many stacks there were … best effort").
+
+Stack rule, proposed by me 2026-10-12 — no branch-name parsing: a PR whose base is the repo's
+default branch starts its own stack; a PR whose base is any other branch belongs to the stack of
+whatever sits on that branch (followed through the PRs fetched; if the branch has no known PR, the
+branch itself identifies the stack). Where GitHub has retargeted a PR's base after a merge, its
+previous base is recovered from the PR's `BaseRefChangedEvent`. Resolved by [D24](#d24): the % sits on
+stacks; merged PRs/stacks are no longer shown.
+
+> **Checked 2026-10-12, live:** today's 18 opened PRs → 9 stacks by this rule (same grouping as
+> listed under [D20](#d20)). In `healedcare/healed`, of 56 PRs merged 2026-09-28..10-11, stacks
+> were mostly merged in one go with upper PRs merged into their parent branch, so the base chain
+> survives the merge (e.g. `#380` → `main` with `#394`, `#396`, `#397`, `#398` into the stack's
+> branches, all at 10-05 17:12). One retargeted case found (`#417`, now on `main`, head `…--s3`);
+> `timelineItems(itemTypes: [BASE_REF_CHANGED_EVENT]) { previousRefName currentRefName }` returned
+> its earlier base. Query cost 1 point.
+
+## D23
+
+Raised by the user 2026-10-12: count commits on the default branches of the user's repositories.
+Feasible from GitHub (commit search covers exactly the default branch), so it does not reopen
+[D3](#d3) or [D19](#d19). Resolved by [D24](#d24).
+
+> **Checked 2026-10-12, live:** REST `search/commits?q=author:kedrzu committer-date:2026-09-28..2026-10-11`
+> → `total_count` 146 across healedcare/healed (private org repo included), nzyme, skills,
+> obisidian, elapse, umbra, cook-app, githq, 12-krokow, neolithic. GraphQL `search` has no commit
+> type, so this is one REST call per count (search limit: 30 requests/min).
+
+> **Checked 2026-10-12, live + local:** in a squash-merge workflow, commits on `main` ≈ work that
+> landed. `healedcare/healed`: 47 commits by the user on `origin/main` (local git) vs 45 PRs merged
+> into `main` (search), same two weeks. Stacked PRs merge into their parent branch and only the
+> root lands on `main`, so a stack becomes one commit there.
+
+> **Checked 2026-10-12:** two kinds of repo behave differently. `kedrzu/elapse` is committed
+> straight to `main` (7 commits, 0 PRs in the period) — PR metrics miss it entirely, commit
+> counts see it. `kedrzu/obisidian` has 26 commits in the period, all "vault backup: <timestamp>"
+> (an Obsidian auto-backup authored as the user) — pure noise.
+
+## D24
+
+The GitHub output shows, accepted by the user 2026-10-12 ("Ok" to my proposed layout):
+
+- **Opened today** — PRs and stacks ([D22](#d22)), e.g. "18 PR · 9 stacks"; % of norm on
+  stacks only (PR count rises with how finely an agent slices the work — the commit noise again).
+- **Landed today** — the user's commits on the default branches of their repositories
+  ([D23](#d23)), with % of norm. Replaces "merged PRs/stacks": in squash-merge repos it is the
+  same fact seen from the branch, and it also sees repos committed straight to `main`.
+- **Lines of code** (user option, off/on — G6 vs G7) — `+added / −deleted` of those landed commits.
+- **Excluded repositories** — a list in Settings; their commits and PRs don't count (case:
+  `kedrzu/obisidian` auto-backups). Filtering by commit message rejected — same convention-guessing
+  the user rejected in [D20](#d20).
+
+> **Checked 2026-10-12, live, the user's last 10 weekdays (4:00–4:00 local, obisidian excluded;
+> stacks approximated as PRs based on `main`/`master`):**
+> landed 13, 3, 0, 2, 4, 35, 22, 8, 6, 25 → median 7; PRs opened 13, 2, 0, 2, 8, 29, 23, 4, 8, 17;
+> stacks 13, 1, 0, 2, 7, 27, 15, 4, 7, 13 → median 7. Range is wide (0–35), so % of norm will
+> routinely read from 0% to 500%.
+
+Rejected: showing merged PRs and merged stacks as their own numbers — duplicates "landed".
+Accepted limitation (per [D21](#d21)): a repo merged with plain merge commits brings every agent
+commit onto `main` and inflates "landed"; remedy is excluding it.
+
+## D25
+
+Visual direction for the GitHub capsule: `design.pen` frame `jfdpL` ("Round 7 · the day's output ·
+squares first"), accepted by the user 2026-10-12 as the way to go. One square per thing from
+today, two kinds: purple = landed on main ("done"), green = stack opened today ("started");
+outlined squares in the kind's colour = the way to the norm; squares above the norm in a lighter
+shade; legend = number, icon, % of norm, no words; PRs as a grey scale next to stacks
+("9 stacks in 18 PRs"); lines of code optional as two numbers on the right; data age shown as
+"3 h" when GitHub is unreachable. Two grid variants were drawn (A: a band per kind; B: one 4 × n
+grid). **Variant A chosen by the user, 2026-10-13**: each kind has its own band of two rows, level
+with its number in the legend; squares fill column by column (top, bottom, next column), filled
+first, then outlined up to the norm; the capsule grows to the right as columns are added (35 landed
+= 18 columns). At zero the legend shows the number without a %. When data is stale the squares and
+numbers go grey and a crossed-out cloud with the age ("3 h") closes the capsule.
+
+Review 2026-10-12: I raised that the capsule grows wider as squares are added, as a clash with the
+HUD's fixed-width rule. **Withdrawn** — user: the pill already changes width (minutes → `1:04:37`
+after an hour), and its placement already re-anchors to the screen edge; the fixed-slot rule only
+stops jitter while digits roll within one shape. Growing by squares is the same case. Not shown in the mockup: break state, peek, no-norm, just
+switched on, new day at 4:00.
+
+## D26
+
+Proposed 2026-10-12 after the user's request ("record … all the information possible …
+so that … it can be reconstructed from history"): Elapse keeps a **log of what it observes on GitHub**,
+from which every displayed number is derived — not the numbers themselves. Requested so that a
+later change of what is shown (e.g. "how many things did I push forward today", which the user
+may never display) can be recomputed from history.
+
+Shape (proposed): a separate per-day JSONL next to the session log, written only when something
+changed since the last poll —
+- *PR observed*: repo, number, state, base and head branch, head SHA, commit count, additions,
+  deletions, created/merged/closed time;
+- *commit landed*: repo, SHA, time on the default branch, additions, deletions.
+A change of a PR's head SHA between two polls is what "this PR moved today" means — not GitHub's
+commit dates, which a rebase rewrites.
+
+Why log rather than re-ask GitHub later: GitHub keeps PRs and main-branch history, but overwrites
+how they got there — a force-push drops earlier commits from a PR's commit list, a rebase gives
+commits new dates, a merge retargets bases. "Which PRs were pushed to on 12 October" cannot be
+reliably rebuilt afterwards; observed on the day, it can.
+
+Settled 2026-10-12 (user): **identifiers only** — no titles. Not for privacy (keeping one's own
+data locally is fine, plain text is fine) but because a title can change and nothing derived
+from it is needed. Kept: repository, PR number, commit SHAs, and branch names only because the stack
+rule needs them ([D22](#d22)); identifiers are also what deduplicates repeated fetches of the same
+PR. Proposed by me, same day, following that reasoning: identify repositories by GitHub's numeric
+id alongside the name, because repositories get renamed and transferred.
+
+## D27
+
+Failure sweep, 2026-10-12 — blind subagent given the model without rationale, 15 cases.
+
+Resolved by three rules, made explicit here as part of [D26](#d26) (proposed by me, follow from
+"numbers are derived from the log"):
+1. Every logged fact is attributed to the day of **GitHub's timestamp** (created / merged /
+   committed on the default branch), via the existing `DayBoundary.dayKey` (4:00, DST-aware) — not
+   to when Elapse saw it. Covers: index lag, overnight work seen in the morning, a poll straddling
+   04:00, DST.
+2. Log entries are **idempotent by identifier** — a PR by repo id + number, a landed commit by SHA
+   (SHA alone, so a fork carrying the same commit counts once). Covers: restart mid-poll, backfill
+   racing the live poll, the same commit found by two routes.
+3. Numbers are derived **at display time with the current settings** (exclusions included), over
+   today and all 14 norm days alike. Covers: excluding a repo mid-day leaves today and the norm
+   consistent.
+
+Holds or accepted under [D21](#d21) (best effort): stack reshaping during a merge; "moved forward"
+collapsing several overnight pushes into one; partial results from an org without SSO
+authorisation; the 2-minute-old "just switched on" state.
+
+Credible failures — dispositions decided by the user 2026-10-12, all as proposed:
+- **a. Off for a week, then on** — FIX NOW. — worked days with no observations would enter the norm as zero.
+  Proposed fix: the backfill run at switch-on fills *every* worked day in the 14-day window that
+  has no observations, not only the first time.
+- **b. Short days drag the norm** — FIX NOW (amends [D5](#d5)). — a 2-minute weekend check passes the ≥ 60 s "worked day" bar;
+  enough of them push the median to 0. Proposed: a day counts for the norm only if its work
+  reached the HUD threshold (45 min default) — a day long enough that Elapse would have shown itself.
+- **c. Excluded repo renamed or transferred** — FIX NOW. — exclusion by name stops matching. Fix: exclusions
+  store the repo's numeric id (consistent with [D26](#d26)). Proposed: fix now.
+- **d. `gh` switched to another account** — DEFERRED. — polls keep succeeding with another identity's work.
+  Single-account user; cheap later fix is to log the GitHub user id.
+- **e. Amend + force-push on a directly-committed `main`** — ACCEPTED. — the first SHA stays counted as landed.
+  Proposed: accept.
+- **f. Agent closes a PR and reopens the same branch as a new PR** — ACCEPTED. — counts as two. Proposed: accept.
+
+## D28
+
+After a day of use (2026-10-13) the user read "landed" as merged PRs and found the norm
+implausible: 3 landed = 21% of a 14.5 median. The derivation was correct; the metric counted
+what [D24](#d24) says — commits on default branches — and those include work pushed straight to
+`main`, where every agent commit counts once. Decision (user): keep commits on default branches,
+with the auto-backup repo excluded; that brought the number to a level they accepted.
+
+Offered and not taken: counting PRs merged into the default branch instead (a merged stack once,
+since upper PRs merge into their parent branch) — median 5.5, today 55%. Would have dropped repos
+committed to directly. Revisit if direct-to-main commits keep inflating the norm.
+
+> **Checked 2026-10-13, the user's log, 14 worked days 2026-09-22..10-12:** landed per day
+> 28, 11, 23, 17, 7, 4, 5, 39, 23, 12, 7, 28, 2, 24 (median 14.5); without `kedrzu/obisidian`
+> median 10.5; PRs merged into the default branch 5, 2, 6, 10, 1, 1, 3, 23, 13, 5, 6, 13, 1, 13
+> (median 5.5). Direct-to-main sources: `obisidian` 1–13/day (backups), `skills` 4–6/day,
+> also `elapse`, `umbra`, `cook-app`.
 
 ---
 

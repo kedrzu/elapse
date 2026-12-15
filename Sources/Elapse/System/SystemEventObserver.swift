@@ -12,6 +12,8 @@ final class SystemEventObserver {
     private let engine: ActivityEngine
     private let scheduler: TickScheduler
     private let onFlushNeeded: () -> Void
+    /// After the system wakes, for anything else that wants a fresh look.
+    var onWake: (() -> Void)?
     private var tokens: [any NSObjectProtocol] = []
 
     init(engine: ActivityEngine, scheduler: TickScheduler, onFlushNeeded: @escaping () -> Void) {
@@ -35,6 +37,7 @@ final class SystemEventObserver {
         observe(workspace, NSWorkspace.didWakeNotification) { [weak self] in
             self?.engine.setAbsence(.systemSleep, false)
             self?.scheduler.kick()
+            self?.onWake?()
         }
 
         // A dark screen means nobody is working, so the counter stops here

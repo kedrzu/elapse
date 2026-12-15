@@ -73,6 +73,8 @@ func render(tab: WindowTab, size: NSSize, name: String) throws {
     let settings = Settings(defaults: defaults)
     settings.excludedApps = [ExcludedApp(bundleID: "com.apple.Music", name: "Music"),
                              ExcludedApp(bundleID: "com.apple.TV", name: "TV")]
+    // Switched off, as out of the box, so the card never runs `gh`.
+    let gitHub = GitHubStatusModel(cli: SystemGitHubCLI(), settings: settings, repositories: { [] })
 
     let clock = PreviewClock(date: DateComponents(calendar: .init(identifier: .gregorian),
                                                   timeZone: TimeZone(identifier: "Europe/Warsaw"),
@@ -96,7 +98,7 @@ func render(tab: WindowTab, size: NSSize, name: String) throws {
     model.snapshot = snapshot
     model.formatter = settings.timeFormatter
 
-    let view = AppWindowView(model: model, history: history, settings: settings,
+    let view = AppWindowView(model: model, history: history, settings: settings, gitHub: gitHub,
                              onSettingsChanged: {}, onResetPosition: {})
     let host = NSHostingView(rootView: view)
     host.appearance = NSAppearance(named: .darkAqua)
