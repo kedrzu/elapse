@@ -15,13 +15,18 @@ INSTALLED  := /Applications/Elapse.app
 VERSION ?= $(or $(patsubst v%,%,$(shell git describe --tags --abbrev=0 --match 'v*' 2>/dev/null)),0.0.0)
 VERSION_FLAGS := MARKETING_VERSION=$(VERSION) CURRENT_PROJECT_VERSION=$(VERSION)
 
+# Extra xcodebuild arguments for `build`, empty for a local one. The release
+# build (scripts/release-build.sh) passes a universal, unsigned build here and a
+# derived data path of its own (DD=...), then signs with Developer ID itself.
+XCODEBUILD_FLAGS ?=
+
 .PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview settings-preview history-preview window-preview-tool clean
 
 gen:
 	xcodegen generate
 
 build: gen
-	$(XCODEBUILD) -scheme Elapse -configuration Release -derivedDataPath $(DD) $(VERSION_FLAGS) build
+	$(XCODEBUILD) -scheme Elapse -configuration Release -derivedDataPath $(DD) $(VERSION_FLAGS) $(XCODEBUILD_FLAGS) build
 
 debug: gen
 	$(XCODEBUILD) -scheme Elapse -configuration Debug -derivedDataPath $(DD) $(VERSION_FLAGS) build
