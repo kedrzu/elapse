@@ -22,7 +22,7 @@ in the corner of your screen.
 ## Why Elapse
 
 - **Nothing to operate.** No start, no stop, no projects, no "skip break" to press.
-- **Out of sight until it matters.** The pill appears after 45 minutes of work, never before.
+- **Out of sight until it matters.** The pill comes up on its own only after 45 minutes of work.
 - **Breaks count on their own.** Step away for five minutes and the session ends; a few minutes of reading doesn't.
 - **Never in your way.** No Dock icon, no pop-ups, nothing blinks, and clicks pass through the pill.
 - **Your day at a glance.** History shows every session and break, and how your month added up.
@@ -58,8 +58,8 @@ Updates install themselves during a break, never in the middle of your work.
 
 ## Privacy
 
-Everything stays on your Mac: no account, no analytics, no data sent anywhere. The only network traffic is the
-check for updates on GitHub.
+Everything stays on your Mac: no account, no analytics, no data sent anywhere. The only network traffic is checking for and
+downloading updates from GitHub.
 
 ## More
 

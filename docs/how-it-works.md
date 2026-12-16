@@ -227,7 +227,7 @@ Everything is local: `~/Library/Application Support/Elapse/state.json` (counters
 `~/Library/Application Support/Elapse/events/YYYY-MM-DD.jsonl` (event log, one file per day)
 and UserDefaults
 (settings, HUD position). Zero cloud, zero backend, zero accounts, zero analytics: no data leaves the Mac.
-The only network traffic is the update check against the release feed on GitHub.
+The only network traffic is checking for and downloading updates from GitHub.
 
 No key logging, no content, no screenshots, no per-app activity.
 The log contains only timestamps and event kinds — session start and end, break start and end,
