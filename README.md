@@ -24,7 +24,7 @@ in the corner of your screen.
 - **Nothing to operate.** No start, no stop, no projects, no "skip break" to press.
 - **Out of sight until it matters.** The pill comes up on its own only after 45 minutes of work.
 - **Breaks count on their own.** Step away for five minutes and the session ends; a few minutes of reading doesn't.
-- **Never in your way.** No Dock icon, no pop-ups, nothing blinks, and clicks pass through the pill.
+- **Never in your way.** No Dock icon, no pop-ups, nothing blinks, and a cursor just passing over the pill clicks straight through it.
 - **Your day at a glance.** History shows every session and break, and how your month added up.
 - **Private by design.** No permissions to grant, no account, and it never records what you type or which apps you use.
 
