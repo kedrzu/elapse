@@ -27,7 +27,7 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 |`packages/cli`|`@elapse/cli`, the `elapse` binary: the `pen` commands for `design.pen` (`bun pen …`), `release plan` (the next version from commit subjects) and `secrets` (Bitwarden).|
 |`scripts`, `packaging`|The release build (`release-build.sh`: sign, notarize, zip), `appcast.sh`, `cask.sh` and the cask template.|
 |`.github/workflows`|`checks.yml` (every PR), `pr-title.yml`, `release.yml` (push to `main`).|
-|`docs`|`how-it-works.md` (the product's behaviour), `spec.md` (design decisions by section), `images/` (the README's images, rendered from `design.pen` by `bun run readme:images`), `design/<feature>/` (feature designs and their Pen logs), `decisions/` (ADRs).|
+|`docs`|`how-it-works.md` (the product's behaviour), `spec.md` (design decisions by section), `images/` (the README's images and the GitHub social preview, rendered from `design.pen` by `bun run readme:images`), `design/<feature>/` (feature designs and their Pen logs), `decisions/` (ADRs).|
 
 `Sources/Elapse/Core/` imports **only Foundation** — no AppKit, no CoreGraphics. All access to the system goes
 through four injected protocols (`MonotonicClock`, `IdleTimeSource`, `SessionStateSource`, `WallClock`), which

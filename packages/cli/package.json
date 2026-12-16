@@ -1,7 +1,7 @@
 {
     "name": "@elapse/cli",
     "private": true,
-    "description": "The elapse CLI (`bun elapse …`): the pen commands for design.pen, the README's images and the release planner",
+    "description": "The elapse CLI (`bun elapse …`): the pen commands for design.pen and the release planner",
     "bin": {
         "elapse": "src/cli.ts"
     },
