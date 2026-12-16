@@ -130,7 +130,8 @@
                         {
                           "type": "frame",
                           "id": "o55ba",
-                          "name": "HUD arrival",
+                          "name": "Pill / work",
+                          "reusable": true,
                           "height": 65,
                           "fill": "$glass",
                           "cornerRadius": 14,
@@ -547,7 +548,8 @@
                         {
                           "type": "frame",
                           "id": "H4YYbi",
-                          "name": "HUD paused",
+                          "name": "Pill / paused",
+                          "reusable": true,
                           "height": 65,
                           "fill": "$glass",
                           "cornerRadius": 14,
@@ -754,7 +756,8 @@
                         {
                           "type": "frame",
                           "id": "rA5oJ",
-                          "name": "HUD break",
+                          "name": "Pill / break",
+                          "reusable": true,
                           "height": 65,
                           "fill": "$glass",
                           "cornerRadius": 14,
@@ -8528,6 +8531,7 @@
                       "type": "frame",
                       "id": "XKNhr",
                       "name": "Window — History",
+                      "reusable": true,
                       "clip": true,
                       "width": 1120,
                       "height": 930,
@@ -20199,6 +20203,7 @@
                           "type": "frame",
                           "id": "SzXQL",
                           "name": "S1 · Settings · up to date",
+                          "reusable": true,
                           "clip": true,
                           "width": 1120,
                           "height": 804,
@@ -69272,6 +69277,2728 @@
                               "fontFamily": "$ui",
                               "fontSize": 13,
                               "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "jpcIR",
+          "x": 0,
+          "y": 12625,
+          "name": "README",
+          "fill": "#FFFFFF",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "PvtPc",
+              "name": "Header",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                34,
+                40,
+                28,
+                40
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "YuZN3",
+                  "name": "Kicker",
+                  "fill": "$ink-soft",
+                  "content": "README · MARKETING SHOTS",
+                  "lineHeight": 1,
+                  "fontFamily": "$ui",
+                  "fontSize": 10,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.4
+                },
+                {
+                  "type": "text",
+                  "id": "gLIcl",
+                  "name": "Title",
+                  "fill": "$ink",
+                  "content": "Elapse on a Mac desktop",
+                  "lineHeight": 1.1,
+                  "fontFamily": "$ui",
+                  "fontSize": 26,
+                  "fontWeight": "600",
+                  "letterSpacing": -0.6
+                },
+                {
+                  "type": "text",
+                  "id": "CNPYj",
+                  "name": "Desc",
+                  "fill": "$ink-soft",
+                  "textGrowth": "fixed-width",
+                  "width": 820,
+                  "content": "Four images for the GitHub README, one per section. All share one dusk desktop, and the pill and the windows are instances of the real ones, so a change to either reaches the shots.",
+                  "lineHeight": 1.5,
+                  "fontFamily": "$ui",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "uqFEK",
+                  "name": "Spec",
+                  "opacity": 0.65,
+                  "fill": "$ink-soft",
+                  "textGrowth": "fixed-width",
+                  "width": 900,
+                  "content": "Each R frame is exactly one exported PNG at 2x · shown 800 px wide on a white or a dark page · R1 960 pt wide, R2 1100, R3 and R4 1280 · corners 20, window corners 16 · screen codes: R (README)",
+                  "lineHeight": 1.4,
+                  "fontFamily": "$ui",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "sHkjZ",
+              "name": "Stage",
+              "fill": "$paper",
+              "layout": "vertical",
+              "gap": 72,
+              "padding": [
+                56,
+                56,
+                72,
+                56
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "rWUps",
+                  "name": "Row — the pill",
+                  "gap": 56,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "fIMbb",
+                      "name": "R1 · Hero — slot",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "uLTvE",
+                          "name": "R1 · Hero",
+                          "clip": true,
+                          "width": 960,
+                          "height": 540,
+                          "cornerRadius": 20,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "id": "fp66T",
+                              "type": "ref",
+                              "ref": "jdN3C",
+                              "name": "Desktop",
+                              "x": 0,
+                              "y": 0,
+                              "width": 960,
+                              "height": 540
+                            },
+                            {
+                              "id": "oZBVg",
+                              "type": "ref",
+                              "ref": "oibks",
+                              "name": "Editor window",
+                              "x": 48,
+                              "y": 72,
+                              "descendants": {
+                                "j9qe2f": {
+                                  "type": "frame",
+                                  "id": "XeC8N",
+                                  "name": "Editor screen",
+                                  "width": 656,
+                                  "height": 420,
+                                  "fill": "#1B1D27",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "C8uoLv",
+                                      "name": "Sidebar",
+                                      "width": 168,
+                                      "height": "fill_container",
+                                      "fill": "#171922",
+                                      "stroke": "#FFFFFF0F",
+                                      "strokeWidth": {
+                                        "right": 1
+                                      },
+                                      "strokeAlignment": "inner",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "dxg1O",
+                                          "name": "Titlebar",
+                                          "width": "fill_container",
+                                          "gap": 8,
+                                          "padding": [
+                                            16,
+                                            16,
+                                            20,
+                                            16
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "ellipse",
+                                              "id": "o0DRdB",
+                                              "name": "Light",
+                                              "opacity": 0.7,
+                                              "fill": "#FF5F57",
+                                              "width": 12,
+                                              "height": 12
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "B2Gr6",
+                                              "name": "Light",
+                                              "opacity": 0.7,
+                                              "fill": "#FEBC2E",
+                                              "width": 12,
+                                              "height": 12
+                                            },
+                                            {
+                                              "type": "ellipse",
+                                              "id": "I7ZkV",
+                                              "name": "Light",
+                                              "opacity": 0.7,
+                                              "fill": "#28C840",
+                                              "width": 12,
+                                              "height": 12
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "cBOU3",
+                                          "name": "Files",
+                                          "opacity": 0.85,
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 2,
+                                          "padding": [
+                                            0,
+                                            8
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "o5NaZp",
+                                              "name": "File row 1",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "m4kCbR",
+                                                  "name": "Folder mark",
+                                                  "fill": "#5F6E93",
+                                                  "width": 9,
+                                                  "height": 8
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "u0lHGb",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 56,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "H4a3Q",
+                                              "name": "File row 2",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8,
+                                                0,
+                                                20
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "pmnLF",
+                                                  "name": "Folder mark",
+                                                  "fill": "#5F6E93",
+                                                  "width": 9,
+                                                  "height": 8
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "oxob8",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 68,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "Eq66r",
+                                              "name": "File row 3",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8,
+                                                0,
+                                                32
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "xmFGx",
+                                                  "name": "File mark",
+                                                  "fill": "#464C63",
+                                                  "width": 9,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "q85zb8",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 48,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "HUpxG",
+                                              "name": "File row 4",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "fill": "#FFFFFF12",
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8,
+                                                0,
+                                                32
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "gloXT",
+                                                  "name": "File mark",
+                                                  "fill": "#464C63",
+                                                  "width": 9,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "ZBYA1",
+                                                  "name": "File name",
+                                                  "fill": "#9299B4",
+                                                  "width": 74,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "CJtnW",
+                                              "name": "File row 5",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8,
+                                                0,
+                                                32
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "BKy7Q",
+                                                  "name": "File mark",
+                                                  "fill": "#464C63",
+                                                  "width": 9,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "fbZOc",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 58,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "HdDdO",
+                                              "name": "File row 6",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8,
+                                                0,
+                                                20
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "YqOdB",
+                                                  "name": "Folder mark",
+                                                  "fill": "#5F6E93",
+                                                  "width": 9,
+                                                  "height": 8
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "FLZQb",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 44,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "wRTjm",
+                                              "name": "File row 7",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8,
+                                                0,
+                                                32
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "A5jmkF",
+                                                  "name": "File mark",
+                                                  "fill": "#464C63",
+                                                  "width": 9,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "zjxVx",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 62,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "sJUe7",
+                                              "name": "File row 8",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8,
+                                                0,
+                                                32
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "giJNj",
+                                                  "name": "File mark",
+                                                  "fill": "#464C63",
+                                                  "width": 9,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "e9Eu1h",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 40,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "u0hAgM",
+                                              "name": "File row 9",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "K4Iua",
+                                                  "name": "Folder mark",
+                                                  "fill": "#5F6E93",
+                                                  "width": 9,
+                                                  "height": 8
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "i8viq",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 52,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "TKLFO",
+                                              "name": "File row 10",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8,
+                                                0,
+                                                20
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "g6pjzu",
+                                                  "name": "File mark",
+                                                  "fill": "#464C63",
+                                                  "width": 9,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "EyGKF",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 70,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "BF5Yg",
+                                              "name": "File row 11",
+                                              "width": "fill_container",
+                                              "height": 24,
+                                              "cornerRadius": 6,
+                                              "gap": 8,
+                                              "padding": [
+                                                0,
+                                                8,
+                                                0,
+                                                20
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 2,
+                                                  "id": "yW6w9",
+                                                  "name": "File mark",
+                                                  "fill": "#464C63",
+                                                  "width": 9,
+                                                  "height": 10
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "b0tFv",
+                                                  "name": "File name",
+                                                  "fill": "#4E546C",
+                                                  "width": 46,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "jdo75",
+                                      "name": "Editor",
+                                      "width": "fill_container",
+                                      "height": "fill_container",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "Qe5SO",
+                                          "name": "Tabs",
+                                          "width": "fill_container",
+                                          "height": 44,
+                                          "stroke": "#FFFFFF0F",
+                                          "strokeWidth": {
+                                            "bottom": 1
+                                          },
+                                          "strokeAlignment": "inner",
+                                          "gap": 8,
+                                          "padding": [
+                                            0,
+                                            16
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "GVS6t",
+                                              "name": "Tab 1",
+                                              "height": 26,
+                                              "fill": "#FFFFFF12",
+                                              "cornerRadius": 7,
+                                              "padding": [
+                                                0,
+                                                12
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "r7hgAA",
+                                                  "name": "Tab title",
+                                                  "fill": "#9299B4",
+                                                  "width": 74,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "zFeQl",
+                                              "name": "Tab 2",
+                                              "height": 26,
+                                              "cornerRadius": 7,
+                                              "padding": [
+                                                0,
+                                                12
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "CraE7",
+                                                  "name": "Tab title",
+                                                  "fill": "#4E546C",
+                                                  "width": 58,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "OwElj",
+                                              "name": "Tab 3",
+                                              "height": 26,
+                                              "cornerRadius": 7,
+                                              "padding": [
+                                                0,
+                                                12
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "cornerRadius": 3,
+                                                  "id": "v7u5d9",
+                                                  "name": "Tab title",
+                                                  "fill": "#4E546C",
+                                                  "width": 66,
+                                                  "height": 6
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "YRk2j",
+                                          "name": "Code",
+                                          "opacity": 0.85,
+                                          "width": "fill_container",
+                                          "height": "fill_container",
+                                          "layout": "vertical",
+                                          "padding": [
+                                            14,
+                                            0,
+                                            0,
+                                            0
+                                          ],
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "LbL0t",
+                                              "name": "Code line 1",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "Q8M0r",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "XUIBh",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 5,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "dEJWu",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "B0mXPD",
+                                                      "name": "Token 1",
+                                                      "fill": "#434960",
+                                                      "width": 150,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "yG7sA",
+                                              "name": "Code line 2",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "oWAVA",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "NDiro",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 5,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "WFWrQ",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "aTbOS",
+                                                      "name": "Token 1",
+                                                      "fill": "#85769F",
+                                                      "width": 34,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "ea86i",
+                                                      "name": "Token 2",
+                                                      "fill": "#927079",
+                                                      "width": 62,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "rcFrL",
+                                                      "name": "Token 3",
+                                                      "fill": "#6A718C",
+                                                      "width": 14,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "zopL3",
+                                              "name": "Code line 3",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "o2Pjx",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "PIHEc",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 5,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "x3JXg6",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    20
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "GenOW",
+                                                      "name": "Token 1",
+                                                      "fill": "#85769F",
+                                                      "width": 22,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "iPEHZ",
+                                                      "name": "Token 2",
+                                                      "fill": "#6A718C",
+                                                      "width": 54,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "w6igk7",
+                                                      "name": "Token 3",
+                                                      "fill": "#927079",
+                                                      "width": 46,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "VgOjH",
+                                              "name": "Code line 4",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "zST0D",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "r5C6R",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 5,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "z1skEf",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    20
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "oktQm",
+                                                      "name": "Token 1",
+                                                      "fill": "#85769F",
+                                                      "width": 22,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "Y6BjrS",
+                                                      "name": "Token 2",
+                                                      "fill": "#6A718C",
+                                                      "width": 38,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "B43EPL",
+                                                      "name": "Token 3",
+                                                      "fill": "#927079",
+                                                      "width": 58,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "RH8Dn",
+                                              "name": "Code line 5",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "yIjvm",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "R7oFfL",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 5,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "u5Fyc",
+                                                  "name": "Tokens",
+                                                  "width": "fit_content(0)",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "alignItems": "center"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "D15IN",
+                                              "name": "Code line 6",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "vhBL3",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "F9ZFq",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 5,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "GUw9m",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    20
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "p1tGl",
+                                                      "name": "Token 1",
+                                                      "fill": "#85769F",
+                                                      "width": 30,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "QpygU",
+                                                      "name": "Token 2",
+                                                      "fill": "#6685A8",
+                                                      "width": 78,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "m9n4L",
+                                                      "name": "Token 3",
+                                                      "fill": "#6A718C",
+                                                      "width": 44,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "Fbs6H",
+                                                      "name": "Token 4",
+                                                      "fill": "#927079",
+                                                      "width": 40,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "q6KPZ",
+                                              "name": "Code line 7",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "pR9RH",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "FwagI",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 5,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "C37Hi",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    40
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "amCcZ",
+                                                      "name": "Token 1",
+                                                      "fill": "#85769F",
+                                                      "width": 20,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "R2Vlw",
+                                                      "name": "Token 2",
+                                                      "fill": "#6A718C",
+                                                      "width": 66,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "opZK0",
+                                                      "name": "Token 3",
+                                                      "fill": "#6A718C",
+                                                      "width": 12,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "Jhnko",
+                                                      "name": "Token 4",
+                                                      "fill": "#67887A",
+                                                      "width": 52,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "VvrLQ",
+                                              "name": "Code line 8",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "y2sq5",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "dos4q",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 5,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "o85kf",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    40
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "ujNvo",
+                                                      "name": "Token 1",
+                                                      "fill": "#6685A8",
+                                                      "width": 58,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "TdHhY",
+                                                      "name": "Token 2",
+                                                      "fill": "#6A718C",
+                                                      "width": 40,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "kN4Pb",
+                                                      "name": "Token 3",
+                                                      "fill": "#67887A",
+                                                      "width": 74,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "tWnQa",
+                                              "name": "Code line 9",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "fill": "#FFFFFF0B",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "Aa72J",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "uZQ9J",
+                                                      "name": "Line number",
+                                                      "fill": "#7B829C",
+                                                      "width": 5,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "R2vVOT",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    60
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "r1xRX",
+                                                      "name": "Token 1",
+                                                      "fill": "#6A718C",
+                                                      "width": 48,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "yPxFb",
+                                                      "name": "Token 2",
+                                                      "fill": "#6685A8",
+                                                      "width": 64,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "Vpvhs",
+                                                      "name": "Token 3",
+                                                      "fill": "#6A718C",
+                                                      "width": 30,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 1,
+                                                      "id": "gcFps",
+                                                      "name": "Caret",
+                                                      "fill": "#B9BED1",
+                                                      "width": 2,
+                                                      "height": 14
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "CAoUA",
+                                              "name": "Code line 10",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "RJrGq",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "vc9AV",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "V1Q1hk",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    60
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "xu1Sc",
+                                                      "name": "Token 1",
+                                                      "fill": "#85769F",
+                                                      "width": 36,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "q8tTRA",
+                                                      "name": "Token 2",
+                                                      "fill": "#6A718C",
+                                                      "width": 52,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "QiSAw",
+                                              "name": "Code line 11",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "edX8G",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "W8Kzg",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "OF2M1",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    40
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "PPIpS",
+                                                      "name": "Token 1",
+                                                      "fill": "#6A718C",
+                                                      "width": 10,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "zV2GU",
+                                              "name": "Code line 12",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "RDmG9",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "oK4sL",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "wcWTZ",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    40
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "s616Ae",
+                                                      "name": "Token 1",
+                                                      "fill": "#434960",
+                                                      "width": 128,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "gTQr9",
+                                              "name": "Code line 13",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "XSi5h",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "IAqYM",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "I5zoc4",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    40
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "FMiZr",
+                                                      "name": "Token 1",
+                                                      "fill": "#85769F",
+                                                      "width": 28,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "sFhpt",
+                                                      "name": "Token 2",
+                                                      "fill": "#6685A8",
+                                                      "width": 92,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "J344kv",
+                                                      "name": "Token 3",
+                                                      "fill": "#6A718C",
+                                                      "width": 36,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "ixBrj",
+                                              "name": "Code line 14",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "B5xGB",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "uZFBh",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "S0G4F",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    20
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "S1xMbe",
+                                                      "name": "Token 1",
+                                                      "fill": "#6A718C",
+                                                      "width": 10,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "pf7Lm",
+                                              "name": "Code line 15",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "xJns1",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "T43Vt",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "purLO",
+                                                  "name": "Tokens",
+                                                  "width": "fit_content(0)",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "alignItems": "center"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "U6awl",
+                                              "name": "Code line 16",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "PsH1b",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "XqP2G",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "EcsfT",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    20
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "p2GIr8",
+                                                      "name": "Token 1",
+                                                      "fill": "#85769F",
+                                                      "width": 30,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "I1bAG",
+                                                      "name": "Token 2",
+                                                      "fill": "#6685A8",
+                                                      "width": 56,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "GPKWg",
+                                                      "name": "Token 3",
+                                                      "fill": "#6A718C",
+                                                      "width": 62,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "IFQ5d",
+                                              "name": "Code line 17",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "zW6vx",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "Oku7a",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "H8kjaI",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    40
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "Ns608",
+                                                      "name": "Token 1",
+                                                      "fill": "#85769F",
+                                                      "width": 36,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "HWJ2o",
+                                                      "name": "Token 2",
+                                                      "fill": "#6A718C",
+                                                      "width": 44,
+                                                      "height": 6
+                                                    },
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "VlsyP",
+                                                      "name": "Token 3",
+                                                      "fill": "#67887A",
+                                                      "width": 86,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "KLwJj",
+                                              "name": "Code line 18",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "A6Drgf",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "yvQVm",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "GrtNX",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "padding": [
+                                                    0,
+                                                    0,
+                                                    0,
+                                                    20
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "L94jc",
+                                                      "name": "Token 1",
+                                                      "fill": "#6A718C",
+                                                      "width": 10,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "bdQJX",
+                                              "name": "Code line 19",
+                                              "width": "fill_container",
+                                              "height": 18,
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "frame",
+                                                  "id": "In6tm",
+                                                  "name": "Gutter",
+                                                  "width": 42,
+                                                  "padding": [
+                                                    0,
+                                                    16,
+                                                    0,
+                                                    0
+                                                  ],
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 2.5,
+                                                      "id": "sgbz7",
+                                                      "name": "Line number",
+                                                      "fill": "#3A3F53",
+                                                      "width": 10,
+                                                      "height": 5
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "vPV8o",
+                                                  "name": "Tokens",
+                                                  "height": 18,
+                                                  "gap": 7,
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "rectangle",
+                                                      "cornerRadius": 3,
+                                                      "id": "sspmP",
+                                                      "name": "Token 1",
+                                                      "fill": "#6A718C",
+                                                      "width": 10,
+                                                      "height": 6
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "id": "cQbV2",
+                              "type": "ref",
+                              "ref": "Th4tv",
+                              "name": "Menu bar",
+                              "x": 0,
+                              "y": 0,
+                              "width": 960,
+                              "descendants": {
+                                "GDukJ": {
+                                  "width": 960
+                                },
+                                "GDukJ/p6FsV": {
+                                  "content": "52m"
+                                }
+                              }
+                            },
+                            {
+                              "id": "IJRvB",
+                              "type": "ref",
+                              "ref": "o55ba",
+                              "name": "Pill",
+                              "x": 775,
+                              "y": 48,
+                              "descendants": {
+                                "T2pf0": {
+                                  "content": "52:13"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jnYJv",
+                          "name": "Caption",
+                          "width": 640,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "PBPa6",
+                              "name": "Title",
+                              "fill": "$ink",
+                              "content": "R1 · Hero",
+                              "fontFamily": "$ui",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "t7OepD",
+                              "name": "Body",
+                              "fill": "$ink-soft",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "52 minutes into the work: the pill has come up on its own under the menu bar, clear of the editor.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$ui",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HzOEV",
+                      "name": "R2 · Pill states — slot",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "dGVY7",
+                          "name": "R2 · Pill states",
+                          "clip": true,
+                          "width": 1100,
+                          "height": 300,
+                          "cornerRadius": 20,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "id": "V8AHN",
+                              "type": "ref",
+                              "ref": "jdN3C",
+                              "name": "Desktop",
+                              "x": 0,
+                              "y": 0,
+                              "width": 1100,
+                              "height": 300
+                            },
+                            {
+                              "type": "frame",
+                              "id": "J40IMr",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Pills",
+                              "width": 1100,
+                              "height": 300,
+                              "gap": 72,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "BmoNO",
+                                  "name": "State Working",
+                                  "layout": "vertical",
+                                  "gap": 26,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "cqfUO",
+                                      "type": "ref",
+                                      "ref": "o55ba",
+                                      "name": "Pill",
+                                      "descendants": {
+                                        "T2pf0": {
+                                          "content": "52:13"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "pJtzr",
+                                      "name": "State label",
+                                      "fill": "#FFFFFFD9",
+                                      "content": "Working",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 16,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sGhFX",
+                                  "name": "State Paused",
+                                  "layout": "vertical",
+                                  "gap": 26,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "S1ozQ",
+                                      "type": "ref",
+                                      "ref": "H4YYbi",
+                                      "name": "Pill"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "NlZNB",
+                                      "name": "State label",
+                                      "fill": "#FFFFFFD9",
+                                      "content": "Paused",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 16,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "jwy3k",
+                                  "name": "State On a break",
+                                  "layout": "vertical",
+                                  "gap": 26,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "UcatT",
+                                      "type": "ref",
+                                      "ref": "rA5oJ",
+                                      "name": "Pill"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ywK5B",
+                                      "name": "State label",
+                                      "fill": "#FFFFFFD9",
+                                      "content": "On a break",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 16,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V2Y1T",
+                          "name": "Caption",
+                          "width": 640,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tAXgn",
+                              "name": "Title",
+                              "fill": "$ink",
+                              "content": "R2 · Pill states",
+                              "fontFamily": "$ui",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Lmwr0",
+                              "name": "Body",
+                              "fill": "$ink-soft",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "One pill, three states. Only the tile and the counter that is running take the colour.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$ui",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "krSiG",
+                  "name": "Row — the window",
+                  "gap": 56,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "G8iVE",
+                      "name": "R3 · History window — slot",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "yiwBV",
+                          "name": "R3 · History window",
+                          "clip": true,
+                          "width": 1280,
+                          "height": 895,
+                          "cornerRadius": 20,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "id": "Z6lc2",
+                              "type": "ref",
+                              "ref": "jdN3C",
+                              "name": "Desktop",
+                              "x": 0,
+                              "y": 0,
+                              "width": 1280,
+                              "height": 895
+                            },
+                            {
+                              "id": "yUpEz",
+                              "type": "ref",
+                              "ref": "Th4tv",
+                              "name": "Menu bar",
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "gRmZ0",
+                              "type": "ref",
+                              "ref": "oibks",
+                              "name": "Window",
+                              "x": 80,
+                              "y": 80,
+                              "descendants": {
+                                "j9qe2f": {
+                                  "id": "NzxSI",
+                                  "type": "ref",
+                                  "ref": "XKNhr",
+                                  "name": "Window screen"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "e8GOSE",
+                          "name": "Caption",
+                          "width": 640,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "CKq49",
+                              "name": "Title",
+                              "fill": "$ink",
+                              "content": "R3 · History window",
+                              "fontFamily": "$ui",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "G6LeN",
+                              "name": "Body",
+                              "fill": "$ink-soft",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The default place of the window: a day, its month and its sessions. The screen ends 40 pt below the week card; the menu bar and the sidebar show the same 23 minutes.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$ui",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LbPD0",
+                      "name": "R4 · Settings window — slot",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qNcmk",
+                          "name": "R4 · Settings window",
+                          "clip": true,
+                          "width": 1280,
+                          "height": 751,
+                          "cornerRadius": 20,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "id": "lLy3d",
+                              "type": "ref",
+                              "ref": "jdN3C",
+                              "name": "Desktop",
+                              "x": 0,
+                              "y": 0,
+                              "width": 1280,
+                              "height": 751
+                            },
+                            {
+                              "id": "gfgv4",
+                              "type": "ref",
+                              "ref": "Th4tv",
+                              "name": "Menu bar",
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "uKcwy",
+                              "type": "ref",
+                              "ref": "oibks",
+                              "name": "Window",
+                              "x": 80,
+                              "y": 83,
+                              "descendants": {
+                                "j9qe2f": {
+                                  "id": "baeqk",
+                                  "type": "ref",
+                                  "ref": "SzXQL",
+                                  "name": "Window screen",
+                                  "descendants": {
+                                    "W7dVj": {
+                                      "y": 0
+                                    },
+                                    "Ff6oo": {
+                                      "fill": {
+                                        "type": "gradient",
+                                        "gradientType": "linear",
+                                        "enabled": true,
+                                        "rotation": 180,
+                                        "size": {
+                                          "height": 1
+                                        },
+                                        "colors": [
+                                          {
+                                            "color": "#2F3448",
+                                            "position": 0
+                                          },
+                                          {
+                                            "color": "#41425E",
+                                            "position": 0.5
+                                          },
+                                          {
+                                            "color": "#74564F",
+                                            "position": 1
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "cw6ij": {
+                                      "y": 4
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MU8wA",
+                          "name": "Caption",
+                          "width": 640,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "pIFso",
+                              "name": "Title",
+                              "fill": "$ink",
+                              "content": "R4 · Settings window",
+                              "fontFamily": "$ui",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "mWJPi",
+                              "name": "Body",
+                              "fill": "$ink-soft",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "The S1 screen scrolled to the top. The screen ends in the gap under the General card, through the preview's picture.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$ui",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bF2gb",
+                  "name": "Components",
+                  "clip": true,
+                  "width": "fill_container",
+                  "fill": "$night",
+                  "layout": "vertical",
+                  "gap": 28,
+                  "padding": [
+                    40,
+                    40,
+                    72,
+                    40
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kXjj7",
+                      "name": "Kicker",
+                      "fill": "$on-glass-3",
+                      "content": "README COMPONENTS",
+                      "lineHeight": 1,
+                      "fontFamily": "$ui",
+                      "fontSize": 10,
+                      "fontWeight": "700",
+                      "letterSpacing": 1.4
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KfcIX",
+                      "name": "Shelf",
+                      "gap": 56,
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "jdN3C",
+                          "name": "Desktop / dusk",
+                          "reusable": true,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 180,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "#2F3448",
+                                "position": 0
+                              },
+                              {
+                                "color": "#41425E",
+                                "position": 0.5
+                              },
+                              {
+                                "color": "#74564F",
+                                "position": 1
+                              }
+                            ]
+                          },
+                          "width": 640,
+                          "height": 360
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TTNN0",
+                          "name": "Window and menu bar",
+                          "layout": "vertical",
+                          "gap": 56,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Th4tv",
+                              "name": "Menu bar / desktop",
+                              "reusable": true,
+                              "width": 1280,
+                              "height": 30,
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "id": "GDukJ",
+                                  "type": "ref",
+                                  "ref": "c1cFh",
+                                  "name": "Right end",
+                                  "x": 0,
+                                  "y": 0,
+                                  "width": 1280,
+                                  "descendants": {
+                                    "kXm46": {
+                                      "fill": "#FFFFFF00"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "l4eN7",
+                                  "x": 18,
+                                  "y": 0,
+                                  "name": "App menu",
+                                  "height": 30,
+                                  "gap": 20,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "path",
+                                      "id": "jUtNt",
+                                      "name": "Apple logo",
+                                      "geometry": "M12.152 6.896c-0.948 0-2.415-1.078-3.96-1.04-2.04 0.027-3.91 1.183-4.961 3.014-2.117 3.675-0.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-0.065 2.09-0.987 3.935-0.987 1.831 0 2.35 0.987 3.96 0.948 1.637-0.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-0.039-0.013-3.182-1.221-3.22-4.857-0.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-0.156-3.675 1.09-4.61 1.09z m3.378-3.066c0.843-1.012 1.4-2.427 1.245-3.83-1.207 0.052-2.662 0.805-3.532 1.818-0.78 0.896-1.454 2.338-1.273 3.714 1.338 0.104 2.715-0.688 3.559-1.701",
+                                      "viewBox": [
+                                        0,
+                                        0,
+                                        24,
+                                        24
+                                      ],
+                                      "fill": "$on-glass",
+                                      "width": 15,
+                                      "height": 15
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "cPbGE",
+                                      "name": "Menu Xcode",
+                                      "fill": "$on-glass",
+                                      "content": "Xcode",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ddJKI",
+                                      "name": "Menu File",
+                                      "fill": "$on-glass",
+                                      "content": "File",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ItHju",
+                                      "name": "Menu Edit",
+                                      "fill": "$on-glass",
+                                      "content": "Edit",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "qFUQH",
+                                      "name": "Menu View",
+                                      "fill": "$on-glass",
+                                      "content": "View",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "bVDLb",
+                                      "name": "Menu Navigate",
+                                      "fill": "$on-glass",
+                                      "content": "Navigate",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "VHMRq",
+                                      "name": "Menu Product",
+                                      "fill": "$on-glass",
+                                      "content": "Product",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "uyZa9",
+                                      "name": "Menu Window",
+                                      "fill": "$on-glass",
+                                      "content": "Window",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ZSdJP",
+                                      "name": "Menu Help",
+                                      "fill": "$on-glass",
+                                      "content": "Help",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 13,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "oibks",
+                              "name": "Window / macOS",
+                              "reusable": true,
+                              "clip": true,
+                              "cornerRadius": 16,
+                              "stroke": "#FFFFFF2E",
+                              "strokeWidth": 1,
+                              "strokeAlignment": "inner",
+                              "effect": [
+                                {
+                                  "type": "shadow",
+                                  "shadowType": "outer",
+                                  "color": "#00000073",
+                                  "offset": {
+                                    "x": 0,
+                                    "y": 32
+                                  },
+                                  "blur": 80
+                                },
+                                {
+                                  "type": "shadow",
+                                  "shadowType": "outer",
+                                  "color": "#00000059",
+                                  "offset": {
+                                    "x": 0,
+                                    "y": 8
+                                  },
+                                  "blur": 20
+                                }
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "j9qe2f",
+                                  "name": "Window screen",
+                                  "slot": [
+                                    "XKNhr",
+                                    "SzXQL"
+                                  ],
+                                  "width": 560,
+                                  "height": 260,
+                                  "fill": "$window"
+                                }
+                              ]
                             }
                           ]
                         }

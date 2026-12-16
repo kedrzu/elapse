@@ -18,6 +18,9 @@
 //  same `SessionHistory` the app uses — never the real log. Nothing here reads
 //  or writes anything under Application Support.
 //
+//  Every image is drawn at 2×, whatever the display, so the pixel sizes are
+//  fixed, the same on any Mac.
+//
 //  What this cannot show: the traffic lights (the window is borderless) and the
 //  native switches and slider, which draw in their inactive grey because a
 //  bundle-less tool's window never becomes key. Spacing, type, colour and
@@ -119,9 +122,15 @@ func render(tab: WindowTab, size: NSSize, name: String,
     window.layoutIfNeeded()
     host.layoutSubtreeIfNeeded()
 
-    guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else {
+    // Sized by hand rather than by `bitmapImageRepForCachingDisplay`, which
+    // follows the backing scale of whatever screen the window lands on.
+    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil,
+                                     pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2),
+                                     bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                     colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else {
         fatalError("could not allocate a bitmap for the window")
     }
+    rep.size = size
     host.cacheDisplay(in: host.bounds, to: rep)
     guard let png = rep.representation(using: .png, properties: [:]) else {
         fatalError("could not encode the preview")
@@ -130,7 +139,7 @@ func render(tab: WindowTab, size: NSSize, name: String,
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     try png.write(to: dir.appendingPathComponent("\(name).png"))
     defaults.removePersistentDomain(forName: suite)
-    print("\(name) \(Int(size.width))×\(Int(size.height)) → Tools/out/\(name).png")
+    print("\(name) \(rep.pixelsWide)×\(rep.pixelsHigh) px → Tools/out/\(name).png")
 }
 
 @main
@@ -144,6 +153,10 @@ enum RenderWindowPreview {
                 at: resources.appendingPathComponent("Fonts"),
                 includingPropertiesForKeys: nil)) ?? [])
             HUDIcons.searchPaths = [resources.appendingPathComponent("Icons")]
+            // The sidebar shows `NSApp.applicationIconImage`, which without a
+            // bundle is a folder. The asset catalog's icon stands in.
+            NSApplication.shared.applicationIconImage = NSImage(contentsOf: resources
+                .appendingPathComponent("Assets.xcassets/AppIcon.appiconset/icon_512x512.png"))
 
             let tab = CommandLine.arguments.dropFirst().first.flatMap(WindowTab.init(rawValue:)) ?? .settings
             try render(tab: tab, size: WindowMetrics.defaultSize, name: tab.rawValue)
