@@ -21,7 +21,7 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 
 |Path|Owns|
 |-|-|
-|`Sources/Elapse`|The app: `Core` (the activity engine, sessions, history), `HUD` (the pill), `UI` (the window, Settings, History, the menu bar), `Persistence`, `System`, `App`, `Resources` (`Localizable.xcstrings`, the asset catalog).|
+|`Sources/Elapse`|The app: `Core` (the activity engine, sessions, history), `HUD` (the pill: panel, drawing, time formatting, position anchoring), `UI` (the window, Settings, History, the menu bar), `Persistence` (on-disk state, restoring after restart, settings), `System` (idle source, session state, system notifications, autostart, updates), `App` (bootstrap, delegate, composition root), `Resources` (`Localizable.xcstrings`, the asset catalog).|
 |`Tests/ElapseTests`|The unit tests.|
 |`Tools`|Swift programs that render the app icon, the menu-bar glyph and previews of the real views to `Tools/out/` (`make hud-preview`, `make settings-preview`, `make history-preview`, `make menubar-preview`), and the README's images to `docs/images/` (`make readme-images`).|
 |`packages/cli`|`@elapse/cli`, the `elapse` binary: the `pen` commands for `design.pen` (`bun pen …`), `release plan` (the next version from commit subjects) and `secrets` (Bitwarden).|
@@ -31,14 +31,11 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 
 `Sources/Elapse/Core/` imports **only Foundation** — no AppKit, no CoreGraphics. All access to the system goes
 through four injected protocols (`MonotonicClock`, `IdleTimeSource`, `SessionStateSource`, `WallClock`), which
-allows testing the engine as pure arithmetic. The rest of `Sources/Elapse`: `App` (bootstrap, delegate, composition
-root), `Persistence` (on-disk state, restoring after restart, settings), `System` (idle source, session state,
-system notifications, autostart, updates), `HUD` (panel, drawing, time formatting, position anchoring), `UI` (menu
-bar, app window).
+allows testing the engine as pure arithmetic.
 
 ## Building
 
-Requires macOS 26+, Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+Needs Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen) installed.
 
 ```sh
 # once, if xcodebuild refuses because of the license
@@ -50,7 +47,7 @@ make run        # run the Debug build with ELAPSE_FAST=1
 make install    # build Release and install to /Applications
 ```
 
-The `Makefile` sets `DEVELOPER_DIR` itself, so there is no need to switch `xcode-select` and break the rest of the tooling.
+With `DEVELOPER_DIR` pinned there is no need to switch `xcode-select` and break the rest of the tooling.
 
 ## `ELAPSE_FAST=1`
 
