@@ -14,6 +14,15 @@
   <img src="docs/images/hero.png" width="800" alt="A Mac desktop with a code editor open and a small dark pill in the top-right corner under the menu bar: WORK 52:13, TODAY 1h 40m">
 </p>
 
+## Why not a Pomodoro timer?
+
+Elapse grew out of Pomodoro. The technique works, but the timer kept getting in the way: you have to remember to
+start it, and the break comes when the clock says so, not when you reach a stopping point. You finish that one last
+thing, the break slips by, and half an hour later you're still sitting there.
+
+Elapse turns it around. It always counts on its own, asks nothing of you and never tells you when to stop. It only
+keeps you aware of how long it's been; when to take a break stays your call.
+
 ## It shows up only when you've been sitting too long
 
 Elapse counts on its own while you work and stays out of sight. Once you've worked without a real break for
