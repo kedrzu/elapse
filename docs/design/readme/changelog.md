@@ -52,10 +52,16 @@ which grows the History and Settings shots' 23-minute session (14:32, today `1h 
 
 ## Round 4 · agent brief
 
-Asked: the social preview's pill was a speck at 400 px wide. Changed: a 2× pill and the right end of the menu bar
-behind it. Pen has no scale transform, so the large pill is its own component: a change to `Pill / work` has to be
-made in it too.
+Asked: the social preview's pill was a speck at 400 px wide. Changed: a larger pill and the right end of the menu
+bar behind it; round 5 rebuilt both from the ordinary components.
 
-- [ ] README · Components: new `Pill / work · large` (`V6j4S`), `Pill / work` at 2× every size, same variables.
-- [ ] `R5 · Social preview` (`Yp423`): the pill → `Pill / work · large`; the right end of the menu bar (`52m`, the
-  status icons, `Thu 24 Sep 15:01`) along the top right, fading out before the text block.
+## Round 5 · agent brief
+
+Asked by the review of PR #7: build the social preview from the real components instead of 2× copies of the pill
+and the menu bar. Changed: `R5` is laid out at half size and rendered at scale 2 like the other shots, so its PNG
+stays 1280×640; `readme:images` renders all five screens in one call.
+
+- [ ] `R5 · Social preview` (`Yp423`): 1280×640 → 640×320, every size inside halved (icon 80, name 52, headline
+  26, margins 40); the pill → a `Pill / work` instance (`v65rfv`); the menu bar → a `Menu bar / desktop` instance
+  (`d9VEZ`, 640 wide, its app menu `l4eN7` hidden), running the full width instead of fading out before the text.
+- [ ] README header (`uqFEK`) and the `R5` caption: `R5 640 × 320`; margins 80 → 40 pt.
