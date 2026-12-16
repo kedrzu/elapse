@@ -32,7 +32,7 @@ final class AppWindowController: NSWindowController {
 
     private static let frameName = "Elapse.window"
 
-    init(settings: Settings, history: HistoryModel) {
+    init(settings: Settings, history: HistoryModel, updates: UpdatesModel) {
         self.settings = settings
         self.history = history
         self.model = AppWindowModel(tab: settings.windowTab.flatMap(WindowTab.init(rawValue:)) ?? .history)
@@ -70,6 +70,7 @@ final class AppWindowController: NSWindowController {
         let view = AppWindowView(model: model,
                                  history: history,
                                  settings: settings,
+                                 updates: updates,
                                  onSettingsChanged: { [weak self] in self?.onSettingsChanged?() },
                                  onResetPosition: { [weak self] in self?.onResetPosition?() })
         let host = NSHostingView(rootView: view)

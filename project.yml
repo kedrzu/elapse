@@ -30,16 +30,27 @@ options:
     - zh-Hans
     - zh-Hant
 
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.11.0
+
 settings:
   base:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    # Placeholders. The only source of a version is the tag `vX.Y.Z`: CI passes
+    # it to xcodebuild for a release, and the Makefile passes the last tag for a
+    # local build. Both keys carry it, because Sparkle compares CFBundleVersion.
+    MARKETING_VERSION: "0.0.0"
+    CURRENT_PROJECT_VERSION: "0.0.0"
     DEVELOPMENT_TEAM: 36227N57ZP
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "Apple Development"
-    ENABLE_HARDENED_RUNTIME: NO
+    # Required for notarization. Nothing Elapse calls needs an exception: idle
+    # time (IOKit HIDIdleTime), CGSessionCopyCurrentDictionary, SMAppService and
+    # NSWorkspace notifications are all plain API, not runtime capabilities.
+    ENABLE_HARDENED_RUNTIME: YES
     ENABLE_APP_SANDBOX: NO
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     DEAD_CODE_STRIPPING: YES
@@ -54,6 +65,8 @@ targets:
       - path: Sources/Elapse
         excludes:
           - "Resources/Info.plist"
+    dependencies:
+      - package: Sparkle
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.kedrzu.Elapse

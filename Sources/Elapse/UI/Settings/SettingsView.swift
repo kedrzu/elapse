@@ -1,20 +1,22 @@
 import AppKit
 import SwiftUI
 
-/// The Settings page: five cards, in two columns when the window has the room.
+/// The Settings page: six cards, in two columns when the window has the room.
 ///
 /// Not a `Form`. The grouped form style is macOS's own voice, and this app has
 /// one of its own — dark, amber, JetBrains Mono on anything that counts — which
 /// the user meets first in a pill floating over their editor.
 ///
-/// TIME on the left with the preview under it, APPEARANCE, GENERAL and EXCLUSIONS
-/// on the right.
+/// TIME on the left with the preview under it, APPEARANCE, GENERAL, EXCLUSIONS
+/// and UPDATES on the right. The page scrolls at the default window size since
+/// UPDATES joined — the rarest card goes last, where scrolling costs least.
 /// The preview fills the room TIME leaves, which is also where it earns its
 /// place: the size slider finally has the thing it sizes beside it.
 struct SettingsView: View {
 
     let settings: Settings
     let window: AppWindowModel
+    let updates: UpdatesModel
     var twoColumns = true
     var onChange: () -> Void
     var onResetPosition: () -> Void
@@ -38,6 +40,7 @@ struct SettingsView: View {
                             appearance
                             general
                             exclusions
+                            UpdatesCard(model: updates)
                         }
                     }
                 } else {
@@ -46,6 +49,7 @@ struct SettingsView: View {
                     appearance
                     general
                     exclusions
+                    UpdatesCard(model: updates)
                 }
             }
             .padding(WindowMetrics.pagePadding)

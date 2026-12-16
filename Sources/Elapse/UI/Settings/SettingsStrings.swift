@@ -49,6 +49,9 @@ enum SettingsStrings {
         static let exclusions = String(
             localized: "settings.section.exclusions", defaultValue: "EXCLUSIONS",
             comment: "Settings section: applications whose running counts as a break, not as work")
+        static let updates = String(
+            localized: "settings.section.updates", defaultValue: "UPDATES",
+            comment: "Settings section: the app updating itself")
     }
 
     /// Under the preview. The real pill is peeking too while this page is up,
@@ -220,6 +223,56 @@ enum SettingsStrings {
         static let remove = String(
             localized: "settings.exclusions.remove", defaultValue: "Remove",
             comment: "Button: take an application off the excluded list")
+    }
+
+    // MARK: Updates
+
+    enum Updates {
+        static let version = Row(
+            title: String(
+                localized: "settings.updates.version.title", defaultValue: "Version",
+                comment: "Setting row: the version of Elapse that is running"),
+            description: String(
+                localized: "settings.updates.version.description",
+                defaultValue: "Elapse updates itself. A new version downloads in the background and installs during your next break, so it never interrupts a session.",
+                comment: "Setting description: Elapse updates itself, downloading in the background and installing during the next break"))
+
+        static let upToDate = String(
+            localized: "settings.updates.upToDate", defaultValue: "Up to date",
+            comment: "Update status: the running version is the latest; no check has finished yet in this run")
+
+        /// `%@` is the system's own relative phrase ("12 min ago"), so the
+        /// plural rules are the formatter's and not this catalogue's.
+        static func upToDate(checked relative: String) -> String {
+            String(format: String(
+                localized: "settings.updates.upToDateChecked", defaultValue: "Up to date · checked %@",
+                comment: "Update status: the running version is the latest. %@ is how long ago the last check finished, already localised by the system, e.g. \"12 min ago\""),
+                relative)
+        }
+
+        static let checking = String(
+            localized: "settings.updates.checking", defaultValue: "Checking…",
+            comment: "Update status: a check for a new version is under way")
+
+        static func ready(_ version: String) -> String {
+            String(format: String(
+                localized: "settings.updates.ready",
+                defaultValue: "Version %@ is ready — it installs during your next break",
+                comment: "Update status: a new version is downloaded and installs in the next break. %@ is the version, e.g. 0.5.0"),
+                version)
+        }
+
+        static let failed = String(
+            localized: "settings.updates.failed", defaultValue: "Couldn't check for updates",
+            comment: "Update status: the last check for a new version went wrong")
+
+        static let checkNow = String(
+            localized: "settings.updates.checkNow", defaultValue: "Check now",
+            comment: "Button: check for a new version of Elapse now")
+
+        static let installNow = String(
+            localized: "settings.updates.installNow", defaultValue: "Install now",
+            comment: "Button: install the downloaded update and relaunch now, without waiting for a break")
     }
 
     // MARK: Controls

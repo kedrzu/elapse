@@ -413,6 +413,8 @@ The journal is read once on opening the window; after that the model receives ev
 
 **`make history-preview`** renders the real window on an invented September (including day 21 IX from `design.pen`, session by session), passed through the same `SessionHistory`. `make settings-preview` now renders the whole window, not just the column. Both at the default and the minimum size.
 
+**Note (2026-12-15):** since the UPDATES card (§26), Settings scrolls at the default size.
+
 ## 22. One "open", from everywhere (2026-09-24)
 
 **The window got doors proportionate to what it has become.** The routes to it remained from the time when they led to rarely visited settings: two clicks in the menu bar, Spotlight only flashed the pill (§18), and a click on the pill deliberately did nothing. Since §21 the window is the app's main surface — History, and in the sidebar the same two numbers as in the pill — so the three gestures by which one reaches for Elapse now do the same thing: they open it in one move, on the tab shown last.
@@ -470,3 +472,13 @@ The first version did not survive the first TV series. Michał was watching in V
 **A Polish Mac still sees Polish.** The system picks a localisation from the user's language list among the ones the bundle ships, and `pl.lproj` is still there with the same words. The development language only decides what a user gets when none of their languages is in the bundle — that fallback moves from Polish to English, which is what a Finnish user would have wanted from the start. `LocalizationCatalogueTests` holds both: Polish preferences resolve to `pl`, an unsupported language resolves to `en`.
 
 **The previews now show English.** `make hud-preview` and the window previews compile the sources without the bundle, so they draw `defaultValue` — the source text, which is now English. The `Makefile` runs the window previews under `-AppleLocale en_GB`, so their dates speak the same language as their words instead of the machine's.
+
+## 26. Updates (2026-12-15)
+
+**An update installs only on a break.** Elapse is never quit during the day, so installing at quit would wait days; a prompt would nag a passive monitor. On a break the session is already closed, so the restart costs nothing: the day's total and the longest session survive, and nobody is watching the pill. If a break is under way when the download finishes, it installs at once. Otherwise Sparkle installs at quit.
+
+**No windows except one the user asked for.** Nothing appears on its own: no prompt, no release notes, no progress. Check for Updates in the menu and in Settings is the only thing that shows UI, because the user asked.
+
+**The state is visible where the user looks for it.** Settings has an UPDATES card with the version and what the updater is doing, and the menu offers Check for Updates… and, once something is downloaded, Restart to Update to X.
+
+**Not under development.** The updater never starts under tests, in Debug or with `ELAPSE_FAST=1`, so a development build cannot replace itself or touch the live app. Why Sparkle, and what it costs: `decisions/sparkle-updates-installed-on-a-break.md`.

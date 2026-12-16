@@ -2,13 +2,17 @@
 //  RenderWindowPreview.swift
 //  Renders the real window — sidebar and either page — so it can be looked at.
 //
-//  Run with:  make settings-preview   → Tools/out/settings.png, settings-narrow.png
+//  Run with:  make settings-preview   → Tools/out/settings.png, settings-narrow.png,
+//                                       settings-full-{idle,checking,ready,failed}.png
 //             make history-preview    → Tools/out/history.png, history-narrow.png
 //
 //  Same bargain as `RenderHUDPreview`: this hosts the app's own `AppWindowView`
 //  rather than a copy of it, so what comes out of here is what the window shows
 //  or the tool is broken. Each page is drawn twice, at the default size and at
 //  the minimum width, because the layout is what changes between them.
+//  Settings is drawn four more times, tall enough to need no scrolling, once
+//  per state of the UPDATES card — the last card, below the fold otherwise.
+//  The updater is a made-up status, never Sparkle: this tool compiles without it.
 //
 //  History is fed a made-up September, built as events and passed through the
 //  same `SessionHistory` the app uses — never the real log. Nothing here reads
@@ -66,7 +70,8 @@ func previewEvents(calendar: Calendar) -> [SessionEvent] {
 }
 
 @MainActor
-func render(tab: WindowTab, size: NSSize, name: String) throws {
+func render(tab: WindowTab, size: NSSize, name: String,
+            updateStatus: UpdateStatus = .idle(lastChecked: Date().addingTimeInterval(-12 * 60))) throws {
     let suite = "dev.kedrzu.Elapse.preview"
     let defaults = UserDefaults(suiteName: suite)!
     defaults.removePersistentDomain(forName: suite)
@@ -96,7 +101,9 @@ func render(tab: WindowTab, size: NSSize, name: String) throws {
     model.snapshot = snapshot
     model.formatter = settings.timeFormatter
 
-    let view = AppWindowView(model: model, history: history, settings: settings,
+    let updates = UpdatesModel(status: updateStatus, version: "0.4.2", isEnabled: true,
+                               checkForUpdates: {}, installNow: {})
+    let view = AppWindowView(model: model, history: history, settings: settings, updates: updates,
                              onSettingsChanged: {}, onResetPosition: {})
     let host = NSHostingView(rootView: view)
     host.appearance = NSAppearance(named: .darkAqua)
@@ -142,6 +149,18 @@ enum RenderWindowPreview {
             try render(tab: tab, size: WindowMetrics.defaultSize, name: tab.rawValue)
             try render(tab: tab, size: NSSize(width: WindowMetrics.minimumSize.width, height: 900),
                        name: "\(tab.rawValue)-narrow")
+            if tab == .settings {
+                let full = NSSize(width: WindowMetrics.defaultSize.width, height: 1240)
+                let states: [(String, UpdateStatus)] = [
+                    ("idle", .idle(lastChecked: Date().addingTimeInterval(-12 * 60))),
+                    ("checking", .checking),
+                    ("ready", .ready(version: "0.5.0")),
+                    ("failed", .failed),
+                ]
+                for (state, status) in states {
+                    try render(tab: tab, size: full, name: "settings-full-\(state)", updateStatus: status)
+                }
+            }
         }
     }
 }

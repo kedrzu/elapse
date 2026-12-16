@@ -8,19 +8,32 @@ APP_DEBUG  := $(DD)/Build/Products/Debug/Elapse.app
 APP_REL    := $(DD)/Build/Products/Release/Elapse.app
 INSTALLED  := /Applications/Elapse.app
 
+# The version is the last `vX.Y.Z` tag, never a number kept in the repo. A
+# release passes its own (`make build VERSION=1.2.3`); a local build gets the
+# last one released, or 0.0.0 before the first tag. Both keys carry it, because
+# Sparkle compares CFBundleVersion.
+VERSION ?= $(or $(patsubst v%,%,$(shell git describe --tags --abbrev=0 --match 'v*' 2>/dev/null)),0.0.0)
+VERSION_FLAGS := MARKETING_VERSION=$(VERSION) CURRENT_PROJECT_VERSION=$(VERSION)
+
+# Extra xcodebuild arguments for `build` and `test`, empty for a local one. The
+# release build (scripts/release-build.sh) passes a universal, unsigned build here
+# and a derived data path of its own (DD=...), then signs with Developer ID
+# itself; CI tests pass CODE_SIGNING_ALLOWED=NO, having no signing identity.
+XCODEBUILD_FLAGS ?=
+
 .PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview settings-preview history-preview window-preview-tool clean
 
 gen:
 	xcodegen generate
 
 build: gen
-	$(XCODEBUILD) -scheme Elapse -configuration Release -derivedDataPath $(DD) build
+	$(XCODEBUILD) -scheme Elapse -configuration Release -derivedDataPath $(DD) $(VERSION_FLAGS) $(XCODEBUILD_FLAGS) build
 
 debug: gen
-	$(XCODEBUILD) -scheme Elapse -configuration Debug -derivedDataPath $(DD) build
+	$(XCODEBUILD) -scheme Elapse -configuration Debug -derivedDataPath $(DD) $(VERSION_FLAGS) build
 
 test: gen
-	$(XCODEBUILD) -scheme Elapse -destination 'platform=macOS' -derivedDataPath $(DD) test
+	$(XCODEBUILD) -scheme Elapse -destination 'platform=macOS' -derivedDataPath $(DD) $(XCODEBUILD_FLAGS) test
 
 # ELAPSE_FAST shrinks every threshold by 60x so a full session cycle takes a minute.
 run: debug
@@ -95,7 +108,7 @@ WINDOW_SOURCES := \
 	Sources/Elapse/HUD/HUDPlacement.swift Sources/Elapse/HUD/HUDRenderState.swift \
 	Sources/Elapse/HUD/HUDContentView.swift Sources/Elapse/HUD/HUDModel.swift \
 	Sources/Elapse/Persistence/StorageLocation.swift Sources/Elapse/Persistence/Settings.swift \
-	Sources/Elapse/System/LoginItem.swift \
+	Sources/Elapse/System/LoginItem.swift Sources/Elapse/System/Updates/UpdateStatus.swift \
 	Sources/Elapse/UI/Settings/*.swift Sources/Elapse/UI/Window/*.swift \
 	Sources/Elapse/UI/History/*.swift
 

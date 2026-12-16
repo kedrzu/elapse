@@ -2930,6 +2930,124 @@
                       "fontWeight": "normal"
                     }
                   ]
+                },
+                {
+                  "type": "frame",
+                  "id": "b22kJ",
+                  "name": "Card UPDATES",
+                  "reusable": true,
+                  "clip": true,
+                  "width": 414,
+                  "fill": "$card",
+                  "cornerRadius": 12,
+                  "stroke": "$hairline",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "id": "Cpx7e",
+                      "type": "ref",
+                      "ref": "h6DbWB",
+                      "name": "Header",
+                      "width": "fill_container",
+                      "descendants": {
+                        "ooGL0": {
+                          "icon": "refresh-cw"
+                        },
+                        "auI0f": {
+                          "content": "UPDATES"
+                        }
+                      }
+                    },
+                    {
+                      "id": "lL7I3",
+                      "type": "ref",
+                      "ref": "yFRYI",
+                      "name": "Version",
+                      "width": "fill_container",
+                      "descendants": {
+                        "IPCz2": {
+                          "content": "Version"
+                        },
+                        "dydyp": {
+                          "type": "frame",
+                          "id": "CLza3",
+                          "name": "Control",
+                          "width": 156,
+                          "height": 24,
+                          "gap": 8,
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "B4Of3N",
+                              "name": "Number",
+                              "fill": "$on-glass",
+                              "content": "0.4.2",
+                              "fontFamily": "$mono",
+                              "fontSize": 12,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        "O8o9T": {
+                          "content": "Elapse updates itself. A new version downloads in the background and installs during your next break, so it never interrupts a session."
+                        }
+                      }
+                    },
+                    {
+                      "id": "soCAs",
+                      "type": "ref",
+                      "ref": "yFRYI",
+                      "name": "Status",
+                      "width": "fill_container",
+                      "descendants": {
+                        "IPCz2": {
+                          "content": "Up to date · checked 12 min ago"
+                        },
+                        "dydyp": {
+                          "type": "frame",
+                          "id": "I77BKe",
+                          "name": "Control",
+                          "height": 24,
+                          "gap": 8,
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Y0slF",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Spinner",
+                              "enabled": false,
+                              "width": 13,
+                              "height": 13,
+                              "icon": "loader-circle",
+                              "library": "lucide",
+                              "fill": "$on-glass-3"
+                            },
+                            {
+                              "id": "ibU2P",
+                              "type": "ref",
+                              "ref": "EfyNs",
+                              "name": "Action",
+                              "descendants": {
+                                "ikXwT": {
+                                  "content": "Check now"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "O8o9T": {
+                          "enabled": false
+                        }
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -8364,7 +8482,7 @@
                   "fill": "$ink-soft",
                   "textGrowth": "fixed-width",
                   "width": 820,
-                  "content": "One resizable window: a sidebar with two places on the left, the content on the right. Width stops being the bottleneck — history lays the day out horizontally, and settings fit without scrolling.",
+                  "content": "One resizable window: a sidebar with two places on the left, the content on the right. Width stops being the bottleneck — history lays the day out horizontally, and settings stand in two columns.",
                   "lineHeight": 1.5,
                   "fontFamily": "$ui",
                   "fontSize": 13,
@@ -8378,7 +8496,7 @@
                   "fill": "$ink-soft",
                   "textGrowth": "fixed-width",
                   "width": 900,
-                  "content": "Sidebar 220 pt (200 when narrow), background #161618 · content padding 28, card gap 16 · page title 22/600 · day axis 30 pt, 9–23 · calendar 400 pt in two columns · window minimum 820 × 640",
+                  "content": "Sidebar 220 pt (200 when narrow), background #161618 · content padding 28, card gap 16 · page title 22/600 · day axis 30 pt, 9–23 · calendar 400 pt in two columns · window minimum 820 × 640 · screen codes: S (Settings)",
                   "lineHeight": 1.4,
                   "fontFamily": "$ui",
                   "fontSize": 11,
@@ -20057,6 +20175,1705 @@
                               "fontFamily": "$ui",
                               "fontSize": 12.5,
                               "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sVQdV",
+                  "name": "Row — updates",
+                  "layout": "vertical",
+                  "gap": 56,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YDAGv",
+                      "name": "Full window",
+                      "gap": 56,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "SzXQL",
+                          "name": "S1 · Settings · up to date",
+                          "clip": true,
+                          "width": 1120,
+                          "height": 804,
+                          "fill": "$window",
+                          "cornerRadius": 16,
+                          "stroke": "$hairline",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#00000059",
+                            "offset": {
+                              "x": 0,
+                              "y": 24
+                            },
+                            "blur": 60
+                          },
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZeHeL",
+                              "name": "Sidebar",
+                              "width": 220,
+                              "height": "fill_container",
+                              "fill": "#161618",
+                              "stroke": "$hairline",
+                              "strokeWidth": {
+                                "right": 1
+                              },
+                              "strokeAlignment": "inner",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "CaMPz",
+                                  "name": "Titlebar",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "padding": [
+                                    18,
+                                    18,
+                                    0,
+                                    18
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "pHp61",
+                                      "name": "Light",
+                                      "fill": "#FF5F57",
+                                      "width": 12,
+                                      "height": 12
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "K4bff",
+                                      "name": "Light",
+                                      "fill": "#FEBC2E",
+                                      "width": 12,
+                                      "height": 12
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "n1pyzB",
+                                      "name": "Light",
+                                      "fill": "#28C840",
+                                      "width": 12,
+                                      "height": 12
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "FRHbE",
+                                  "name": "Brand",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "padding": [
+                                    26,
+                                    18,
+                                    18,
+                                    18
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "A9Fege",
+                                      "name": "App icon",
+                                      "width": 30,
+                                      "height": 30,
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "Sources/Elapse/Resources/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png",
+                                        "mode": "cover"
+                                      }
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "SLD3j",
+                                      "name": "App name",
+                                      "fill": "$on-glass",
+                                      "content": "Elapse",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 15,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "xR0mY",
+                                  "name": "Nav",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "padding": [
+                                    0,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "H3Sea",
+                                      "name": "Nav History",
+                                      "width": "fill_container",
+                                      "height": 30,
+                                      "fill": "#00000000",
+                                      "cornerRadius": 7,
+                                      "gap": 9,
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "er3cT",
+                                          "name": "Icon",
+                                          "width": 15,
+                                          "height": 15,
+                                          "icon": "calendar-days",
+                                          "library": "lucide",
+                                          "fill": "$on-glass-2"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "gwVAp",
+                                          "name": "Label",
+                                          "fill": "$on-glass-2",
+                                          "content": "History",
+                                          "fontFamily": "$ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "bOKXC",
+                                      "name": "Nav Settings",
+                                      "width": "fill_container",
+                                      "height": 30,
+                                      "fill": "#FFFFFF14",
+                                      "cornerRadius": 7,
+                                      "gap": 9,
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "jVXrV",
+                                          "name": "Icon",
+                                          "width": 15,
+                                          "height": 15,
+                                          "icon": "settings-2",
+                                          "library": "lucide",
+                                          "fill": "$elevated"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "M2Z5NU",
+                                          "name": "Label",
+                                          "fill": "$on-glass",
+                                          "content": "Settings",
+                                          "fontFamily": "$ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "G6haC5",
+                                  "name": "Spacer",
+                                  "width": "fill_container",
+                                  "height": "fill_container"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "LfXsA",
+                                  "name": "Today",
+                                  "width": "fill_container",
+                                  "stroke": "$hairline",
+                                  "strokeWidth": {
+                                    "top": 1
+                                  },
+                                  "strokeAlignment": "inner",
+                                  "layout": "vertical",
+                                  "gap": 10,
+                                  "padding": [
+                                    14,
+                                    18,
+                                    18,
+                                    18
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Y5RoA",
+                                      "name": "Row session",
+                                      "width": "fill_container",
+                                      "alignItems": "end",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "y3ZEn",
+                                          "name": "Col",
+                                          "layout": "vertical",
+                                          "gap": 5,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "smV88",
+                                              "name": "Label",
+                                              "fill": "#F2C275B3",
+                                              "content": "WORK",
+                                              "lineHeight": 1,
+                                              "fontFamily": "$ui",
+                                              "fontSize": 8.5,
+                                              "fontWeight": "600",
+                                              "letterSpacing": 0.9
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "fxuie",
+                                              "name": "Value",
+                                              "fill": "$elevated",
+                                              "content": "23:41",
+                                              "lineHeight": 1,
+                                              "fontFamily": "$mono",
+                                              "fontSize": 15,
+                                              "fontWeight": "500",
+                                              "letterSpacing": -0.5
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Psnmo",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "DfR4f",
+                                          "name": "Col",
+                                          "layout": "vertical",
+                                          "gap": 5,
+                                          "alignItems": "end",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "qUxcz",
+                                              "name": "Label",
+                                              "fill": "$label-dim",
+                                              "content": "TODAY",
+                                              "lineHeight": 1,
+                                              "fontFamily": "$ui",
+                                              "fontSize": 8.5,
+                                              "fontWeight": "600",
+                                              "letterSpacing": 0.9
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "IXwSj",
+                                              "name": "Value",
+                                              "fill": "$on-glass-2",
+                                              "content": "1h 11m",
+                                              "lineHeight": 1,
+                                              "fontFamily": "$mono",
+                                              "fontSize": 11,
+                                              "fontWeight": "normal",
+                                              "letterSpacing": -0.4
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "SIJVr",
+                              "name": "Scroll area",
+                              "clip": true,
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "layout": "none",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "W7dVj",
+                                  "x": 0,
+                                  "y": -326,
+                                  "name": "Main",
+                                  "width": 900,
+                                  "layout": "vertical",
+                                  "gap": 16,
+                                  "padding": [
+                                    22,
+                                    28,
+                                    28,
+                                    28
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Ne1B9",
+                                      "name": "Page header",
+                                      "width": "fill_container",
+                                      "gap": 12,
+                                      "padding": [
+                                        0,
+                                        0,
+                                        4,
+                                        0
+                                      ],
+                                      "alignItems": "end",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "CPtMK",
+                                          "name": "Titles",
+                                          "layout": "vertical",
+                                          "gap": 5,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "e3gFQ",
+                                              "name": "Title",
+                                              "fill": "$on-glass",
+                                              "content": "Settings",
+                                              "fontFamily": "$ui",
+                                              "fontSize": 22,
+                                              "fontWeight": "600",
+                                              "letterSpacing": -0.4
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "MPxhl",
+                                              "name": "Sub",
+                                              "fill": "$label-dim",
+                                              "content": "Changes apply immediately. While this tab is open, the pill stays on top.",
+                                              "fontFamily": "$ui",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "ufVRL",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "uwZj8",
+                                      "name": "Columns",
+                                      "width": "fill_container",
+                                      "gap": 16,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "PTxjd",
+                                          "name": "Left",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 16,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "HHD7B",
+                                              "name": "Card TIME",
+                                              "clip": true,
+                                              "width": "fill_container",
+                                              "fill": "$card",
+                                              "cornerRadius": 12,
+                                              "stroke": "$hairline",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "layout": "vertical",
+                                              "children": [
+                                                {
+                                                  "id": "km5MN",
+                                                  "type": "ref",
+                                                  "ref": "h6DbWB",
+                                                  "name": "Header",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "ooGL0": {
+                                                      "icon": "hourglass"
+                                                    },
+                                                    "auI0f": {
+                                                      "content": "TIME"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "q3y1TI",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "Show the reminder after",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "Show the reminder after"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "dm2qf",
+                                                      "name": "Control",
+                                                      "width": 156,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "fQswh",
+                                                          "type": "ref",
+                                                          "ref": "xDKVj",
+                                                          "name": "NumberField",
+                                                          "descendants": {
+                                                            "Q19CY": {
+                                                              "content": "45"
+                                                            },
+                                                            "Rw6tj": {
+                                                              "content": "min"
+                                                            }
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "How much unbroken work has to pass before the pill shows itself in the corner of the screen."
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "l1PyQ",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "Start a break after",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "Start a break after"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "mpZos",
+                                                      "name": "Control",
+                                                      "width": 156,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "gxlZN",
+                                                          "type": "ref",
+                                                          "ref": "xDKVj",
+                                                          "name": "NumberField",
+                                                          "descendants": {
+                                                            "Q19CY": {
+                                                              "content": "5"
+                                                            },
+                                                            "Rw6tj": {
+                                                              "content": "min"
+                                                            }
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "This much silence at the keyboard and Elapse takes it for having left the desk: the session ends, the counter goes back to zero, and the time worked lands in the day's total."
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "B2Wm9m",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "Stop the counter after",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "Stop the counter after"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "I334S",
+                                                      "name": "Control",
+                                                      "width": 156,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "P8El5",
+                                                          "type": "ref",
+                                                          "ref": "xDKVj",
+                                                          "name": "NumberField",
+                                                          "descendants": {
+                                                            "Q19CY": {
+                                                              "content": "2"
+                                                            },
+                                                            "Rw6tj": {
+                                                              "content": "min"
+                                                            }
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "A finer threshold than a break: after this many minutes of silence the session counter stops, but the session itself carries on. Reading a document is still work, so coming back picks up from the same place."
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "fWzlN",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "The day starts at",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "The day starts at"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "ghoor",
+                                                      "name": "Control",
+                                                      "width": 156,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "l7SlkZ",
+                                                          "type": "ref",
+                                                          "ref": "xDKVj",
+                                                          "name": "NumberField",
+                                                          "gap": 0,
+                                                          "descendants": {
+                                                            "Q19CY": {
+                                                              "content": "04"
+                                                            },
+                                                            "Rw6tj": {
+                                                              "content": ":00"
+                                                            }
+                                                          }
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "The hour at which the daily total resets. 4:00 by default, so a session running past midnight doesn't lose it mid-work."
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "AVHCK",
+                                              "name": "Card PREVIEW",
+                                              "clip": true,
+                                              "width": "fill_container",
+                                              "fill": "$card",
+                                              "cornerRadius": 12,
+                                              "stroke": "$hairline",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "layout": "vertical",
+                                              "children": [
+                                                {
+                                                  "id": "H1XhQH",
+                                                  "type": "ref",
+                                                  "ref": "h6DbWB",
+                                                  "name": "Header",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "ooGL0": {
+                                                      "icon": "scan-eye"
+                                                    },
+                                                    "auI0f": {
+                                                      "content": "PREVIEW"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "Ff6oo",
+                                                  "name": "Backdrop",
+                                                  "width": "fill_container",
+                                                  "height": 150,
+                                                  "fill": {
+                                                    "type": "gradient",
+                                                    "gradientType": "linear",
+                                                    "enabled": true,
+                                                    "rotation": 200,
+                                                    "size": {
+                                                      "height": 1
+                                                    },
+                                                    "colors": [
+                                                      {
+                                                        "color": "#3B3F58",
+                                                        "position": 0
+                                                      },
+                                                      {
+                                                        "color": "#2A2F3F",
+                                                        "position": 0.5
+                                                      },
+                                                      {
+                                                        "color": "#6B4E4A",
+                                                        "position": 1
+                                                      }
+                                                    ]
+                                                  },
+                                                  "padding": 18,
+                                                  "justifyContent": "end",
+                                                  "children": [
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "PF8lj",
+                                                      "name": "Pill",
+                                                      "height": 65,
+                                                      "fill": "$glass",
+                                                      "cornerRadius": 14,
+                                                      "stroke": "$hairline",
+                                                      "strokeWidth": 1,
+                                                      "strokeAlignment": "inner",
+                                                      "effect": {
+                                                        "type": "shadow",
+                                                        "shadowType": "outer",
+                                                        "color": "#00000066",
+                                                        "offset": {
+                                                          "x": 0,
+                                                          "y": 10
+                                                        },
+                                                        "blur": 24
+                                                      },
+                                                      "gap": 14,
+                                                      "padding": [
+                                                        12,
+                                                        18,
+                                                        13,
+                                                        18
+                                                      ],
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "tdMro",
+                                                          "name": "Col MAIN",
+                                                          "layout": "vertical",
+                                                          "gap": 5,
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "COoZQ",
+                                                              "name": "Label",
+                                                              "opacity": 0.7,
+                                                              "fill": "$elevated",
+                                                              "content": "WORK",
+                                                              "lineHeight": 1,
+                                                              "fontFamily": "$ui",
+                                                              "fontSize": 8.5,
+                                                              "fontWeight": "600",
+                                                              "letterSpacing": 0.9
+                                                            },
+                                                            {
+                                                              "type": "text",
+                                                              "id": "hUP8Z",
+                                                              "name": "Value",
+                                                              "fill": "$elevated",
+                                                              "textGrowth": "fixed-width-height",
+                                                              "width": 81,
+                                                              "height": 20,
+                                                              "content": "23:41",
+                                                              "lineHeight": 1,
+                                                              "textAlignVertical": "bottom",
+                                                              "fontFamily": "$mono",
+                                                              "fontSize": 20,
+                                                              "fontWeight": "500",
+                                                              "letterSpacing": -0.5
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "type": "rectangle",
+                                                          "id": "N1h05",
+                                                          "name": "Rule",
+                                                          "fill": "#FFFFFF14",
+                                                          "width": 1,
+                                                          "height": 30
+                                                        },
+                                                        {
+                                                          "type": "frame",
+                                                          "id": "pE0qx",
+                                                          "name": "Col TODAY",
+                                                          "layout": "vertical",
+                                                          "gap": 5,
+                                                          "children": [
+                                                            {
+                                                              "type": "text",
+                                                              "id": "RINAq",
+                                                              "name": "Label",
+                                                              "fill": "#FFFFFF59",
+                                                              "content": "TODAY",
+                                                              "lineHeight": 1,
+                                                              "fontFamily": "$ui",
+                                                              "fontSize": 8.5,
+                                                              "fontWeight": "600",
+                                                              "letterSpacing": 0.9
+                                                            },
+                                                            {
+                                                              "type": "text",
+                                                              "id": "binNp",
+                                                              "name": "Value",
+                                                              "fill": "$on-glass-2",
+                                                              "textGrowth": "fixed-width-height",
+                                                              "width": 44,
+                                                              "height": 20,
+                                                              "content": "1h 11m",
+                                                              "lineHeight": 1,
+                                                              "textAlignVertical": "bottom",
+                                                              "fontFamily": "$mono",
+                                                              "fontSize": 13,
+                                                              "fontWeight": "normal",
+                                                              "letterSpacing": -0.5
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "GtiRr",
+                                                  "name": "Caption",
+                                                  "width": "fill_container",
+                                                  "padding": [
+                                                    10,
+                                                    14,
+                                                    12,
+                                                    14
+                                                  ],
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "X6ga3",
+                                                      "name": "Text",
+                                                      "fill": "$label-dim",
+                                                      "textGrowth": "fixed-width",
+                                                      "width": "fill_container",
+                                                      "content": "This is how the pill looks at the current size and settings. The real one is sitting in the corner of the screen right now anyway.",
+                                                      "lineHeight": 1.4,
+                                                      "fontFamily": "$ui",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "VqeDV",
+                                          "name": "Right",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 16,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "RxeXk",
+                                              "name": "Card APPEARANCE",
+                                              "clip": true,
+                                              "width": "fill_container",
+                                              "fill": "$card",
+                                              "cornerRadius": 12,
+                                              "stroke": "$hairline",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "layout": "vertical",
+                                              "children": [
+                                                {
+                                                  "id": "XMt3i",
+                                                  "type": "ref",
+                                                  "ref": "h6DbWB",
+                                                  "name": "Header",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "ooGL0": {
+                                                      "icon": "eye"
+                                                    },
+                                                    "auI0f": {
+                                                      "content": "APPEARANCE"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "TFe29",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "Show seconds",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "Show seconds"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "QmHPX",
+                                                      "name": "Control",
+                                                      "width": 156,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "W0Eqg",
+                                                          "type": "ref",
+                                                          "ref": "oqB2K",
+                                                          "name": "Toggle"
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "The session and break counters read like a clock — 52:13, then 1:22:05. Switched off, they drop to whole minutes."
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "fUEOV",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "Text size",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "Text size"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "lMoz2",
+                                                      "name": "Control",
+                                                      "width": 180,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "g8SNM",
+                                                          "type": "ref",
+                                                          "ref": "SY3vl",
+                                                          "name": "Slider"
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "The size of the session counter. Everything else in the pill — the status tile, the labels, the day's total — is a proportion of it."
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "iBc5B",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "Pill position",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "Pill position"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "sevEg",
+                                                      "name": "Control",
+                                                      "width": 156,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "IwT0F",
+                                                          "type": "ref",
+                                                          "ref": "EfyNs",
+                                                          "name": "Button"
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "Puts the pill back in the top-right corner of the main screen — handy when it has wandered off onto a monitor you have unplugged."
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "RNL6o",
+                                              "name": "Card GENERAL",
+                                              "clip": true,
+                                              "width": "fill_container",
+                                              "fill": "$card",
+                                              "cornerRadius": 12,
+                                              "stroke": "$hairline",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "layout": "vertical",
+                                              "children": [
+                                                {
+                                                  "id": "ITu4N",
+                                                  "type": "ref",
+                                                  "ref": "h6DbWB",
+                                                  "name": "Header",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "ooGL0": {
+                                                      "icon": "sliders-horizontal"
+                                                    },
+                                                    "auI0f": {
+                                                      "content": "GENERAL"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "IKmod",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "Menu bar icon",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "Menu bar icon"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "m5yW00",
+                                                      "name": "Control",
+                                                      "width": 156,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "gvxEJ",
+                                                          "type": "ref",
+                                                          "ref": "oqB2K",
+                                                          "name": "Toggle"
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "A handle for these settings and for the session counter."
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "g3S1W",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "Time in the menu bar",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "Time in the menu bar"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "IftxV",
+                                                      "name": "Control",
+                                                      "width": 156,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "LDZ9b",
+                                                          "type": "ref",
+                                                          "ref": "oqB2K",
+                                                          "name": "Toggle"
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "Minutes only, never seconds: the menu bar is the strip of screen the eye returns to most often. Clicking the icon raises the pill, which carries both numbers."
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "id": "wj4KZ",
+                                                  "type": "ref",
+                                                  "ref": "yFRYI",
+                                                  "name": "Launch at login",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "IPCz2": {
+                                                      "content": "Launch at login"
+                                                    },
+                                                    "dydyp": {
+                                                      "type": "frame",
+                                                      "id": "xNaHd",
+                                                      "name": "Control",
+                                                      "width": 156,
+                                                      "height": 24,
+                                                      "justifyContent": "end",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "id": "FWf2m",
+                                                          "type": "ref",
+                                                          "ref": "oqB2K",
+                                                          "name": "Toggle"
+                                                        }
+                                                      ]
+                                                    },
+                                                    "O8o9T": {
+                                                      "content": "Elapse starts with the system and counts from the first minute at the desk."
+                                                    }
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "ttrQX",
+                                              "name": "Card EXCLUSIONS",
+                                              "clip": true,
+                                              "width": "fill_container",
+                                              "fill": "$card",
+                                              "cornerRadius": 12,
+                                              "stroke": "$hairline",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "layout": "vertical",
+                                              "children": [
+                                                {
+                                                  "id": "ptx20",
+                                                  "type": "ref",
+                                                  "ref": "h6DbWB",
+                                                  "name": "Header",
+                                                  "width": "fill_container",
+                                                  "descendants": {
+                                                    "ooGL0": {
+                                                      "icon": "coffee"
+                                                    },
+                                                    "auI0f": {
+                                                      "content": "EXCLUSIONS"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "SVsBM",
+                                                  "name": "Intro",
+                                                  "width": "fill_container",
+                                                  "stroke": "$hairline",
+                                                  "strokeWidth": {
+                                                    "bottom": 1
+                                                  },
+                                                  "strokeAlignment": "inner",
+                                                  "padding": [
+                                                    12,
+                                                    14
+                                                  ],
+                                                  "children": [
+                                                    {
+                                                      "type": "text",
+                                                      "id": "OLNyQ",
+                                                      "name": "Text",
+                                                      "fill": "$label-dim",
+                                                      "textGrowth": "fixed-width",
+                                                      "width": "fill_container",
+                                                      "content": "When one of these apps is in the foreground, Elapse takes it for a break: the session counter stops at once, and after the break threshold the session ends.",
+                                                      "lineHeight": 1.4,
+                                                      "fontFamily": "$ui",
+                                                      "fontSize": 11,
+                                                      "fontWeight": "normal"
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "TEDQQ",
+                                                  "name": "App VLC",
+                                                  "width": "fill_container",
+                                                  "stroke": "$hairline",
+                                                  "strokeWidth": {
+                                                    "bottom": 1
+                                                  },
+                                                  "strokeAlignment": "inner",
+                                                  "gap": 10,
+                                                  "padding": [
+                                                    10,
+                                                    14
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "eFjqZ",
+                                                      "name": "App icon",
+                                                      "width": 20,
+                                                      "height": 20,
+                                                      "fill": {
+                                                        "type": "gradient",
+                                                        "gradientType": "linear",
+                                                        "enabled": true,
+                                                        "rotation": 180,
+                                                        "size": {
+                                                          "height": 1
+                                                        },
+                                                        "colors": [
+                                                          {
+                                                            "color": "#FF9A3C",
+                                                            "position": 0
+                                                          },
+                                                          {
+                                                            "color": "#E8590C",
+                                                            "position": 1
+                                                          }
+                                                        ]
+                                                      },
+                                                      "cornerRadius": 5,
+                                                      "justifyContent": "center",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "icon",
+                                                          "id": "y6KAQB",
+                                                          "name": "Glyph",
+                                                          "width": 12,
+                                                          "height": 12,
+                                                          "icon": "traffic-cone",
+                                                          "library": "lucide",
+                                                          "fill": "#FFFFFF"
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "uJJrw",
+                                                      "name": "Name",
+                                                      "fill": "$on-glass",
+                                                      "textGrowth": "fixed-width",
+                                                      "width": "fill_container",
+                                                      "content": "VLC",
+                                                      "fontFamily": "$ui",
+                                                      "fontSize": 13,
+                                                      "fontWeight": "500"
+                                                    },
+                                                    {
+                                                      "id": "hHWcE",
+                                                      "type": "ref",
+                                                      "ref": "EfyNs",
+                                                      "name": "Remove",
+                                                      "descendants": {
+                                                        "ikXwT": {
+                                                          "content": "Remove"
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "mwTle",
+                                                  "name": "App Spotify",
+                                                  "width": "fill_container",
+                                                  "stroke": "$hairline",
+                                                  "strokeWidth": {
+                                                    "bottom": 1
+                                                  },
+                                                  "strokeAlignment": "inner",
+                                                  "gap": 10,
+                                                  "padding": [
+                                                    10,
+                                                    14
+                                                  ],
+                                                  "alignItems": "center",
+                                                  "children": [
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "ivydH",
+                                                      "name": "App icon",
+                                                      "width": 20,
+                                                      "height": 20,
+                                                      "fill": {
+                                                        "type": "gradient",
+                                                        "gradientType": "linear",
+                                                        "enabled": true,
+                                                        "rotation": 180,
+                                                        "size": {
+                                                          "height": 1
+                                                        },
+                                                        "colors": [
+                                                          {
+                                                            "color": "#3BE477",
+                                                            "position": 0
+                                                          },
+                                                          {
+                                                            "color": "#1DB954",
+                                                            "position": 1
+                                                          }
+                                                        ]
+                                                      },
+                                                      "cornerRadius": 5,
+                                                      "justifyContent": "center",
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "icon",
+                                                          "id": "JBP2W",
+                                                          "name": "Glyph",
+                                                          "width": 12,
+                                                          "height": 12,
+                                                          "icon": "music-2",
+                                                          "library": "lucide",
+                                                          "fill": "#FFFFFF"
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "text",
+                                                      "id": "TwR5F",
+                                                      "name": "Name",
+                                                      "fill": "$on-glass",
+                                                      "textGrowth": "fixed-width",
+                                                      "width": "fill_container",
+                                                      "content": "Spotify",
+                                                      "fontFamily": "$ui",
+                                                      "fontSize": 13,
+                                                      "fontWeight": "500"
+                                                    },
+                                                    {
+                                                      "id": "m9PQaT",
+                                                      "type": "ref",
+                                                      "ref": "EfyNs",
+                                                      "name": "Remove",
+                                                      "descendants": {
+                                                        "ikXwT": {
+                                                          "content": "Remove"
+                                                        }
+                                                      }
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "I6b3Z",
+                                                  "name": "Add",
+                                                  "width": "fill_container",
+                                                  "padding": [
+                                                    12,
+                                                    14
+                                                  ],
+                                                  "children": [
+                                                    {
+                                                      "type": "frame",
+                                                      "id": "oP1nF",
+                                                      "name": "Add app",
+                                                      "height": 24,
+                                                      "fill": "$control",
+                                                      "cornerRadius": 6,
+                                                      "stroke": "$control-stroke",
+                                                      "strokeWidth": 1,
+                                                      "strokeAlignment": "inner",
+                                                      "gap": 6,
+                                                      "padding": [
+                                                        0,
+                                                        8,
+                                                        0,
+                                                        10
+                                                      ],
+                                                      "alignItems": "center",
+                                                      "children": [
+                                                        {
+                                                          "type": "text",
+                                                          "id": "amRsa",
+                                                          "name": "Label",
+                                                          "fill": "$on-glass-2",
+                                                          "content": "Add app",
+                                                          "fontFamily": "$ui",
+                                                          "fontSize": 12,
+                                                          "fontWeight": "500"
+                                                        },
+                                                        {
+                                                          "type": "icon",
+                                                          "id": "MMW8N",
+                                                          "name": "Chevron",
+                                                          "width": 11,
+                                                          "height": 11,
+                                                          "icon": "chevron-down",
+                                                          "library": "lucide",
+                                                          "fill": "$label-dim"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "id": "vCQUw",
+                                              "type": "ref",
+                                              "ref": "b22kJ",
+                                              "name": "Card UPDATES",
+                                              "width": "fill_container"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "cornerRadius": 3,
+                                  "id": "cw6ij",
+                                  "x": 890,
+                                  "y": 234,
+                                  "name": "Scrollbar",
+                                  "fill": "#FFFFFF33",
+                                  "width": 5,
+                                  "height": 566
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BVVE9",
+                          "name": "Decisions",
+                          "width": 560,
+                          "layout": "vertical",
+                          "gap": 26,
+                          "padding": [
+                            8,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "qvW1x",
+                              "name": "Caption",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "xSYKa",
+                                  "name": "Title",
+                                  "fill": "$ink",
+                                  "content": "S1 · Settings · up to date",
+                                  "fontFamily": "$ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "PLMH6",
+                                  "name": "Body",
+                                  "fill": "$ink-soft",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "The page scrolled to its end at the default 1120 × 804. UPDATES is the last card on the right, so at the top of the page it sits below the window's edge; the cards keep their size and the page scrolls.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$ui",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "NX5kC",
+                              "name": "Decision 06",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qw0bb",
+                                  "name": "Head",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Hbirl",
+                                      "name": "Num",
+                                      "fill": "$ink-soft",
+                                      "content": "06",
+                                      "fontFamily": "$mono",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "nAmXy",
+                                      "name": "Title",
+                                      "fill": "$ink",
+                                      "content": "Updates: one card, no nagging",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "t9qRsU",
+                                  "name": "Body",
+                                  "fill": "$ink-soft",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "The version, what the updater is doing, and one button. A waiting update changes this row and one item in the menu bar's menu, nothing else: no dialog, no badge, no colour. It installs during a real break, 5 minutes away from the keyboard.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$ui",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "o7jl9u",
+                      "name": "Other states",
+                      "gap": 56,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "icXxh",
+                          "name": "Checking state",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "zRTZQ",
+                              "name": "S2 · Settings · checking",
+                              "fill": "$window",
+                              "cornerRadius": 16,
+                              "padding": 20,
+                              "children": [
+                                {
+                                  "id": "kLCUM",
+                                  "type": "ref",
+                                  "ref": "b22kJ",
+                                  "name": "Card UPDATES",
+                                  "descendants": {
+                                    "soCAs/IPCz2": {
+                                      "content": "Checking…"
+                                    },
+                                    "Y0slF": {
+                                      "enabled": true
+                                    },
+                                    "ibU2P": {
+                                      "opacity": 0.4
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "F7ghn",
+                              "name": "Caption",
+                              "width": 454,
+                              "layout": "vertical",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "n50i0",
+                                  "name": "Title",
+                                  "fill": "$ink",
+                                  "content": "S2 · Settings · checking",
+                                  "fontFamily": "$ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "xEYy7",
+                                  "name": "Body",
+                                  "fill": "$ink-soft",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "While a check runs, by hand or in the background, the button is disabled.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$ui",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "jkuoG",
+                          "name": "Update waiting state",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "z0wjJT",
+                              "name": "S3 · Settings · update waiting",
+                              "fill": "$window",
+                              "cornerRadius": 16,
+                              "padding": 20,
+                              "children": [
+                                {
+                                  "id": "I3aPQ5",
+                                  "type": "ref",
+                                  "ref": "b22kJ",
+                                  "name": "Card UPDATES",
+                                  "descendants": {
+                                    "soCAs/IPCz2": {
+                                      "content": "Version 0.5.0 is ready — it installs during your next break"
+                                    },
+                                    "ibU2P/ikXwT": {
+                                      "content": "Install now"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "T86Hr",
+                              "name": "Caption",
+                              "width": 454,
+                              "layout": "vertical",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "IDUCm",
+                                  "name": "Title",
+                                  "fill": "$ink",
+                                  "content": "S3 · Settings · update waiting",
+                                  "fontFamily": "$ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "pFcZl",
+                                  "name": "Body",
+                                  "fill": "$ink-soft",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Install now restarts Elapse at once. The current session is kept, as after any restart.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$ui",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "p5608",
+                          "name": "Couldn't check state",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "h5x6R",
+                              "name": "S4 · Settings · couldn't check",
+                              "fill": "$window",
+                              "cornerRadius": 16,
+                              "padding": 20,
+                              "children": [
+                                {
+                                  "id": "sZdJU",
+                                  "type": "ref",
+                                  "ref": "b22kJ",
+                                  "name": "Card UPDATES",
+                                  "descendants": {
+                                    "soCAs/IPCz2": {
+                                      "content": "Couldn't check for updates · offline",
+                                      "fill": "$on-glass-3"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "CKlda",
+                              "name": "Caption",
+                              "width": 454,
+                              "layout": "vertical",
+                              "gap": 6,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "w4wD4",
+                                  "name": "Title",
+                                  "fill": "$ink",
+                                  "content": "S4 · Settings · couldn't check",
+                                  "fontFamily": "$ui",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "R9ssD",
+                                  "name": "Body",
+                                  "fill": "$ink-soft",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Dim text, not a warning: the next background check tries again by itself.",
+                                  "lineHeight": 1.5,
+                                  "fontFamily": "$ui",
+                                  "fontSize": 12.5,
+                                  "fontWeight": "normal"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -66865,6 +68682,596 @@
                                   "letterSpacing": -0.3
                                 }
                               ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "hxVQj",
+          "x": 4890,
+          "y": 1892,
+          "name": "Menu bar menu",
+          "width": 1288,
+          "fill": "#FFFFFF",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "ux4G6",
+              "name": "Header",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                34,
+                40,
+                28,
+                40
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "MtZ2N",
+                  "name": "Kicker",
+                  "fill": "$ink-soft",
+                  "content": "MENU BAR · CHECK FOR UPDATES",
+                  "lineHeight": 1,
+                  "fontFamily": "$ui",
+                  "fontSize": 10,
+                  "fontWeight": "700",
+                  "letterSpacing": 1.4
+                },
+                {
+                  "type": "text",
+                  "id": "qRGVq",
+                  "name": "Title",
+                  "fill": "$ink",
+                  "content": "The menu under the menu bar item",
+                  "lineHeight": 1.1,
+                  "fontFamily": "$ui",
+                  "fontSize": 26,
+                  "fontWeight": "600",
+                  "letterSpacing": -0.6
+                },
+                {
+                  "type": "text",
+                  "id": "Dr9U1",
+                  "name": "Desc",
+                  "fill": "$ink-soft",
+                  "textGrowth": "fixed-width",
+                  "width": 820,
+                  "content": "One new item under Settings. With an update waiting for a break, the same item offers the restart instead. Nothing else in the menu changes, and the menu bar item carries no badge.",
+                  "lineHeight": 1.5,
+                  "fontFamily": "$ui",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "QxykZ",
+                  "name": "Spec",
+                  "opacity": 0.65,
+                  "fill": "$ink-soft",
+                  "textGrowth": "fixed-width",
+                  "width": 900,
+                  "content": "Native NSMenu, dark menu bar, macOS 26 · opens on a right click or ⌃ click · screen codes: M (menu bar)",
+                  "lineHeight": 1.4,
+                  "fontFamily": "$ui",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "jSY4q",
+              "name": "Stage",
+              "width": "fill_container",
+              "fill": "$paper",
+              "layout": "vertical",
+              "gap": 56,
+              "padding": [
+                56,
+                56,
+                72,
+                56
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WGv0t",
+                  "name": "Screens",
+                  "gap": 56,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ijHP3",
+                      "name": "Menu state",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "cE8bO",
+                          "name": "M1 · Menu",
+                          "clip": true,
+                          "width": 560,
+                          "height": 290,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 200,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "#3B3F58",
+                                "position": 0
+                              },
+                              {
+                                "color": "#2A2F3F",
+                                "position": 0.5
+                              },
+                              {
+                                "color": "#6B4E4A",
+                                "position": 1
+                              }
+                            ]
+                          },
+                          "cornerRadius": 16,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "id": "RFjc0",
+                              "type": "ref",
+                              "ref": "c1cFh",
+                              "name": "Menu bar",
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "RL9UH",
+                              "type": "ref",
+                              "ref": "Ei2Mq",
+                              "name": "Menu",
+                              "x": 257,
+                              "y": 36
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GXrth",
+                          "name": "Caption",
+                          "width": 560,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LiJxm",
+                              "name": "Title",
+                              "fill": "$ink",
+                              "content": "M1 · Menu",
+                              "fontFamily": "$ui",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "EZyKD",
+                              "name": "Body",
+                              "fill": "$ink-soft",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "A check started here shows Sparkle's own window with the result. It is the only window the updater ever opens.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$ui",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lUPDm",
+                      "name": "Update waiting state",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "GSfZL",
+                          "name": "M2 · Menu · update waiting",
+                          "clip": true,
+                          "width": 560,
+                          "height": 290,
+                          "fill": {
+                            "type": "gradient",
+                            "gradientType": "linear",
+                            "enabled": true,
+                            "rotation": 200,
+                            "size": {
+                              "height": 1
+                            },
+                            "colors": [
+                              {
+                                "color": "#3B3F58",
+                                "position": 0
+                              },
+                              {
+                                "color": "#2A2F3F",
+                                "position": 0.5
+                              },
+                              {
+                                "color": "#6B4E4A",
+                                "position": 1
+                              }
+                            ]
+                          },
+                          "cornerRadius": 16,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "id": "ewI2R",
+                              "type": "ref",
+                              "ref": "c1cFh",
+                              "name": "Menu bar",
+                              "x": 0,
+                              "y": 0
+                            },
+                            {
+                              "id": "FgfJn",
+                              "type": "ref",
+                              "ref": "Ei2Mq",
+                              "name": "Menu",
+                              "x": 257,
+                              "y": 36,
+                              "descendants": {
+                                "usJMs/eNwMs": {
+                                  "content": "Restart to Update to 0.5.0"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "F0AAqB",
+                          "name": "Caption",
+                          "width": 560,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "C8pAX",
+                              "name": "Title",
+                              "fill": "$ink",
+                              "content": "M2 · Menu · update waiting",
+                              "fontFamily": "$ui",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "az6zz",
+                              "name": "Body",
+                              "fill": "$ink-soft",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Restarts at once instead of waiting for the break. The current session is kept, as after any restart.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$ui",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zs47u",
+                  "name": "Components",
+                  "width": "fill_container",
+                  "fill": "$night",
+                  "layout": "vertical",
+                  "gap": 24,
+                  "padding": 40,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Uhf4M",
+                      "name": "Kicker",
+                      "fill": "$on-glass-3",
+                      "content": "MENU BAR COMPONENTS",
+                      "lineHeight": 1,
+                      "fontFamily": "$ui",
+                      "fontSize": 10,
+                      "fontWeight": "700",
+                      "letterSpacing": 1.4
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h8YPP",
+                      "name": "Shelf",
+                      "gap": 40,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XZ5Fz",
+                          "name": "Menu item / label, shortcut",
+                          "reusable": true,
+                          "width": 248,
+                          "height": 24,
+                          "gap": 24,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "eNwMs",
+                              "name": "Label",
+                              "fill": "$on-glass",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Settings…",
+                              "fontFamily": "$ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "polOw",
+                              "name": "Shortcut",
+                              "fill": "$on-glass-3",
+                              "content": "⌘,",
+                              "fontFamily": "$ui",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ei2Mq",
+                          "name": "Menu / Elapse",
+                          "reusable": true,
+                          "width": 248,
+                          "fill": "$glass",
+                          "cornerRadius": 13,
+                          "stroke": "$hairline",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "effect": [
+                            {
+                              "type": "background_blur",
+                              "radius": 30
+                            },
+                            {
+                              "type": "shadow",
+                              "shadowType": "outer",
+                              "color": "#00000059",
+                              "offset": {
+                                "x": 0,
+                                "y": 10
+                              },
+                              "blur": 30
+                            }
+                          ],
+                          "layout": "vertical",
+                          "padding": [
+                            6,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "id": "X1yRQ",
+                              "type": "ref",
+                              "ref": "XZ5Fz",
+                              "name": "History",
+                              "width": "fill_container",
+                              "descendants": {
+                                "eNwMs": {
+                                  "content": "History…"
+                                },
+                                "polOw": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "zHHLD",
+                              "type": "ref",
+                              "ref": "XZ5Fz",
+                              "name": "Settings",
+                              "width": "fill_container",
+                              "descendants": {
+                                "eNwMs": {
+                                  "content": "Settings…"
+                                },
+                                "polOw": {
+                                  "content": "⌘,"
+                                }
+                              }
+                            },
+                            {
+                              "id": "usJMs",
+                              "type": "ref",
+                              "ref": "XZ5Fz",
+                              "name": "Updates",
+                              "width": "fill_container",
+                              "descendants": {
+                                "eNwMs": {
+                                  "content": "Check for Updates…"
+                                },
+                                "polOw": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "id": "l42Fk",
+                              "type": "ref",
+                              "ref": "XZ5Fz",
+                              "name": "Start over",
+                              "width": "fill_container",
+                              "descendants": {
+                                "eNwMs": {
+                                  "content": "Start the session over"
+                                },
+                                "polOw": {
+                                  "enabled": false
+                                }
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "aZMKl",
+                              "name": "Separator",
+                              "width": "fill_container",
+                              "height": 11,
+                              "padding": [
+                                5,
+                                14
+                              ],
+                              "children": [
+                                {
+                                  "type": "rectangle",
+                                  "id": "rvrzX",
+                                  "name": "Line",
+                                  "fill": "$hairline",
+                                  "width": "fill_container",
+                                  "height": 1
+                                }
+                              ]
+                            },
+                            {
+                              "id": "jIMGF",
+                              "type": "ref",
+                              "ref": "XZ5Fz",
+                              "name": "Quit",
+                              "width": "fill_container",
+                              "descendants": {
+                                "eNwMs": {
+                                  "content": "Quit Elapse"
+                                },
+                                "polOw": {
+                                  "content": "⌘Q"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c1cFh",
+                          "name": "Menu bar / Elapse open",
+                          "reusable": true,
+                          "width": 560,
+                          "height": 30,
+                          "fill": "#00000066",
+                          "gap": 14,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "kXm46",
+                              "name": "Elapse item",
+                              "height": 24,
+                              "fill": "$hairline",
+                              "cornerRadius": 12,
+                              "gap": 4,
+                              "padding": [
+                                0,
+                                9
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "p6FsV",
+                                  "name": "Time",
+                                  "fill": "$on-glass",
+                                  "content": "23m",
+                                  "fontFamily": "$ui",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "JEWIB",
+                              "name": "Battery",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "battery-full",
+                              "library": "lucide",
+                              "fill": "$on-glass"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "JMtsB",
+                              "name": "Wi-Fi",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "wifi",
+                              "library": "lucide",
+                              "fill": "$on-glass"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "KyXIN",
+                              "name": "Search",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "search",
+                              "library": "lucide",
+                              "fill": "$on-glass"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "WItbZ",
+                              "name": "Control Centre",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "toggle-right",
+                              "library": "lucide",
+                              "fill": "$on-glass"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Z3zto4",
+                              "name": "Clock",
+                              "fill": "$on-glass",
+                              "content": "Thu 24 Sep 14:32",
+                              "fontFamily": "$ui",
+                              "fontSize": 13,
+                              "fontWeight": "500"
                             }
                           ]
                         }

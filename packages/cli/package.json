@@ -1,13 +1,16 @@
 {
     "name": "@elapse/cli",
     "private": true,
-    "description": "The elapse CLI (`bun elapse …`): the pen commands for design.pen",
+    "description": "The elapse CLI (`bun elapse …`): the pen commands for design.pen and the release planner",
     "bin": {
         "elapse": "src/cli.ts"
     },
     "type": "module",
     "dependencies": {
+        "@nzyme/bitwarden": "workspace:*",
         "@nzyme/cli-core": "workspace:*",
-        "@nzyme/pen": "workspace:*"
+        "@nzyme/ioc": "workspace:*",
+        "@nzyme/pen": "workspace:*",
+        "@nzyme/secrets": "workspace:*"
     }
 }

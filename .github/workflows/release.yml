@@ -1,0 +1,296 @@
+# Releases Elapse on every push to main that brings a feature, a fix, a performance change or a
+# breaking change since the last `vX.Y.Z` tag (`bun elapse release plan`); any other push ends after
+# `plan` with nothing released. A release runs the checks, builds a universal app signed with
+# Developer ID, notarizes and staples it, signs its Sparkle appcast and renders the Homebrew cask,
+# verifying each (scripts/release-build.sh, scripts/appcast.sh, scripts/cask.sh). Only then does
+# `publish` create the GitHub Release, and the tag with it, on the exact commit; `tap` pushes the
+# cask to kedrzu/homebrew-tap and `brew-verify` installs it from there on a clean runner. The app
+# finds the update at releases/latest/download/appcast.xml, so a release reaches users once it is
+# GitHub's latest.
+#
+# A failure before `publish` leaves nothing behind; the next push to main plans again from the tags
+# that exist. A failure in `tap` or `brew-verify` leaves a published release: fix the cause and use
+# "Re-run failed jobs", never "Re-run all jobs" (`plan` refuses a commit that already has a tag).
+#
+# A pull request that touches the release machinery gets a dry run: the same checks, build,
+# notarization, appcast and cask with version 0.0.<run number>, uploaded as the run's artifacts. It
+# creates no tag, no release and no tap commit. (It rides on pull_request because GitHub offers
+# workflow_dispatch only for workflows already on the default branch.)
+#
+# Secrets, each in the one step that needs it:
+#   build: APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#          APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID, SPARKLE_PRIVATE_KEY;
+#   tap:   HOMEBREW_TAP_DEPLOY_KEY (an SSH deploy key with write access to kedrzu/homebrew-tap).
+# `publish` uses the default token with contents: write. Third-party actions are pinned by commit.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - scripts/**
+      - packaging/**
+      - Tools/VerifyAppcast.swift
+      - .github/workflows/release.yml
+      - project.yml
+      - Makefile
+      - Sources/Elapse/Resources/Info.plist
+
+# One release at a time: the tags one run creates are the input of the next run's plan. A push that
+# arrives meanwhile waits; GitHub keeps only the newest waiting run, which plans over every commit
+# since the last tag, so nothing is lost. A pull request's dry run is superseded by its next push.
+concurrency:
+  group: ${{ github.event_name == 'push' && 'release' || format('release-pr-{0}', github.event.number) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  plan:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      # Empty when nothing is to be released, which skips every job below.
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # The plan reads the tags and the whole history.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      # A second attempt of a run whose release was published would find the commit tagged and
+      # quietly release nothing, leaving a failed tap or brew-verify behind it. Refuse it instead;
+      # a re-run after a failure before publish (a flaky check) plans again, which is safe.
+      - name: Refuse a re-run of a released commit
+        if: github.event_name == 'push' && github.run_attempt != '1'
+        run: |
+          tags="$(git tag --points-at "$GITHUB_SHA" --list 'v*')"
+          if [ -n "$tags" ]; then
+            echo "::error::$GITHUB_SHA is already released as $tags. Use \"Re-run failed jobs\" to finish it, not \"Re-run all jobs\"."
+            exit 1
+          fi
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      # Writes the notes, and appends tag= and version= to GITHUB_OUTPUT, only when a release is
+      # due; otherwise it prints "Nothing to release" and exits 0.
+      - name: Plan the release
+        id: plan
+        run: bun elapse release plan --notes "$RUNNER_TEMP/notes.md"
+
+      # A dry run always builds, under a version that is never published.
+      - name: Name the version
+        id: version
+        env:
+          PLANNED: ${{ steps.plan.outputs.version }}
+          DRY_RUN_VERSION: 0.0.${{ github.run_number }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            version="$DRY_RUN_VERSION"
+            [ -f "$RUNNER_TEMP/notes.md" ] || printf 'Dry run: nothing to release since the last tag.\n' >"$RUNNER_TEMP/notes.md"
+          else
+            version="$PLANNED"
+          fi
+          if [ -n "$version" ]; then
+            echo "version=$version" >>"$GITHUB_OUTPUT"
+            echo "Building Elapse $version"
+          fi
+
+      - name: Upload the notes
+        if: steps.version.outputs.version != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: ${{ runner.temp }}/notes.md
+          if-no-files-found: error
+
+  build:
+    needs: [checks, plan]
+    if: needs.plan.outputs.version != ''
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      # No submodules and no bun: nothing here needs them, and nothing but the scripts should run
+      # beside the signing secrets.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+          path: ${{ runner.temp }}/notes
+
+      # `make` runs `xcodegen generate`. The Makefile's pinned /Applications/Xcode.app is the
+      # runner image's symlink to its default Xcode, so release-build.sh's `make build` finds it.
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build, sign, notarize and staple
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: scripts/release-build.sh "$VERSION"
+
+      # In the same job as the build: sign_update comes from the Sparkle package in its derived data.
+      - name: Sign and verify the appcast
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: scripts/appcast.sh "$VERSION" --notes "$RUNNER_TEMP/notes/notes.md"
+
+      - name: Render and check the cask
+        run: |
+          sha256="$(shasum -a 256 "build/release/Elapse-$VERSION.zip" | cut -d' ' -f1)"
+          scripts/cask.sh "$VERSION" "$sha256"
+
+      - name: Upload the release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            build/release/Elapse-${{ env.VERSION }}.zip
+            build/release/appcast.xml
+            build/release/elapse.rb
+          if-no-files-found: error
+
+  # Everything from here on publishes, so none of it runs in a dry run.
+  publish:
+    needs: [plan, build]
+    if: github.event_name == 'push' && needs.plan.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+          path: notes
+
+      # `gh release create` would attach the release to a tag pushed since the plan instead of
+      # failing, so an existing tag is refused here, right before it.
+      - name: Refuse an existing tag
+        run: |
+          tag="v$VERSION"
+          if gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref' | grep -qx "refs/tags/$tag"; then
+            echo "::error::$tag already exists"
+            exit 1
+          fi
+
+      # The tag comes into existence with the release, on the commit this run built. --latest: the
+      # app's feed is releases/latest/download/appcast.xml.
+      - name: Create the tag and the GitHub Release
+        run: |
+          gh release create "v$VERSION" "release/Elapse-$VERSION.zip" release/appcast.xml \
+            --target "$GITHUB_SHA" --title "Elapse $VERSION" --notes-file notes/notes.md --latest
+
+  # Runs on its own after "Re-run failed jobs": it needs only the artifact and the deploy key, and
+  # a cask identical to the tap's is success without a commit.
+  tap:
+    needs: [plan, publish]
+    runs-on: macos-26
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      # GitHub's published host key (api.github.com/meta), not ssh-keyscan, which would trust
+      # whoever answers.
+      - name: Clone kedrzu/homebrew-tap
+        env:
+          DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+        run: |
+          ssh_dir="$RUNNER_TEMP/ssh"
+          (umask 077 && mkdir -p "$ssh_dir" && printf '%s\n' "$DEPLOY_KEY" >"$ssh_dir/deploy_key")
+          echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' >"$ssh_dir/known_hosts"
+          ssh_command="ssh -i $ssh_dir/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$ssh_dir/known_hosts -o StrictHostKeyChecking=yes"
+          echo "GIT_SSH_COMMAND=$ssh_command" >>"$GITHUB_ENV"
+          GIT_SSH_COMMAND="$ssh_command" git clone --depth 1 git@github.com:kedrzu/homebrew-tap.git homebrew-tap
+
+      # `brew audit` reads a cask through an installed tap, so the commit is made first and the clone
+      # tapped from its own path; nothing reaches kedrzu/homebrew-tap until the push below. `--online`
+      # also fetches the zip from the release `publish` just made.
+      - name: Check the cask in the tap
+        working-directory: homebrew-tap
+        run: |
+          mkdir -p Casks
+          cp ../release/elapse.rb Casks/elapse.rb
+          brew style Casks/elapse.rb
+          git add Casks/elapse.rb
+          if git diff --cached --quiet; then
+            echo "The tap already has elapse $VERSION"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "elapse $VERSION"
+          fi
+          brew tap kedrzu/tap "$PWD"
+          # Homebrew 7 refuses to load a cask from a tap nobody trusted; older versions have no
+          # `trust` and load it anyway.
+          if brew commands --quiet | grep -qx trust; then brew trust --tap kedrzu/tap; fi
+          brew audit --cask --online --strict kedrzu/tap/elapse
+
+      - name: Push the cask
+        working-directory: homebrew-tap
+        run: git push origin HEAD
+
+      - name: Remove the deploy key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/ssh"
+
+  # What a user gets: the cask from the tap, on a machine that never had Elapse.
+  brew-verify:
+    needs: [plan, tap]
+    runs-on: macos-26
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      # What README tells a user to run: tap, trust (Homebrew 7 refuses untrusted taps), install.
+      - name: Install from kedrzu/tap
+        run: |
+          brew tap kedrzu/tap
+          if brew commands --quiet | grep -qx trust; then brew trust --cask kedrzu/tap/elapse; fi
+          brew install --cask kedrzu/tap/elapse
+
+      - name: Check the installed app
+        run: |
+          app=/Applications/Elapse.app
+          installed="$(plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")"
+          if [ "$installed" != "$VERSION" ]; then
+            echo "::error::brew installed Elapse $installed, not $VERSION"
+            exit 1
+          fi
+          spctl --assess --type execute -vv "$app"
+
+      - name: Uninstall
+        run: brew uninstall --cask elapse

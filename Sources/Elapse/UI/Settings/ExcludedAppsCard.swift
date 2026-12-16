@@ -104,10 +104,10 @@ struct ExcludedAppsCard: View {
         // returns, so holding `actions` across the call is enough.
         withExtendedLifetime(actions) {
             if let view = anchor.view {
-                menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.isFlipped ? view.bounds.maxY + 4 : -4),
-                           in: view)
+                _ = menu.popUp(positioning: nil, at: NSPoint(x: 0, y: view.isFlipped ? view.bounds.maxY + 4 : -4),
+                               in: view)
             } else {
-                menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
+                _ = menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
             }
         }
     }

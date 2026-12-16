@@ -1,7 +1,7 @@
 # Architecture
 
 Elapse is a passive monitor of continuous work at a Mac: Swift 6 (`SWIFT_STRICT_CONCURRENCY: complete`), AppKit and
-SwiftUI, XcodeGen, no external dependencies. The product and how it works: `README.md`; why each design decision was
+SwiftUI, XcodeGen, one external dependency (Sparkle, for updates). The product and how it works: `README.md`; why each design decision was
 made: `docs/spec.md`; how the repo is built and its tooling: `ARCHITECTURE.md`. This file holds only what the code
 does not show.
 
@@ -9,6 +9,9 @@ does not show.
   `design.pen` and `bun nzyme quiet-run`. The app never depends on them.
 - **Work inside `nzyme/`** follows `nzyme/CLAUDE.md`. A change there is a pull request to `kedrzu/nzyme`; this repo
   then pins the merged commit.
+- **Releases happen on merge:** a PR with a releasable Conventional Commit title becomes a release, which Elapse
+  installs on its own during a break. How, and what to do when it fails: `docs/releasing.md`.
+- **`bun secrets`** manages the release secrets in Bitwarden: `docs/secrets.md`.
 - **Generated, never edit:** `Elapse.xcodeproj` (gitignored, from `project.yml` by `make gen`).
 
 ## Elapse runs live here
@@ -62,7 +65,8 @@ Run from the repo root:
 - `zsh setup.sh` — full setup: registers the Pen merge driver, in a worktree catches up with `origin/main` and copies
   the local files, checks out the pinned submodule, `bun install`, the Claude Code plugins.
 - `make test` — the unit tests (the XCTest host is the app itself — see the pitfalls).
-- `make install` — Release → `/Applications/Elapse.app` + restart. **This is how Michał sees changes.**
+- `make install` — Release → `/Applications/Elapse.app` + restart. **This is how Michał sees changes.** The build
+  gets the last tag's version and is replaced by the next release.
 - `make run` — Debug + `ELAPSE_FAST=1`. Separate data, factory settings — it will *not* show his session.
 - `make gen` — regenerates `Elapse.xcodeproj` from `project.yml`.
 - `make uninstall` — removes the app; the login item has to be removed by hand in System Settings.

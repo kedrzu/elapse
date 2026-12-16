@@ -13,3 +13,4 @@ node_modules/
 # Local, per-person and pipeline scratch
 CLAUDE.local.md
 .context/
+*.tsbuildinfo

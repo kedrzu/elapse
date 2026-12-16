@@ -30,6 +30,19 @@
 	<false/>
 	<key>NSSupportsAutomaticTermination</key>
 	<false/>
+	<!-- Sparkle. The feed is the appcast attached to the latest GitHub release;
+	     the key verifies every update's EdDSA signature. Checks and downloads
+	     run unattended; when an update installs is AppUpdater's decision. -->
+	<key>SUFeedURL</key>
+	<string>https://github.com/kedrzu/elapse/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>e/qZj5nrwuX/MwsCP/QCXmLtl4Tlw+kozfXSyot9Bds=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 	<key>NSHumanReadableCopyright</key>
 	<string></string>
 </dict>
