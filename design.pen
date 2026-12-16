@@ -69342,7 +69342,7 @@
                   "fill": "$ink-soft",
                   "textGrowth": "fixed-width",
                   "width": 820,
-                  "content": "Four images for the GitHub README, one per section. All share one dusk desktop, and the pill and the windows are instances of the real ones, so a change to either reaches the shots.",
+                  "content": "Four images for the GitHub README, one per section, and the repository's social preview. All share one dusk desktop and one day, and the pill and the windows are instances of the real ones, so a change to either reaches the shots.",
                   "lineHeight": 1.5,
                   "fontFamily": "$ui",
                   "fontSize": 13,
@@ -69356,7 +69356,7 @@
                   "fill": "$ink-soft",
                   "textGrowth": "fixed-width",
                   "width": 900,
-                  "content": "Each R frame is exactly one exported PNG at 2x · shown 800 px wide on a white or a dark page · R1 960 pt wide, R2 1100, R3 and R4 1280 · corners 20, window corners 16 · screen codes: R (README)",
+                  "content": "Each R frame is exactly one exported PNG at 2x · R1–R4 shown 800 px wide on a white or a dark page · R1 960 pt wide, R2 1100, R3 and R4 1280 · corners 20, window corners 16 · R5 1280 × 640, square corners · Thursday 24 September: R3 and R4 at 14:32, R1, R2 and R5 at 15:01 · screen codes: R1–R5 (README)",
                   "lineHeight": 1.4,
                   "fontFamily": "$ui",
                   "fontSize": 11,
@@ -71316,6 +71316,9 @@
                                 },
                                 "GDukJ/p6FsV": {
                                   "content": "52m"
+                                },
+                                "GDukJ/Z3zto4": {
+                                  "content": "Thu 24 Sep 15:01"
                                 }
                               }
                             },
@@ -71329,6 +71332,9 @@
                               "descendants": {
                                 "T2pf0": {
                                   "content": "52:13"
+                                },
+                                "SK5wt": {
+                                  "content": "1h 40m"
                                 }
                               }
                             }
@@ -71424,6 +71430,9 @@
                                       "descendants": {
                                         "T2pf0": {
                                           "content": "52:13"
+                                        },
+                                        "SK5wt": {
+                                          "content": "1h 40m"
                                         }
                                       }
                                     },
@@ -71451,7 +71460,12 @@
                                       "id": "S1ozQ",
                                       "type": "ref",
                                       "ref": "H4YYbi",
-                                      "name": "Pill"
+                                      "name": "Pill",
+                                      "descendants": {
+                                        "H1GKz": {
+                                          "content": "1h 40m"
+                                        }
+                                      }
                                     },
                                     {
                                       "type": "text",
@@ -71477,7 +71491,12 @@
                                       "id": "UcatT",
                                       "type": "ref",
                                       "ref": "rA5oJ",
-                                      "name": "Pill"
+                                      "name": "Pill",
+                                      "descendants": {
+                                        "xIuR4": {
+                                          "content": "1h 40m"
+                                        }
+                                      }
                                     },
                                     {
                                       "type": "text",
@@ -71639,7 +71658,7 @@
                           "name": "R4 · Settings window",
                           "clip": true,
                           "width": 1280,
-                          "height": 751,
+                          "height": 1032,
                           "cornerRadius": 20,
                           "layout": "none",
                           "children": [
@@ -71651,7 +71670,7 @@
                               "x": 0,
                               "y": 0,
                               "width": 1280,
-                              "height": 751
+                              "height": 1032
                             },
                             {
                               "id": "gfgv4",
@@ -71668,12 +71687,23 @@
                               "name": "Window",
                               "x": 80,
                               "y": 83,
+                              "effect": {
+                                "type": "shadow",
+                                "shadowType": "outer",
+                                "color": "#00000059",
+                                "offset": {
+                                  "x": 0,
+                                  "y": 8
+                                },
+                                "blur": 20
+                              },
                               "descendants": {
                                 "j9qe2f": {
                                   "id": "baeqk",
                                   "type": "ref",
                                   "ref": "SzXQL",
                                   "name": "Window screen",
+                                  "height": 1130,
                                   "descendants": {
                                     "W7dVj": {
                                       "y": 0
@@ -71703,8 +71733,12 @@
                                         ]
                                       }
                                     },
+                                    "vCQUw": {
+                                      "enabled": false
+                                    },
                                     "cw6ij": {
-                                      "y": 4
+                                      "y": 4,
+                                      "enabled": false
                                     }
                                   }
                                 }
@@ -71737,7 +71771,299 @@
                               "fill": "$ink-soft",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "The S1 screen scrolled to the top. The screen ends in the gap under the General card, through the preview's picture.",
+                              "content": "The S1 screen scrolled to the top, ending 32 pt below the Exclusions card. In this shot only, the Updates card under it is hidden and the window keeps just its tight shadow, so the PNG stays light.",
+                              "lineHeight": 1.5,
+                              "fontFamily": "$ui",
+                              "fontSize": 12.5,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "J89YoR",
+                  "name": "Row — the link",
+                  "gap": 56,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "sXK3j",
+                      "name": "R5 · Social preview — slot",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Yp423",
+                          "name": "R5 · Social preview",
+                          "clip": true,
+                          "width": 1280,
+                          "height": 640,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "id": "mZznt",
+                              "type": "ref",
+                              "ref": "jdN3C",
+                              "name": "Desktop",
+                              "x": 0,
+                              "y": 0,
+                              "width": 1280,
+                              "height": 640
+                            },
+                            {
+                              "type": "frame",
+                              "id": "I9HAO",
+                              "x": 0,
+                              "y": 0,
+                              "name": "Composition",
+                              "width": 1280,
+                              "height": 640,
+                              "padding": [
+                                0,
+                                112
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "e3XL8H",
+                                  "name": "Brand",
+                                  "layout": "vertical",
+                                  "gap": 26,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "BxFDI",
+                                      "name": "App icon",
+                                      "width": 160,
+                                      "height": 160,
+                                      "fill": {
+                                        "type": "image",
+                                        "enabled": true,
+                                        "url": "Sources/Elapse/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png",
+                                        "mode": "cover"
+                                      },
+                                      "cornerRadius": 36,
+                                      "effect": {
+                                        "type": "shadow",
+                                        "shadowType": "outer",
+                                        "color": "#00000059",
+                                        "offset": {
+                                          "x": 0,
+                                          "y": 16
+                                        },
+                                        "blur": 40
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "y9FC8",
+                                      "name": "Words",
+                                      "layout": "vertical",
+                                      "gap": 16,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "NjoLT",
+                                          "name": "App name",
+                                          "fill": "#FFFFFF",
+                                          "content": "Elapse",
+                                          "lineHeight": 1.05,
+                                          "fontFamily": "$ui",
+                                          "fontSize": 104,
+                                          "fontWeight": "700",
+                                          "letterSpacing": -3.2
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "u1usqs",
+                                          "name": "Headline",
+                                          "fill": "#FFFFFFD9",
+                                          "content": "Be mindful of your\ntime at the desk.",
+                                          "lineHeight": 1.2,
+                                          "fontFamily": "$ui",
+                                          "fontSize": 52,
+                                          "fontWeight": "normal",
+                                          "letterSpacing": -1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "S2uOS",
+                                  "name": "Pill area",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "justifyContent": "end",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "id": "t3uuHk",
+                                      "type": "ref",
+                                      "ref": "V6j4S",
+                                      "name": "Pill",
+                                      "descendants": {
+                                        "P7Fral": {
+                                          "content": "52:13"
+                                        },
+                                        "y4hdhL": {
+                                          "content": "1h 40m"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "j5QCOX",
+                              "x": 560,
+                              "y": 0,
+                              "name": "Menu bar, right end",
+                              "width": 720,
+                              "height": 60,
+                              "fill": {
+                                "type": "gradient",
+                                "gradientType": "linear",
+                                "enabled": true,
+                                "rotation": 270,
+                                "size": {
+                                  "height": 1
+                                },
+                                "colors": [
+                                  {
+                                    "color": "#00000000",
+                                    "position": 0
+                                  },
+                                  {
+                                    "color": "#00000066",
+                                    "position": 0.45
+                                  },
+                                  {
+                                    "color": "#00000066",
+                                    "position": 1
+                                  }
+                                ]
+                              },
+                              "gap": 28,
+                              "padding": [
+                                0,
+                                28
+                              ],
+                              "justifyContent": "end",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "R8Lj8R",
+                                  "name": "Elapse item",
+                                  "height": 48,
+                                  "padding": [
+                                    0,
+                                    18
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "G6lPXK",
+                                      "name": "Time",
+                                      "fill": "$on-glass",
+                                      "content": "52m",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 26,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "jXmky",
+                                  "name": "Battery",
+                                  "width": 32,
+                                  "height": 32,
+                                  "icon": "battery-full",
+                                  "library": "lucide",
+                                  "fill": "$on-glass"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "oxKFc",
+                                  "name": "Wi-Fi",
+                                  "width": 32,
+                                  "height": 32,
+                                  "icon": "wifi",
+                                  "library": "lucide",
+                                  "fill": "$on-glass"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "YWx1C",
+                                  "name": "Search",
+                                  "width": 32,
+                                  "height": 32,
+                                  "icon": "search",
+                                  "library": "lucide",
+                                  "fill": "$on-glass"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "I3qEiu",
+                                  "name": "Control Centre",
+                                  "width": 32,
+                                  "height": 32,
+                                  "icon": "toggle-right",
+                                  "library": "lucide",
+                                  "fill": "$on-glass"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "kmzHp",
+                                  "name": "Clock",
+                                  "fill": "$on-glass",
+                                  "content": "Thu 24 Sep 15:01",
+                                  "fontFamily": "$ui",
+                                  "fontSize": 26,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Gpc5r",
+                          "name": "Caption",
+                          "width": 640,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "o5eNI",
+                              "name": "Title",
+                              "fill": "$ink",
+                              "content": "R5 · Social preview",
+                              "fontFamily": "$ui",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "g0sxH",
+                              "name": "Body",
+                              "fill": "$ink-soft",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "GitHub's card when the repository link is shared. Square corners, because the image fills the card; everything that matters stays 80 pt clear of every edge.",
                               "lineHeight": 1.5,
                               "fontFamily": "$ui",
                               "fontSize": 12.5,
@@ -71997,6 +72323,121 @@
                                   "width": 560,
                                   "height": 260,
                                   "fill": "$window"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V6j4S",
+                          "name": "Pill / work · large",
+                          "reusable": true,
+                          "height": 130,
+                          "fill": "$glass",
+                          "cornerRadius": 28,
+                          "stroke": "$hairline",
+                          "strokeWidth": 2,
+                          "strokeAlignment": "inner",
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#00000066",
+                            "offset": {
+                              "x": 0,
+                              "y": 20
+                            },
+                            "blur": 48
+                          },
+                          "gap": 28,
+                          "padding": [
+                            24,
+                            36,
+                            26,
+                            36
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "VC1ZR",
+                              "name": "Col MAIN",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "IXHN8",
+                                  "name": "Label",
+                                  "opacity": 0.7,
+                                  "fill": "$elevated",
+                                  "content": "WORK",
+                                  "lineHeight": 1,
+                                  "fontFamily": "$ui",
+                                  "fontSize": 17,
+                                  "fontWeight": "600",
+                                  "letterSpacing": 1.8
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "P7Fral",
+                                  "name": "Value",
+                                  "fill": "$elevated",
+                                  "textGrowth": "fixed-width-height",
+                                  "width": 116,
+                                  "height": 40,
+                                  "content": "45:00",
+                                  "lineHeight": 1,
+                                  "textAlignVertical": "bottom",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 40,
+                                  "fontWeight": "500",
+                                  "letterSpacing": -1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "rectangle",
+                              "id": "zNT6Z",
+                              "name": "Rule",
+                              "fill": "#FFFFFF14",
+                              "width": 2,
+                              "height": 60
+                            },
+                            {
+                              "type": "frame",
+                              "id": "S1aCu",
+                              "name": "Col TODAY",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ifENk",
+                                  "name": "Label",
+                                  "fill": "#FFFFFF59",
+                                  "content": "TODAY",
+                                  "lineHeight": 1,
+                                  "fontFamily": "$ui",
+                                  "fontSize": 17,
+                                  "fontWeight": "600",
+                                  "letterSpacing": 1.8
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "y4hdhL",
+                                  "name": "Value",
+                                  "fill": "$on-glass-2",
+                                  "textGrowth": "fixed-width-height",
+                                  "width": 88,
+                                  "height": 40,
+                                  "content": "4h 07m",
+                                  "lineHeight": 1,
+                                  "textAlignVertical": "bottom",
+                                  "fontFamily": "$mono",
+                                  "fontSize": 26,
+                                  "fontWeight": "normal",
+                                  "letterSpacing": -1
                                 }
                               ]
                             }

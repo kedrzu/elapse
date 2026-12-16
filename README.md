@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" width="800" alt="A Mac desktop with a code editor open and a small dark pill in the top-right corner under the menu bar: WORK 52:13, TODAY 4h 07m">
+  <img src="docs/images/hero.png" width="800" alt="A Mac desktop with a code editor open and a small dark pill in the top-right corner under the menu bar: WORK 52:13, TODAY 1h 40m">
 </p>
 
 ## It shows up only when you've been sitting too long
@@ -46,7 +46,7 @@ Choose when the pill appears, when a break starts, how big the pill is, and whic
 count as work.
 
 <p align="center">
-  <img src="docs/images/settings-window.png" width="800" alt="The Settings window: the time thresholds, a preview of the pill, appearance and general options">
+  <img src="docs/images/settings-window.png" width="800" alt="The Settings window: the time thresholds, a preview of the pill, appearance, general options and the apps that don't count as work">
 </p>
 
 ## Private
@@ -82,3 +82,5 @@ Updates install themselves during a break, never in the middle of your work.
 
 - [How Elapse works](docs/how-it-works.md): the activity model, the pill, settings, data and known limitations.
 - [Architecture](ARCHITECTURE.md): building from source and how the repository is organised.
+
+Elapse is released under the [MIT License](LICENSE).

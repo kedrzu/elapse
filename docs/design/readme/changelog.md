@@ -2,7 +2,8 @@
 
 The images of `README.md`, designed as marketing shots of the app on a Mac desktop: the menu bar, the pill in its
 states, and the History and Settings windows as real macOS windows. Rendered to `docs/images/` by
-`bun run readme:images`. Base: `98d292b`.
+`bun run readme:images`, which names the screens by id: a re-created screen needs its id updated in
+`package.json`. Base: `98d292b`.
 
 ## Round 1 · agent brief
 
@@ -33,3 +34,28 @@ desktop gradient is flatter.
 - [ ] `R4 · Settings window` (`qNcmk`): cropped 12 px below the `GENERAL` card; the PREVIEW card's picture uses the
   shots' flatter gradient (in this shot only).
 - [ ] `Desktop / dusk` (`jdN3C`): fewer, broader tones.
+
+## Round 3 · agent brief
+
+Asked by the review of PR #6: make the shots one moment of one day; show the EXCLUSIONS card in the Settings shot;
+add a GitHub social preview. Changed: the hero and the pill states moved half an hour later in the same session,
+which grows the History and Settings shots' 23-minute session (14:32, today `1h 11m`) to 52 minutes (15:01, today
+`1h 40m`). The Settings shot is taller. `R5` is new.
+
+- [ ] `R1 · Hero` (`uLTvE`): menu-bar clock `14:32` → `15:01`; TODAY `4h 07m` → `1h 40m`.
+- [ ] `R2 · Pill states` (`dGVY7`): TODAY `4h 07m` → `1h 40m` in all three pills.
+- [ ] `R4 · Settings window` (`qNcmk`): 1280×751 → 1280×1032, ending 32 px below the EXCLUSIONS card; the UPDATES
+  card is hidden in this shot only (it starts 16 px below EXCLUSIONS); the window keeps only its tight shadow to
+  stay under 600 KB.
+- [ ] `R5 · Social preview` (`Yp423`): new, 1280×640: the app icon, "Elapse" and the headline on the left, the pill
+  on the right, on `Desktop / dusk`.
+
+## Round 4 · agent brief
+
+Asked: the social preview's pill was a speck at 400 px wide. Changed: a 2× pill and the right end of the menu bar
+behind it. Pen has no scale transform, so the large pill is its own component: a change to `Pill / work` has to be
+made in it too.
+
+- [ ] README · Components: new `Pill / work · large` (`V6j4S`), `Pill / work` at 2× every size, same variables.
+- [ ] `R5 · Social preview` (`Yp423`): the pill → `Pill / work · large`; the right end of the menu bar (`52m`, the
+  status icons, `Thu 24 Sep 15:01`) along the top right, fading out before the text block.
