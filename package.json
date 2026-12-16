@@ -9,6 +9,7 @@
     "scripts": {
         "setup": "zsh setup.sh",
         "pen": "elapse pen",
+        "readme:images": "elapse readme images",
         "nzyme": "bun --conditions=source nzyme/packages/cli/src/cli.ts",
         "test": "bun --conditions=source test ./packages/cli",
         "release": "elapse release",

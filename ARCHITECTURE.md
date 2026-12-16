@@ -23,11 +23,11 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 |-|-|
 |`Sources/Elapse`|The app: `Core` (the activity engine, sessions, history), `HUD` (the pill: panel, drawing, time formatting, position anchoring), `UI` (the window, Settings, History, the menu bar), `Persistence` (on-disk state, restoring after restart, settings), `System` (idle source, session state, system notifications, autostart, updates), `App` (bootstrap, delegate, composition root), `Resources` (`Localizable.xcstrings`, the asset catalog).|
 |`Tests/ElapseTests`|The unit tests.|
-|`Tools`|Swift programs that render the app icon, the menu-bar glyph and previews of the real views to `Tools/out/` (`make hud-preview`, `make settings-preview`, `make history-preview`, `make menubar-preview`), and the README's images to `docs/images/` (`make readme-images`).|
+|`Tools`|Swift programs that render the app icon, the menu-bar glyph and previews of the real views to `Tools/out/` (`make hud-preview`, `make settings-preview`, `make history-preview`, `make menubar-preview`).|
 |`packages/cli`|`@elapse/cli`, the `elapse` binary: the `pen` commands for `design.pen` (`bun pen …`), `release plan` (the next version from commit subjects) and `secrets` (Bitwarden).|
 |`scripts`, `packaging`|The release build (`release-build.sh`: sign, notarize, zip), `appcast.sh`, `cask.sh` and the cask template.|
 |`.github/workflows`|`checks.yml` (every PR), `pr-title.yml`, `release.yml` (push to `main`).|
-|`docs`|`how-it-works.md` (the product's behaviour), `spec.md` (design decisions by section), `images/` (the README's images, rendered), `design/<feature>/` (feature designs and their Pen logs), `decisions/` (ADRs).|
+|`docs`|`how-it-works.md` (the product's behaviour), `spec.md` (design decisions by section), `images/` (the README's images, rendered from `design.pen` by `bun run readme:images`), `design/<feature>/` (feature designs and their Pen logs), `decisions/` (ADRs).|
 
 `Sources/Elapse/Core/` imports **only Foundation** — no AppKit, no CoreGraphics. All access to the system goes
 through four injected protocols (`MonotonicClock`, `IdleTimeSource`, `SessionStateSource`, `WallClock`), which

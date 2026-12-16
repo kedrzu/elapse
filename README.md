@@ -11,26 +11,48 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/hero.png" width="600" alt="A small dark pill in the corner of the screen: WORK 52:13, TODAY 4h 07m">
+  <img src="docs/images/hero.png" width="800" alt="A Mac desktop with a code editor open and a small dark pill in the top-right corner under the menu bar: WORK 52:13, TODAY 4h 07m">
 </p>
 
-You sit down to fix one thing, and the next time you look up it's been two hours. Timers don't help: you have to
-start them, they ring in the middle of a thought, and a five-minute coffee doesn't fit their cycle. Elapse
-notices on its own when you work and when you step away, and after 45 minutes without a break it puts the time
-in the corner of your screen.
+## It shows up only when you've been sitting too long
 
-## Why Elapse
+Elapse counts on its own while you work and stays out of sight. Once you've worked without a real break for
+45 minutes by default, or as long as you choose, a small pill shows the time in the corner of your screen.
 
-- **Nothing to operate.** No start, no stop, no projects, no "skip break" to press.
-- **Out of sight until it matters.** The pill comes up on its own only after 45 minutes of work.
-- **Breaks count on their own.** Step away for five minutes and the session ends; a few minutes of reading doesn't.
-- **Never in your way.** No Dock icon, no pop-ups, nothing blinks.
-- **Your day at a glance.** History shows every session and break, and how your month added up.
-- **Private by design.** No permissions to grant, no account, and it never records what you type or which apps you use.
+## It tells a pause from a break
+
+Stop to read or think, and the counter pauses while your session carries on. Step away for longer, five minutes by
+default, and it's a real break: the next session starts from zero.
 
 <p align="center">
-  <img src="docs/images/history.png" width="800" alt="The History window: a day's sessions on a timeline, a month calendar, the week's bars and the list of sessions with breaks between them">
+  <img src="docs/images/pill-states.png" width="800" alt="Three pills: working at 52:13, paused for 2:30, and on a break for 12:34">
 </p>
+
+## Nothing to start, stop or confirm
+
+No timers, no projects, no "skip break" button, no Dock icon. You can go a whole day without touching it.
+
+## Your day at a glance
+
+History shows every session and break of the day, and how your week and month added up.
+
+<p align="center">
+  <img src="docs/images/history-window.png" width="800" alt="The History window: a day's sessions on a timeline, a month calendar, the week's bars and the list of sessions with breaks between them">
+</p>
+
+## Tuned to how you work
+
+Choose when the pill appears, when a break starts, how big the pill is, and which apps, like a video player, don't
+count as work.
+
+<p align="center">
+  <img src="docs/images/settings-window.png" width="800" alt="The Settings window: the time thresholds, a preview of the pill, appearance and general options">
+</p>
+
+## Private
+
+No permissions to grant and no account. Everything stays on your Mac; the only network traffic is checking for and
+downloading updates from GitHub.
 
 ## Install
 
@@ -55,11 +77,6 @@ defaults can stay as they are.
 
 To open it later, click its time in the menu bar.
 Updates install themselves during a break, never in the middle of your work.
-
-## Privacy
-
-Everything stays on your Mac: no account, no analytics, no data sent anywhere. The only network traffic is checking for and
-downloading updates from GitHub.
 
 ## More
 
