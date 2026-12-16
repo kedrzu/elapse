@@ -5,6 +5,7 @@
 //  Run with:  make settings-preview   → Tools/out/settings.png, settings-narrow.png,
 //                                       settings-full-{idle,checking,ready,failed}.png
 //             make history-preview    → Tools/out/history.png, history-narrow.png
+//             make readme-images      → docs/images/hero.png, docs/images/history.png
 //
 //  Same bargain as `RenderHUDPreview`: this hosts the app's own `AppWindowView`
 //  rather than a copy of it, so what comes out of here is what the window shows
@@ -17,6 +18,12 @@
 //  History is fed a made-up September, built as events and passed through the
 //  same `SessionHistory` the app uses — never the real log. Nothing here reads
 //  or writes anything under Application Support.
+//
+//  `readme` draws the two images `README.md` shows, committed under
+//  `docs/images/`: the pill over a desktop, and History at the default size.
+//
+//  Every image is drawn at 2×, whatever the display, so the pixel sizes are
+//  fixed: a README image re-rendered on another Mac keeps its dimensions.
 //
 //  What this cannot show: the traffic lights (the window is borderless) and the
 //  native switches and slider, which draw in their inactive grey because a
@@ -70,7 +77,7 @@ func previewEvents(calendar: Calendar) -> [SessionEvent] {
 }
 
 @MainActor
-func render(tab: WindowTab, size: NSSize, name: String,
+func render(tab: WindowTab, size: NSSize, name: String, in directory: String = "Tools/out",
             updateStatus: UpdateStatus = .idle(lastChecked: Date().addingTimeInterval(-12 * 60))) throws {
     let suite = "dev.kedrzu.Elapse.preview"
     let defaults = UserDefaults(suiteName: suite)!
@@ -105,6 +112,16 @@ func render(tab: WindowTab, size: NSSize, name: String,
                                checkForUpdates: {}, installNow: {})
     let view = AppWindowView(model: model, history: history, settings: settings, updates: updates,
                              onSettingsChanged: {}, onResetPosition: {})
+    try write(view, size: size, to: URL(fileURLWithPath: "\(directory)/\(name).png"))
+    defaults.removePersistentDomain(forName: suite)
+}
+
+/// The scale every image is drawn at, independent of the display's.
+let outputScale: CGFloat = 2
+
+/// Hosts `view` in a dark window and writes it as a PNG at `outputScale`.
+@MainActor
+func write(_ view: some View, size: NSSize, to url: URL) throws {
     let host = NSHostingView(rootView: view)
     host.appearance = NSAppearance(named: .darkAqua)
     host.frame = NSRect(origin: .zero, size: size)
@@ -119,18 +136,81 @@ func render(tab: WindowTab, size: NSSize, name: String,
     window.layoutIfNeeded()
     host.layoutSubtreeIfNeeded()
 
-    guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else {
-        fatalError("could not allocate a bitmap for the window")
+    // Sized by hand rather than by `bitmapImageRepForCachingDisplay`, which
+    // follows the backing scale of whatever screen the window lands on.
+    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil,
+                                     pixelsWide: Int(size.width * outputScale),
+                                     pixelsHigh: Int(size.height * outputScale),
+                                     bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                     colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else {
+        fatalError("could not allocate a bitmap for \(url.lastPathComponent)")
     }
+    rep.size = size
     host.cacheDisplay(in: host.bounds, to: rep)
     guard let png = rep.representation(using: .png, properties: [:]) else {
-        fatalError("could not encode the preview")
+        fatalError("could not encode \(url.lastPathComponent)")
     }
-    let dir = URL(fileURLWithPath: "Tools/out", isDirectory: true)
-    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-    try png.write(to: dir.appendingPathComponent("\(name).png"))
-    defaults.removePersistentDomain(forName: suite)
-    print("\(name) \(Int(size.width))×\(Int(size.height)) → Tools/out/\(name).png")
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try png.write(to: url)
+    print("\(url.lastPathComponent) \(rep.pixelsWide)×\(rep.pixelsHigh) px → \(url.relativePath)")
+}
+
+/// The README's first image: the pill over a desktop, in the middle of a long
+/// session. The backdrop is `PillPreview`'s stand-in wallpaper — its colours
+/// are private there, so they are repeated here; the pill is the app's own
+/// `HUDModel` and `HUDContentView`, with `PillPreview`'s glass and shadow.
+struct HeroView: View {
+    let model: HUDContentView.Model
+
+    var body: some View {
+        let state = HUDContentView.renderState(for: model)
+        ZStack(alignment: .topTrailing) {
+            LinearGradient(colors: [Self.wallpaper(0x3B3F58), Self.wallpaper(0x2A2F3F), Self.wallpaper(0x6B4E4A)],
+                           startPoint: UnitPoint(x: 0.62, y: 0), endPoint: UnitPoint(x: 0.38, y: 1))
+            HeroPill(model: model)
+                .frame(width: state.size.width, height: state.size.height)
+                .background(Color(nsColor: HUDPalette.plainBackground).opacity(0.95),
+                            in: .rect(cornerRadius: state.cornerRadius, style: .continuous))
+                .shadow(color: .black.opacity(0.4), radius: 12, y: 10)
+                .padding(36)
+        }
+    }
+
+    private static func wallpaper(_ hex: Int) -> Color {
+        Color(.sRGB,
+              red: Double((hex >> 16) & 0xFF) / 255,
+              green: Double((hex >> 8) & 0xFF) / 255,
+              blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+/// `HUDContentView` itself, hosted, as `PillPreview` hosts it.
+struct HeroPill: NSViewRepresentable {
+    let model: HUDContentView.Model
+
+    func makeNSView(context: Context) -> HUDContentView {
+        let view = HUDContentView(frame: .zero)
+        view.retarget(model)
+        view.settle()
+        return view
+    }
+
+    func updateNSView(_ view: HUDContentView, context: Context) {}
+}
+
+@MainActor
+func renderReadme() throws {
+    let images = "docs/images"
+
+    var snapshot = EngineSnapshot()
+    snapshot.continuousWorkSeconds = 52 * 60 + 13
+    snapshot.todayActiveSeconds = 4 * 3600 + 7 * 60
+    guard let model = HUDModel(scale: 20).build(snapshot, presentation: .session, formatter: TimeFormatter()) else {
+        fatalError("the hero's snapshot builds no pill")
+    }
+    try write(HeroView(model: model), size: NSSize(width: 600, height: 300),
+              to: URL(fileURLWithPath: "\(images)/hero.png"))
+    try render(tab: .history, size: WindowMetrics.defaultSize, name: "history", in: images)
 }
 
 @main
@@ -144,8 +224,18 @@ enum RenderWindowPreview {
                 at: resources.appendingPathComponent("Fonts"),
                 includingPropertiesForKeys: nil)) ?? [])
             HUDIcons.searchPaths = [resources.appendingPathComponent("Icons")]
+            // The sidebar shows `NSApp.applicationIconImage`, which without a
+            // bundle is a folder. The asset catalog's icon stands in.
+            NSApplication.shared.applicationIconImage = NSImage(contentsOf: resources
+                .appendingPathComponent("Assets.xcassets/AppIcon.appiconset/icon_512x512.png"))
 
-            let tab = CommandLine.arguments.dropFirst().first.flatMap(WindowTab.init(rawValue:)) ?? .settings
+            let argument = CommandLine.arguments.dropFirst().first
+            // Before the tab parse, which falls back to Settings for anything it does not know.
+            if argument == "readme" {
+                try renderReadme()
+                return
+            }
+            let tab = argument.flatMap(WindowTab.init(rawValue:)) ?? .settings
             try render(tab: tab, size: WindowMetrics.defaultSize, name: tab.rawValue)
             try render(tab: tab, size: NSSize(width: WindowMetrics.minimumSize.width, height: 900),
                        name: "\(tab.rawValue)-narrow")

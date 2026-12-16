@@ -21,7 +21,7 @@ VERSION_FLAGS := MARKETING_VERSION=$(VERSION) CURRENT_PROJECT_VERSION=$(VERSION)
 # itself; CI tests pass CODE_SIGNING_ALLOWED=NO, having no signing identity.
 XCODEBUILD_FLAGS ?=
 
-.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview settings-preview history-preview window-preview-tool clean
+.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview settings-preview history-preview readme-images window-preview-tool clean
 
 gen:
 	xcodegen generate
@@ -126,6 +126,11 @@ settings-preview: window-preview-tool
 
 history-preview: window-preview-tool
 	./$(ICON_BIN)/RenderWindowPreview history $(PREVIEW_LOCALE)
+
+# Renders the images README.md shows into docs/images/ (committed): the pill
+# over a desktop, and History on the made-up month. Fixed pixel sizes, at 2x.
+readme-images: window-preview-tool
+	./$(ICON_BIN)/RenderWindowPreview readme $(PREVIEW_LOCALE)
 
 clean:
 	rm -rf build Elapse.xcodeproj Tools/out

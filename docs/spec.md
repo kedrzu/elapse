@@ -1,6 +1,6 @@
 # Elapse — product specification
 
-Source document: decisions of 2026-09-17. The README is a summary; the reasoning behind the decisions lives here.
+Source document: decisions of 2026-09-17. What the app does is described in `how-it-works.md`; the reasoning behind the decisions lives here.
 
 ## 1. Problem
 

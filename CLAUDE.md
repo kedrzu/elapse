@@ -1,9 +1,9 @@
 # Architecture
 
 Elapse is a passive monitor of continuous work at a Mac: Swift 6 (`SWIFT_STRICT_CONCURRENCY: complete`), AppKit and
-SwiftUI, XcodeGen, one external dependency (Sparkle, for updates). The product and how it works: `README.md`; why each design decision was
-made: `docs/spec.md`; how the repo is built and its tooling: `ARCHITECTURE.md`. This file holds only what the code
-does not show.
+SwiftUI, XcodeGen, one external dependency (Sparkle, for updates). What the product is: `README.md`; how it works:
+`docs/how-it-works.md`; why each design decision was made: `docs/spec.md`; how the repo is built and its tooling:
+`ARCHITECTURE.md`. This file holds only what the code does not show.
 
 - **Bun is tooling only:** the `nzyme/` git submodule and `packages/cli` give the `bun pen` commands for
   `design.pen` and `bun nzyme quiet-run`. The app never depends on them.

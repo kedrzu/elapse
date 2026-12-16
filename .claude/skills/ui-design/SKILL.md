@@ -9,7 +9,7 @@ description: >-
 # UI design
 
 Why Elapse designs in Pen, and how the file merges: `ARCHITECTURE.md#tooling-and-workflow`. What the product is, for
-a brief: `README.md`.
+a brief: `README.md`; how it behaves: `docs/how-it-works.md`.
 
 ## Paths
 
