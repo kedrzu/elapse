@@ -71,11 +71,11 @@ Elapse needs macOS 26 (Tahoe) or later.
 [GitHub Releases](https://github.com/kedrzu/elapse/releases/latest), unzip it, and move `Elapse.app` to
 Applications before you open it.
 
-**Homebrew:**
+**Homebrew** (the second command is there because Homebrew 7 loads casks from other taps only once you trust them):
 
 ```sh
 brew tap kedrzu/tap
-brew trust --cask kedrzu/tap/elapse   # Homebrew 7 loads casks from other taps only once trusted
+brew trust --cask kedrzu/tap/elapse
 brew install --cask kedrzu/tap/elapse
 ```
 
