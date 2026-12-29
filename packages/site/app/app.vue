@@ -8,7 +8,7 @@ import textFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.w
 
 import socialPreview from '../../../docs/images/social-preview.png?url';
 import icon from '../../../icon.png?url';
-import { siteUrl } from './content/links';
+import { pageTitle, siteUrl } from './content/page';
 import { useInView } from './motion/useInView';
 import DaySection from './sections/DaySection.vue';
 import HeroSection from './sections/HeroSection.vue';
@@ -28,7 +28,6 @@ const hero = useTemplateRef<HTMLElement>('hero');
 const heroInView = useInView(hero);
 const sceneInView = ref(true);
 
-const title = 'Elapse: be mindful of your time at the desk';
 const description =
     'A free, open source Mac app that quietly counts how long you’ve been working without a real break, and shows it only once it’s been too long. No tracking.';
 // Link previews need an absolute address.
@@ -38,8 +37,6 @@ const preview = new URL(socialPreview, siteUrl).href;
 // would be added a second time and both fonts downloaded twice.
 if (import.meta.server) {
     useHead({
-        title,
-        htmlAttrs: { lang: 'en' },
         link: [
             { rel: 'canonical', href: siteUrl },
             { rel: 'icon', type: 'image/png', href: icon },
@@ -57,7 +54,7 @@ if (import.meta.server) {
             { name: 'theme-color', content: '#000000' },
             { property: 'og:type', content: 'website' },
             { property: 'og:url', content: siteUrl },
-            { property: 'og:title', content: title },
+            { property: 'og:title', content: pageTitle },
             { property: 'og:description', content: description },
             { property: 'og:image', content: preview },
             { property: 'og:image:width', content: '1280' },

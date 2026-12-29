@@ -16,6 +16,8 @@ node_modules/
 .cache/
 test-results/
 playwright-report/
+# A symlink `nuxt generate` leaves; no slash, or git would not see it as one.
+packages/site/dist
 packages/site/release/latest.json
 
 # Local, per-person and pipeline scratch

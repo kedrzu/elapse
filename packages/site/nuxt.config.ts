@@ -1,5 +1,6 @@
 import { defineNuxtConfig } from 'nuxt/config';
 
+import { pageTitle } from './app/content/page';
 import { readDownload } from './release/readDownload';
 
 export default defineNuxtConfig({
@@ -14,6 +15,8 @@ export default defineNuxtConfig({
     app: {
         // Served as a project site: https://kedrzu.github.io/elapse/.
         baseURL: '/elapse/',
+        // Here and not in app.vue, so that `404.html`, a shell rendered without the app, has them too.
+        head: { title: pageTitle, htmlAttrs: { lang: 'en' } },
     },
 
     css: ['~/styles/global.scss'],
