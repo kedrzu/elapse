@@ -10,6 +10,14 @@ Tools/out/
 # Bun dependencies (the pen tooling)
 node_modules/
 
+# The site (packages/site)
+.nuxt/
+.output/
+.cache/
+test-results/
+playwright-report/
+packages/site/release/latest.json
+
 # Local, per-person and pipeline scratch
 CLAUDE.local.md
 .context/
