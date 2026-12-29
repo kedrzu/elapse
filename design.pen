@@ -73023,11 +73023,11 @@
                         {
                           "type": "frame",
                           "id": "fKGMH",
-                          "name": "Landing / Pill ×3 · work",
+                          "name": "Landing / Pill ×2.25 · work",
                           "reusable": true,
-                          "height": 195,
+                          "height": 146.25,
                           "fill": "$glass",
-                          "cornerRadius": 42,
+                          "cornerRadius": 31.5,
                           "stroke": "$hairline",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
@@ -73038,9 +73038,9 @@
                               "color": "#0000008C",
                               "offset": {
                                 "x": 0,
-                                "y": 30
+                                "y": 22.5
                               },
-                              "blur": 84
+                              "blur": 63
                             },
                             {
                               "type": "shadow",
@@ -73048,15 +73048,15 @@
                               "color": "#00000059",
                               "offset": {
                                 "x": 0,
-                                "y": 6
+                                "y": 4.5
                               },
-                              "blur": 18
+                              "blur": 13.5
                             }
                           ],
-                          "gap": 42,
+                          "gap": 31.5,
                           "padding": [
                             0,
-                            54
+                            40.5
                           ],
                           "alignItems": "center",
                           "children": [
@@ -73065,7 +73065,7 @@
                               "id": "T7Nxn",
                               "name": "Col MAIN",
                               "layout": "vertical",
-                              "gap": 15,
+                              "gap": 11.25,
                               "children": [
                                 {
                                   "type": "text",
@@ -73075,9 +73075,9 @@
                                   "content": "WORK",
                                   "lineHeight": 1.2,
                                   "fontFamily": "$ui",
-                                  "fontSize": 25.5,
+                                  "fontSize": 19.125,
                                   "fontWeight": "600",
-                                  "letterSpacing": 2.55
+                                  "letterSpacing": 1.912
                                 },
                                 {
                                   "type": "text",
@@ -73087,9 +73087,9 @@
                                   "content": "52:13",
                                   "lineHeight": 1.12,
                                   "fontFamily": "$mono",
-                                  "fontSize": 60,
+                                  "fontSize": 45,
                                   "fontWeight": "500",
-                                  "letterSpacing": -1.5
+                                  "letterSpacing": -1.125
                                 }
                               ]
                             },
@@ -73099,14 +73099,14 @@
                               "name": "Rule",
                               "fill": "#FFFFFF14",
                               "width": 1,
-                              "height": 90
+                              "height": 67.5
                             },
                             {
                               "type": "frame",
                               "id": "KFx86",
                               "name": "Col TODAY",
                               "layout": "vertical",
-                              "gap": 15,
+                              "gap": 11.25,
                               "children": [
                                 {
                                   "type": "text",
@@ -73116,9 +73116,9 @@
                                   "content": "TODAY",
                                   "lineHeight": 1.2,
                                   "fontFamily": "$ui",
-                                  "fontSize": 25.5,
+                                  "fontSize": 19.125,
                                   "fontWeight": "600",
-                                  "letterSpacing": 2.55
+                                  "letterSpacing": 1.912
                                 },
                                 {
                                   "type": "text",
@@ -73128,9 +73128,9 @@
                                   "content": "1h 40m",
                                   "lineHeight": 1.72,
                                   "fontFamily": "$mono",
-                                  "fontSize": 39,
+                                  "fontSize": 29.25,
                                   "fontWeight": "normal",
-                                  "letterSpacing": -0.98
+                                  "letterSpacing": -0.735
                                 }
                               ]
                             }
@@ -73139,11 +73139,11 @@
                         {
                           "type": "frame",
                           "id": "v9kPMJ",
-                          "name": "Landing / Pill ×3 · paused",
+                          "name": "Landing / Pill ×2.25 · paused",
                           "reusable": true,
-                          "height": 195,
+                          "height": 146.25,
                           "fill": "$glass",
-                          "cornerRadius": 42,
+                          "cornerRadius": 31.5,
                           "stroke": "$hairline",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
@@ -73154,9 +73154,9 @@
                               "color": "#0000008C",
                               "offset": {
                                 "x": 0,
-                                "y": 30
+                                "y": 22.5
                               },
-                              "blur": 84
+                              "blur": 63
                             },
                             {
                               "type": "shadow",
@@ -73164,17 +73164,17 @@
                               "color": "#00000059",
                               "offset": {
                                 "x": 0,
-                                "y": 6
+                                "y": 4.5
                               },
-                              "blur": 18
+                              "blur": 13.5
                             }
                           ],
-                          "gap": 42,
+                          "gap": 31.5,
                           "padding": [
                             0,
-                            54,
+                            40.5,
                             0,
-                            42
+                            31.5
                           ],
                           "alignItems": "center",
                           "children": [
@@ -73182,10 +73182,10 @@
                               "type": "frame",
                               "id": "mctps",
                               "name": "Status",
-                              "width": 120,
-                              "height": 120,
+                              "width": 90,
+                              "height": 90,
                               "fill": "#9A9AA01F",
-                              "cornerRadius": 36,
+                              "cornerRadius": 27,
                               "justifyContent": "center",
                               "alignItems": "center",
                               "children": [
@@ -73193,8 +73193,8 @@
                                   "type": "icon",
                                   "id": "XcfQw",
                                   "name": "Glyph",
-                                  "width": 75,
-                                  "height": 75,
+                                  "width": 56.25,
+                                  "height": 56.25,
                                   "icon": "pause",
                                   "library": "lucide",
                                   "fill": "$paused"
@@ -73206,7 +73206,7 @@
                               "id": "Io8pz",
                               "name": "Col MAIN",
                               "layout": "vertical",
-                              "gap": 15,
+                              "gap": 11.25,
                               "children": [
                                 {
                                   "type": "text",
@@ -73216,9 +73216,9 @@
                                   "content": "PAUSED",
                                   "lineHeight": 1.2,
                                   "fontFamily": "$ui",
-                                  "fontSize": 25.5,
+                                  "fontSize": 19.125,
                                   "fontWeight": "600",
-                                  "letterSpacing": 2.55
+                                  "letterSpacing": 1.912
                                 },
                                 {
                                   "type": "text",
@@ -73228,9 +73228,9 @@
                                   "content": "2:55",
                                   "lineHeight": 1.12,
                                   "fontFamily": "$mono",
-                                  "fontSize": 60,
+                                  "fontSize": 45,
                                   "fontWeight": "500",
-                                  "letterSpacing": -1.5
+                                  "letterSpacing": -1.125
                                 }
                               ]
                             },
@@ -73240,14 +73240,14 @@
                               "name": "Rule",
                               "fill": "#FFFFFF14",
                               "width": 1,
-                              "height": 90
+                              "height": 67.5
                             },
                             {
                               "type": "frame",
                               "id": "TciXE",
                               "name": "Col WORK",
                               "layout": "vertical",
-                              "gap": 15,
+                              "gap": 11.25,
                               "children": [
                                 {
                                   "type": "text",
@@ -73257,9 +73257,9 @@
                                   "content": "WORK",
                                   "lineHeight": 1.2,
                                   "fontFamily": "$ui",
-                                  "fontSize": 25.5,
+                                  "fontSize": 19.125,
                                   "fontWeight": "600",
-                                  "letterSpacing": 2.55
+                                  "letterSpacing": 1.912
                                 },
                                 {
                                   "type": "text",
@@ -73269,9 +73269,9 @@
                                   "content": "56:20",
                                   "lineHeight": 1.72,
                                   "fontFamily": "$mono",
-                                  "fontSize": 39,
+                                  "fontSize": 29.25,
                                   "fontWeight": "normal",
-                                  "letterSpacing": -0.98
+                                  "letterSpacing": -0.735
                                 }
                               ]
                             },
@@ -73281,14 +73281,14 @@
                               "name": "Rule",
                               "fill": "#FFFFFF14",
                               "width": 1,
-                              "height": 90
+                              "height": 67.5
                             },
                             {
                               "type": "frame",
                               "id": "PxDVQ",
                               "name": "Col TODAY",
                               "layout": "vertical",
-                              "gap": 15,
+                              "gap": 11.25,
                               "children": [
                                 {
                                   "type": "text",
@@ -73298,9 +73298,9 @@
                                   "content": "TODAY",
                                   "lineHeight": 1.2,
                                   "fontFamily": "$ui",
-                                  "fontSize": 25.5,
+                                  "fontSize": 19.125,
                                   "fontWeight": "600",
-                                  "letterSpacing": 2.55
+                                  "letterSpacing": 1.912
                                 },
                                 {
                                   "type": "text",
@@ -73310,9 +73310,9 @@
                                   "content": "1h 44m",
                                   "lineHeight": 1.72,
                                   "fontFamily": "$mono",
-                                  "fontSize": 39,
+                                  "fontSize": 29.25,
                                   "fontWeight": "normal",
-                                  "letterSpacing": -0.98
+                                  "letterSpacing": -0.735
                                 }
                               ]
                             }
@@ -73321,11 +73321,11 @@
                         {
                           "type": "frame",
                           "id": "xf3or",
-                          "name": "Landing / Pill ×3 · break",
+                          "name": "Landing / Pill ×2.25 · break",
                           "reusable": true,
-                          "height": 195,
+                          "height": 146.25,
                           "fill": "$glass",
-                          "cornerRadius": 42,
+                          "cornerRadius": 31.5,
                           "stroke": "$hairline",
                           "strokeWidth": 1,
                           "strokeAlignment": "inner",
@@ -73336,9 +73336,9 @@
                               "color": "#0000008C",
                               "offset": {
                                 "x": 0,
-                                "y": 30
+                                "y": 22.5
                               },
-                              "blur": 84
+                              "blur": 63
                             },
                             {
                               "type": "shadow",
@@ -73346,17 +73346,17 @@
                               "color": "#00000059",
                               "offset": {
                                 "x": 0,
-                                "y": 6
+                                "y": 4.5
                               },
-                              "blur": 18
+                              "blur": 13.5
                             }
                           ],
-                          "gap": 42,
+                          "gap": 31.5,
                           "padding": [
                             0,
-                            54,
+                            40.5,
                             0,
-                            42
+                            31.5
                           ],
                           "alignItems": "center",
                           "children": [
@@ -73364,10 +73364,10 @@
                               "type": "frame",
                               "id": "MkviB",
                               "name": "Status",
-                              "width": 120,
-                              "height": 120,
+                              "width": 90,
+                              "height": 90,
                               "fill": "#5BC8FA1F",
-                              "cornerRadius": 36,
+                              "cornerRadius": 27,
                               "justifyContent": "center",
                               "alignItems": "center",
                               "children": [
@@ -73375,8 +73375,8 @@
                                   "type": "icon",
                                   "id": "OXuUq",
                                   "name": "Glyph",
-                                  "width": 75,
-                                  "height": 75,
+                                  "width": 56.25,
+                                  "height": 56.25,
                                   "icon": "coffee",
                                   "library": "lucide",
                                   "fill": "$rest"
@@ -73388,7 +73388,7 @@
                               "id": "tjdjQ",
                               "name": "Col MAIN",
                               "layout": "vertical",
-                              "gap": 15,
+                              "gap": 11.25,
                               "children": [
                                 {
                                   "type": "text",
@@ -73398,9 +73398,9 @@
                                   "content": "BREAK",
                                   "lineHeight": 1.2,
                                   "fontFamily": "$ui",
-                                  "fontSize": 25.5,
+                                  "fontSize": 19.125,
                                   "fontWeight": "600",
-                                  "letterSpacing": 2.55
+                                  "letterSpacing": 1.912
                                 },
                                 {
                                   "type": "text",
@@ -73410,9 +73410,9 @@
                                   "content": "8:47",
                                   "lineHeight": 1.12,
                                   "fontFamily": "$mono",
-                                  "fontSize": 60,
+                                  "fontSize": 45,
                                   "fontWeight": "500",
-                                  "letterSpacing": -1.5
+                                  "letterSpacing": -1.125
                                 }
                               ]
                             },
@@ -73422,14 +73422,14 @@
                               "name": "Rule",
                               "fill": "#FFFFFF14",
                               "width": 1,
-                              "height": 90
+                              "height": 67.5
                             },
                             {
                               "type": "frame",
                               "id": "a9ydUv",
                               "name": "Col WORK",
                               "layout": "vertical",
-                              "gap": 15,
+                              "gap": 11.25,
                               "children": [
                                 {
                                   "type": "text",
@@ -73439,9 +73439,9 @@
                                   "content": "WORK",
                                   "lineHeight": 1.2,
                                   "fontFamily": "$ui",
-                                  "fontSize": 25.5,
+                                  "fontSize": 19.125,
                                   "fontWeight": "600",
-                                  "letterSpacing": 2.55
+                                  "letterSpacing": 1.912
                                 },
                                 {
                                   "type": "text",
@@ -73451,9 +73451,9 @@
                                   "content": "59:24",
                                   "lineHeight": 1.72,
                                   "fontFamily": "$mono",
-                                  "fontSize": 39,
+                                  "fontSize": 29.25,
                                   "fontWeight": "normal",
-                                  "letterSpacing": -0.98
+                                  "letterSpacing": -0.735
                                 }
                               ]
                             },
@@ -73463,14 +73463,14 @@
                               "name": "Rule",
                               "fill": "#FFFFFF14",
                               "width": 1,
-                              "height": 90
+                              "height": 67.5
                             },
                             {
                               "type": "frame",
                               "id": "y7pPX",
                               "name": "Col TODAY",
                               "layout": "vertical",
-                              "gap": 15,
+                              "gap": 11.25,
                               "children": [
                                 {
                                   "type": "text",
@@ -73480,9 +73480,9 @@
                                   "content": "TODAY",
                                   "lineHeight": 1.2,
                                   "fontFamily": "$ui",
-                                  "fontSize": 25.5,
+                                  "fontSize": 19.125,
                                   "fontWeight": "600",
-                                  "letterSpacing": 2.55
+                                  "letterSpacing": 1.912
                                 },
                                 {
                                   "type": "text",
@@ -73492,9 +73492,9 @@
                                   "content": "1h 47m",
                                   "lineHeight": 1.72,
                                   "fontFamily": "$mono",
-                                  "fontSize": 39,
+                                  "fontSize": 29.25,
                                   "fontWeight": "normal",
-                                  "letterSpacing": -0.98
+                                  "letterSpacing": -0.735
                                 }
                               ]
                             }
@@ -73738,14 +73738,14 @@
                           "name": "Landing / Hero scene",
                           "reusable": true,
                           "width": 1440,
-                          "height": 422,
+                          "height": 354,
                           "layout": "none",
                           "children": [
                             {
                               "type": "rectangle",
                               "id": "dTQPN",
-                              "x": -30,
-                              "y": -134,
+                              "x": 100,
+                              "y": -114,
                               "name": "Glow",
                               "fill": {
                                 "type": "gradient",
@@ -73775,14 +73775,14 @@
                                   }
                                 ]
                               },
-                              "width": 1500,
-                              "height": 720
+                              "width": 1240,
+                              "height": 580
                             },
                             {
                               "type": "frame",
                               "id": "bxHLg",
                               "x": 0,
-                              "y": 341,
+                              "y": 274,
                               "name": "Tape",
                               "width": 1440,
                               "height": 26,
@@ -74262,7 +74262,7 @@
                               "type": "frame",
                               "id": "Z4pnQ",
                               "x": 0,
-                              "y": 96,
+                              "y": 90,
                               "name": "Pill slot",
                               "width": 1440,
                               "justifyContent": "center",
@@ -74279,7 +74279,7 @@
                               "type": "text",
                               "id": "tHkS8",
                               "x": 0,
-                              "y": 382,
+                              "y": 313,
                               "name": "Moment",
                               "fill": "#FFFFFFC9",
                               "textGrowth": "fixed-width",
@@ -74294,7 +74294,7 @@
                               "type": "frame",
                               "id": "ixxE6",
                               "x": 0,
-                              "y": 374,
+                              "y": 305,
                               "name": "Pause slot",
                               "width": 1440,
                               "padding": [
@@ -76036,7 +76036,7 @@
                               "name": "Hero",
                               "clip": true,
                               "width": "fill_container",
-                              "height": 1030,
+                              "height": 970,
                               "fill": "#1B1625",
                               "layout": "none",
                               "children": [
@@ -76058,7 +76058,7 @@
                                   "name": "Screen",
                                   "clip": true,
                                   "width": 1440,
-                                  "height": 1020,
+                                  "height": 960,
                                   "fill": {
                                     "type": "gradient",
                                     "gradientType": "linear",
@@ -76074,47 +76074,47 @@
                                       },
                                       {
                                         "color": "#242A3B",
-                                        "position": 0.147
+                                        "position": 0.1562
                                       },
                                       {
                                         "color": "#343653",
-                                        "position": 0.431
+                                        "position": 0.3954
                                       },
                                       {
                                         "color": "#4E3F5E",
-                                        "position": 0.627
+                                        "position": 0.6037
                                       },
                                       {
                                         "color": "#8A5660",
-                                        "position": 0.814
+                                        "position": 0.8024
                                       },
                                       {
                                         "color": "#704752",
-                                        "position": 0.8372
+                                        "position": 0.827
                                       },
                                       {
                                         "color": "#593A46",
-                                        "position": 0.8605
+                                        "position": 0.8518
                                       },
                                       {
                                         "color": "#462F3C",
-                                        "position": 0.8837
+                                        "position": 0.8764
                                       },
                                       {
                                         "color": "#372634",
-                                        "position": 0.907
+                                        "position": 0.9012
                                       },
                                       {
                                         "color": "#2B1F2D",
-                                        "position": 0.9303
+                                        "position": 0.9259
                                       },
                                       {
                                         "color": "#221A29",
-                                        "position": 0.9535
+                                        "position": 0.9506
                                       },
                                       {
                                         "color": "#1D1726",
-                                        "position": 0.9768
+                                        "position": 0.9754
                                       },
                                       {
                                         "color": "#1B1625",
@@ -76142,12 +76142,12 @@
                                       "type": "frame",
                                       "id": "uytIq",
                                       "x": 0,
-                                      "y": 422,
+                                      "y": 354,
                                       "name": "Hero copy",
                                       "width": 1440,
                                       "layout": "vertical",
                                       "padding": [
-                                        34,
+                                        42,
                                         20,
                                         0,
                                         20
@@ -78670,7 +78670,7 @@
                               "fill": "$ink-soft",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "1440 wide. The page is the Mac’s screen: a black bezel, the navigation as its menu bar, the notch, and the pill at 3× under it. Dusk in the hero, night through the middle, a glow at the horizon where you install.",
+                              "content": "1440 wide. The page is the Mac’s screen: a black bezel, the navigation as its menu bar, the notch, and the pill at 2.25× under it. Dusk in the hero, night through the middle, a glow at the horizon where you install.",
                               "lineHeight": 1.5,
                               "fontFamily": "$ui",
                               "fontSize": 12.5,
@@ -81161,7 +81161,7 @@
                                       "name": "View",
                                       "clip": true,
                                       "width": 1440,
-                                      "height": 440,
+                                      "height": 372,
                                       "fill": "#000000",
                                       "layout": "none",
                                       "children": [
@@ -81173,7 +81173,7 @@
                                           "name": "Screen",
                                           "clip": true,
                                           "width": 1440,
-                                          "height": 430,
+                                          "height": 362,
                                           "fill": {
                                             "type": "gradient",
                                             "gradientType": "linear",
@@ -81266,7 +81266,7 @@
                                       "name": "View",
                                       "clip": true,
                                       "width": 1440,
-                                      "height": 440,
+                                      "height": 372,
                                       "fill": "#000000",
                                       "layout": "none",
                                       "children": [
@@ -81278,7 +81278,7 @@
                                           "name": "Screen",
                                           "clip": true,
                                           "width": 1440,
-                                          "height": 430,
+                                          "height": 362,
                                           "fill": {
                                             "type": "gradient",
                                             "gradientType": "linear",
@@ -81352,7 +81352,7 @@
                                                   "type": "frame",
                                                   "id": "MWQcc",
                                                   "x": 0,
-                                                  "y": 341,
+                                                  "y": 274,
                                                   "name": "Tape",
                                                   "width": 1440,
                                                   "height": 26,
@@ -81854,7 +81854,7 @@
                                       "name": "View",
                                       "clip": true,
                                       "width": 1440,
-                                      "height": 440,
+                                      "height": 372,
                                       "fill": "#000000",
                                       "layout": "none",
                                       "children": [
@@ -81866,7 +81866,7 @@
                                           "name": "Screen",
                                           "clip": true,
                                           "width": 1440,
-                                          "height": 430,
+                                          "height": 362,
                                           "fill": {
                                             "type": "gradient",
                                             "gradientType": "linear",
@@ -81940,7 +81940,7 @@
                                                   "type": "frame",
                                                   "id": "l5XhAE",
                                                   "x": 0,
-                                                  "y": 341,
+                                                  "y": 274,
                                                   "name": "Tape",
                                                   "width": 1440,
                                                   "height": 26,
@@ -82475,7 +82475,7 @@
                                       "name": "View",
                                       "clip": true,
                                       "width": 1440,
-                                      "height": 440,
+                                      "height": 372,
                                       "fill": "#000000",
                                       "layout": "none",
                                       "children": [
@@ -82487,7 +82487,7 @@
                                           "name": "Screen",
                                           "clip": true,
                                           "width": 1440,
-                                          "height": 430,
+                                          "height": 362,
                                           "fill": {
                                             "type": "gradient",
                                             "gradientType": "linear",
@@ -82561,7 +82561,7 @@
                                                   "type": "frame",
                                                   "id": "rGR1U",
                                                   "x": 0,
-                                                  "y": 341,
+                                                  "y": 274,
                                                   "name": "Tape",
                                                   "width": 1440,
                                                   "height": 26,

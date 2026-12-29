@@ -156,3 +156,23 @@ colour of the tape's end.
       Screen, so its 16 px top corners still sit on black. `L2`'s hero has no bezel, and the `L3` views have no section
       below them; both unchanged.
 - [ ] `L3` Moment 4 tape (`XDT9E`), Now (`Gk5zk`): `#5BC8FA` → `#8C7450`, the dim amber of the run it ends.
+
+## Round 7 · agent brief
+
+Asked: the owner likes the design, "but the pill is a bit too big on desktop". The desktop pill goes from 3× to 2.25× the
+app's size and the hero closes up around it; the numbers were judged in a browser. The phone (`L2`, the phone scene,
+`L3` Moment 5) and every section below the hero are unchanged.
+
+- [ ] Landing / Pill ×3 · work (`fKGMH`), · paused (`v9kPMJ`), · break (`xf3or`): renamed `×2.25`; every metric × 0.75
+      in place: height 195 → 146.25, radius 42 → 31.5, gap 42 → 31.5, padding 54/42 → 40.5/31.5, label 25.5 → 19.125
+      (tracking 2.55 → 1.9125), main value 60 → 45 (−1.5 → −1.125), side values 39 → 29.25 (−0.98 → −0.735), column gap
+      15 → 11.25, rules 90 → 67.5 tall, tile 120 → 90 (radius 36 → 27), glyph 75 → 56.25, shadows 30/84 → 22.5/63 and
+      6/18 → 4.5/13.5. Hairline stays 1 px. Work 376 wide, paused and break 611.5.
+- [ ] Landing / Hero scene (`TTgDa`): height 422 → 354; Pill slot y 96 → 90; Tape 341 → 274 (also in the three `L3`
+      instances that replace it); Moment text 382 → 313; Pause slot 374 → 305; Glow 1500 × 720 at (−30, −134) →
+      1240 × 580 at (100, −114), the instances' colour overrides follow it.
+- [ ] `L1` Hero copy (`uytIq`): y 422 → 354, padding-top 34 → 42. Screen (`MmrHd`) height 1020 → 960, Hero (`Z37vn`)
+      1030 → 970; gradient stops from the third on moved up 60 px (positions rescaled to 960), the eased tail still
+      ends flat at `#1B1625`.
+- [ ] `L3` Moments 1–4 Views (`b1727z`, `UHNzK`, `ogqEG`, `fFcw8`): height 440 → 372, their Screens 430 → 362.
+- [ ] `L1` caption Body (`D1gCb`): "the pill at 3×" → "the pill at 2.25×".
