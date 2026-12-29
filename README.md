@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  <a href="https://kedrzu.github.io/elapse/">kedrzu.github.io/elapse</a>
+</p>
+
+<p align="center">
   <img src="docs/images/hero.png" width="800" alt="A Mac desktop with a code editor open and a small dark pill in the top-right corner under the menu bar: WORK 52:13, TODAY 1h 40m">
 </p>
 

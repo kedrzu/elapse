@@ -20,6 +20,9 @@ are not Conventional Commits.
 | `!` (breaking)         | minor while the major is 0    |
 | `docs:`, `chore:`, ... | nothing                       |
 
+**A change to the site only** (`packages/site`) takes a type that releases nothing: `docs:` for its content, `chore:`,
+`build:` or `refactor:` for the rest. `feat:` or `fix:` would ship an app release with nothing new in it.
+
 The first release is `v0.1.0`. The version lives only in tags; nothing is committed back.
 
 To see what the next release will be:
@@ -29,6 +32,17 @@ bun elapse release plan --notes /tmp/n.md
 ```
 
 It prints the next tag (nothing when no release is due) and writes the release notes to the file.
+
+## The site
+
+`https://kedrzu.github.io/elapse/` is built and published by the `Site` workflow (`.github/workflows/site.yml`) each time
+`Release` finishes on `main`, whatever its result: after a merge that released nothing, and after a release, when the
+Download button moves to the new `Elapse-<version>.zip`. A PR builds and tests the site without publishing.
+
+- **The build needs a release to point at.** `packages/site/release/fetchLatest.ts` reads the latest one and stops the build when it
+  has no `Elapse-<version>.zip`; the last good page stays up.
+- **To publish again** (a failed run, a page out of date): re-run the last `Site` run on `main`:
+  `gh run list --workflow site.yml --event workflow_run`, then `gh run rerun <id>`.
 
 ## Dry run on a PR
 
