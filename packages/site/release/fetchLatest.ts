@@ -4,11 +4,12 @@
  */
 import { rmSync, writeFileSync } from 'node:fs';
 
+import { repositorySlug } from '../app/content/links';
 import { pickDownload } from './pickDownload';
 import type { GithubRelease } from './pickDownload';
 import { downloadFile } from './readDownload';
 
-const latest = 'https://api.github.com/repos/kedrzu/elapse/releases/latest';
+const latest = `https://api.github.com/repos/${repositorySlug}/releases/latest`;
 
 // First, so that a failure below cannot leave the previous run's answer behind.
 rmSync(downloadFile, { force: true });
