@@ -75508,7 +75508,7 @@
                                       "width": 520,
                                       "descendants": {
                                         "NdeY7": {
-                                          "content": "Why not a Pomodoro timer?"
+                                          "content": "Why not a\nPomodoro timer?"
                                         },
                                         "HuiAp": {
                                           "enabled": false
@@ -76068,7 +76068,7 @@
                                       "width": 720,
                                       "descendants": {
                                         "NdeY7": {
-                                          "content": "It shows up only when you’ve been sitting too long."
+                                          "content": "It shows up only when\nyou’ve been sitting too long."
                                         },
                                         "HuiAp": {
                                           "content": "Elapse counts on its own while you work and stays out of sight. Once you’ve worked without a real break for 45 minutes by default, or as long as you choose, a small pill shows the time in the corner of your screen."
@@ -76933,7 +76933,7 @@
                                       "width": "fill_container",
                                       "descendants": {
                                         "NdeY7": {
-                                          "content": "Tuned to how you work."
+                                          "content": "Tuned to how\nyou work."
                                         },
                                         "HuiAp": {
                                           "content": "Settings has everything Elapse lets you change. The defaults can stay as they are."
@@ -78134,7 +78134,7 @@
                                   "fill": "#FFFFFF",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Why not a Pomodoro timer?",
+                                  "content": "Why not a\nPomodoro timer?",
                                   "lineHeight": 1.08,
                                   "fontFamily": "$ui",
                                   "fontSize": 34,
@@ -78608,7 +78608,7 @@
                                       "fill": "#FFFFFF",
                                       "textGrowth": "fixed-width",
                                       "width": "fill_container",
-                                      "content": "It shows up only when you’ve been sitting too long.",
+                                      "content": "It shows up only\nwhen you’ve been\nsitting too long.",
                                       "lineHeight": 1.08,
                                       "fontFamily": "$ui",
                                       "fontSize": 34,
@@ -78902,7 +78902,7 @@
                                   "fill": "#FFFFFF",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Nothing to start, stop or confirm.",
+                                  "content": "Nothing to start,\nstop or confirm.",
                                   "lineHeight": 1.08,
                                   "fontFamily": "$ui",
                                   "fontSize": 34,
@@ -79432,7 +79432,7 @@
                                   "fill": "#FFFFFF",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Tuned to how you work.",
+                                  "content": "Tuned to how\nyou work.",
                                   "lineHeight": 1.08,
                                   "fontFamily": "$ui",
                                   "fontSize": 34,
@@ -79719,7 +79719,7 @@
                                   "fill": "#FFFFFF",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Free, private, open source.",
+                                  "content": "Free, private,\nopen source.",
                                   "lineHeight": 1.08,
                                   "fontFamily": "$ui",
                                   "fontSize": 34,
@@ -80228,6 +80228,16 @@
                                     },
                                     {
                                       "type": "text",
+                                      "id": "s5WRKs",
+                                      "name": "Link How Elapse works",
+                                      "fill": "#FFFFFF",
+                                      "content": "How Elapse works",
+                                      "fontFamily": "$ui",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
                                       "id": "b5hq4",
                                       "name": "Link Issues",
                                       "fill": "#FFFFFF",
@@ -80244,16 +80254,6 @@
                                   "name": "Links",
                                   "gap": 24,
                                   "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "s5WRKs",
-                                      "name": "Link How Elapse works",
-                                      "fill": "#FFFFFF",
-                                      "content": "How Elapse works",
-                                      "fontFamily": "$ui",
-                                      "fontSize": 14,
-                                      "fontWeight": "normal"
-                                    },
                                     {
                                       "type": "text",
                                       "id": "USl4O",
@@ -81163,22 +81163,47 @@
                                       "id": "ip82D",
                                       "name": "State Hovered",
                                       "layout": "vertical",
-                                      "gap": 26,
+                                      "gap": 16,
                                       "children": [
                                         {
                                           "type": "frame",
                                           "id": "AEn82",
                                           "name": "Hovered pill",
-                                          "layout": "vertical",
-                                          "gap": 10,
-                                          "alignItems": "end",
+                                          "gap": 12,
+                                          "alignItems": "center",
                                           "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "H4XPy9",
+                                              "name": "Note",
+                                              "fill": "$glass",
+                                              "cornerRadius": 8,
+                                              "stroke": "$hairline",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "padding": [
+                                                8,
+                                                12
+                                              ],
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "lrMi0",
+                                                  "name": "Note text",
+                                                  "fill": "#FFFFFFD9",
+                                                  "content": "Counted in this tab. Nothing is saved or sent.",
+                                                  "fontFamily": "$ui",
+                                                  "fontSize": 13,
+                                                  "fontWeight": "normal"
+                                                }
+                                              ]
+                                            },
                                             {
                                               "type": "frame",
                                               "id": "X8cWu",
                                               "name": "Pill with close",
                                               "width": 106,
-                                              "height": 75,
+                                              "height": 85,
                                               "layout": "none",
                                               "children": [
                                                 {
@@ -81216,32 +81241,6 @@
                                                       "fill": "#FFFFFF"
                                                     }
                                                   ]
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
-                                              "id": "H4XPy9",
-                                              "name": "Note",
-                                              "fill": "$glass",
-                                              "cornerRadius": 8,
-                                              "stroke": "$hairline",
-                                              "strokeWidth": 1,
-                                              "strokeAlignment": "inner",
-                                              "padding": [
-                                                8,
-                                                12
-                                              ],
-                                              "children": [
-                                                {
-                                                  "type": "text",
-                                                  "id": "lrMi0",
-                                                  "name": "Note text",
-                                                  "fill": "#FFFFFFD9",
-                                                  "content": "Counted in this tab. Nothing is saved or sent.",
-                                                  "fontFamily": "$ui",
-                                                  "fontSize": 13,
-                                                  "fontWeight": "normal"
                                                 }
                                               ]
                                             }
@@ -81349,7 +81348,7 @@
                                               "width": 720,
                                               "descendants": {
                                                 "NdeY7": {
-                                                  "content": "It shows up only when you’ve been sitting too long."
+                                                  "content": "It shows up only when\nyou’ve been sitting too long."
                                                 },
                                                 "HuiAp": {
                                                   "content": "Elapse counts on its own while you work and stays out of sight. Once you’ve worked without a real break for 45 minutes by default, or as long as you choose, a small pill shows the time in the corner of your screen."
