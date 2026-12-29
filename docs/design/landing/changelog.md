@@ -176,3 +176,32 @@ app's size and the hero closes up around it; the numbers were judged in a browse
       ends flat at `#1B1625`.
 - [ ] `L3` Moments 1–4 Views (`b1727z`, `UHNzK`, `ogqEG`, `fFcw8`): height 440 → 372, their Screens 430 → 362.
 - [ ] `L1` caption Body (`D1gCb`): "the pill at 3×" → "the pill at 2.25×".
+
+## Round 8 · agent brief
+
+Asked: the owner wants the tape under the hero's pill gone ("Remove that progress bar from the hero, it is misleading").
+Passing time is carried by the pill itself: its running digits, its changes of state, the glow behind it and the line of
+text. Nothing takes the tape's place. The numbers were judged in a browser; everything below the hero is unchanged.
+
+- [ ] Landing / Hero scene (`TTgDa`): Tape (`bxHLg`) deleted with its dot and line, and with it the three `L3` instances'
+      replacements of it; height 354 → 312; Pill slot y 90 → 98; Moment text y 313 → 272; Pause slot (`ixxE6`, the
+      centred label control) → the round icon (`Landing / Pause control · icon`) at (874, 263), its right edge on the
+      working pill's; it stays there when the pill is wider.
+- [ ] Landing / Hero scene · phone (`RQoyz`): Tape (`oIQPo`) deleted, also from `L3` Moment 5; height 300 → 264; Moment
+      text y 272 → 236; Pause y 263 → 227.
+- [ ] `L1` Hero copy (`uytIq`): y 354 → 312; Screen (`MmrHd`) height 960 → 918, Hero (`Z37vn`) 970 → 928; gradient stops
+      from the third on moved up 42 px (positions rescaled to 918), the eased tail still ends flat at `#1B1625`.
+- [ ] `L2` Hero copy (`T0cDr`): y 330 → 294; Hero (`e8LDa`) height 880 → 844; gradient stops from the third on moved up
+      36 px, the tail still ends flat at `#1B1625`.
+- [ ] `L3` Moments 1–4 Views (`b1727z`, `UHNzK`, `ogqEG`, `fFcw8`): 372 → 330, their Screens 362 → 320; Moment 5 View
+      (`ULdyw`) 300 → 264.
+- [ ] `L3` Moment 4 (`XDT9E`, title `Xk19X`): "4 · Short sessions. Nothing to show." → "4 · You’re back. It counts, out
+      of sight."; the line of text in the picture the same; glow violet → amber at half Moment 1's strength.
+- [ ] `L3` captions: 1 (`ZFnOQ`) "The digits run; amber light behind the pill."; 2 (`qk2YK`) "…the light turns grey.";
+      3 (`ROtKW`) "Five minutes away: the tile and the light turn blue."; 4 (`OnQQ3`) "The pill slips up under the notch
+      for about two seconds while the light warms from nothing to amber; at 45:00 it comes back."
+- [ ] `L3` caption Body (`oJ84p`): "the pill, the tape, the glow and the line of text" → "the pill, the glow and the
+      line of text".
+- [ ] `L4` Controls (`tMaA8`): the Pause and Play rows show only the round icon; heading "… PAUSE AND PLAY SHOW LABEL
+      (DESKTOP) AND ICON (PHONE)" → "… PAUSE AND PLAY ARE A ROUND ICON".
+- [ ] Landing / Pause control · label (`L1MKGe`): deleted, no use left.

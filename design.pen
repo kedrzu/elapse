@@ -72738,50 +72738,6 @@
                           "children": [
                             {
                               "type": "frame",
-                              "id": "L1MKGe",
-                              "name": "Landing / Pause control · label",
-                              "reusable": true,
-                              "fill": "#FFFFFF12",
-                              "cornerRadius": 99,
-                              "stroke": "#FFFFFF24",
-                              "strokeWidth": 1,
-                              "strokeAlignment": "inner",
-                              "gap": 7,
-                              "padding": [
-                                7,
-                                13
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "path",
-                                  "id": "Fh3Y0",
-                                  "name": "Glyph",
-                                  "geometry": "M5 3h5v18h-5z m9 0h5v18h-5z",
-                                  "viewBox": [
-                                    0,
-                                    0,
-                                    24,
-                                    24
-                                  ],
-                                  "fill": "#FFFFFFD0",
-                                  "width": 13,
-                                  "height": 13
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "NGcTi",
-                                  "name": "Label",
-                                  "fill": "#FFFFFFD0",
-                                  "content": "Pause",
-                                  "fontFamily": "$ui",
-                                  "fontSize": 13,
-                                  "fontWeight": "500"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
                               "id": "j12Kn",
                               "name": "Landing / Pause control · icon",
                               "reusable": true,
@@ -73738,7 +73694,7 @@
                           "name": "Landing / Hero scene",
                           "reusable": true,
                           "width": 1440,
-                          "height": 354,
+                          "height": 312,
                           "layout": "none",
                           "children": [
                             {
@@ -73780,489 +73736,9 @@
                             },
                             {
                               "type": "frame",
-                              "id": "bxHLg",
-                              "x": 0,
-                              "y": 274,
-                              "name": "Tape",
-                              "width": 1440,
-                              "height": 26,
-                              "layout": "none",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "LSTz4",
-                                  "x": 720,
-                                  "y": 12,
-                                  "name": "Ahead",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#FFFFFF24",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#FFFFFF24",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#FFFFFF24",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#FFFFFF20",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#FFFFFF00",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 720,
-                                  "height": 2
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": [
-                                    5,
-                                    0,
-                                    0,
-                                    5
-                                  ],
-                                  "id": "F1lbg",
-                                  "x": 396.88199999999995,
-                                  "y": 8,
-                                  "name": "Run on",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 323.11800000000005,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "JE2dH",
-                                  "x": 359.74199999999996,
-                                  "y": 8,
-                                  "name": "Run rest",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 35.139999999999986,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "WdNM6",
-                                  "x": 291.65199999999993,
-                                  "y": 8,
-                                  "name": "Run dim",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#8C7450FF",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#8C7450FF",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#8C7450FF",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#8C7450FF",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#8C7450FF",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 66.09000000000003,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "RC61R",
-                                  "x": 242.13199999999992,
-                                  "y": 8,
-                                  "name": "Run rest",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 47.52000000000001,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "Z2jiDy",
-                                  "x": 105.95199999999991,
-                                  "y": 8,
-                                  "name": "Run dim",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#8C745086",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#8C7450B0",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#8C7450DB",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#8C7450FF",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#8C7450FF",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 134.18,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "W4r6N6",
-                                  "x": 58.90799999999991,
-                                  "y": 8,
-                                  "name": "Run rest",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#5BC8FA4B",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#5BC8FA59",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#5BC8FA67",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#5BC8FA75",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#5BC8FA83",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 45.044000000000004,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "zp57k",
-                                  "x": 40.33799999999991,
-                                  "y": 8,
-                                  "name": "Run pause",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#9A9AA033",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#9A9AA038",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#9A9AA03E",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#9A9AA043",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#9A9AA048",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 16.57,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "j4m9W",
-                                  "x": 21.14899999999991,
-                                  "y": 8,
-                                  "name": "Run on",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#F2C2751B",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#F2C27520",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#F2C27526",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#F2C2752B",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#F2C27530",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 17.189,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "u5PkHV",
-                                  "x": 11.244999999999907,
-                                  "y": 8,
-                                  "name": "Run pause",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#9A9AA00E",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#9A9AA011",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#9A9AA013",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#9A9AA016",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#9A9AA018",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 7.904000000000002,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "jLPfh",
-                                  "x": 0,
-                                  "y": 8,
-                                  "name": "Run on",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#F2C27500",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#F2C27503",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#F2C27506",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#F2C27509",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#F2C2750C",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 9.244999999999907,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "ellipse",
-                                  "id": "wpm7g",
-                                  "x": 713,
-                                  "y": 6,
-                                  "name": "Now",
-                                  "fill": "#F2C275",
-                                  "width": 14,
-                                  "height": 14,
-                                  "stroke": "#2B2D3F",
-                                  "strokeWidth": 3,
-                                  "strokeAlignment": "inner"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
                               "id": "Z4pnQ",
                               "x": 0,
-                              "y": 90,
+                              "y": 98,
                               "name": "Pill slot",
                               "width": 1440,
                               "justifyContent": "center",
@@ -74279,7 +73755,7 @@
                               "type": "text",
                               "id": "tHkS8",
                               "x": 0,
-                              "y": 313,
+                              "y": 272,
                               "name": "Moment",
                               "fill": "#FFFFFFC9",
                               "textGrowth": "fixed-width",
@@ -74289,27 +73765,6 @@
                               "fontFamily": "$ui",
                               "fontSize": 15,
                               "fontWeight": "normal"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "ixxE6",
-                              "x": 0,
-                              "y": 305,
-                              "name": "Pause slot",
-                              "width": 1440,
-                              "padding": [
-                                0,
-                                28
-                              ],
-                              "justifyContent": "end",
-                              "children": [
-                                {
-                                  "id": "h6JXV",
-                                  "type": "ref",
-                                  "ref": "L1MKGe",
-                                  "name": "Pause"
-                                }
-                              ]
                             },
                             {
                               "type": "frame",
@@ -74470,6 +73925,14 @@
                               "fill": "#000000",
                               "width": 230,
                               "height": 39
+                            },
+                            {
+                              "id": "Z27XQ",
+                              "type": "ref",
+                              "ref": "j12Kn",
+                              "name": "Pause",
+                              "x": 874,
+                              "y": 263
                             }
                           ]
                         },
@@ -74479,7 +73942,7 @@
                           "name": "Landing / Hero scene · phone",
                           "reusable": true,
                           "width": 390,
-                          "height": 300,
+                          "height": 264,
                           "layout": "none",
                           "children": [
                             {
@@ -74521,281 +73984,6 @@
                             },
                             {
                               "type": "frame",
-                              "id": "oIQPo",
-                              "x": 0,
-                              "y": 238,
-                              "name": "Tape",
-                              "width": 390,
-                              "height": 26,
-                              "layout": "none",
-                              "children": [
-                                {
-                                  "type": "rectangle",
-                                  "id": "q4aamC",
-                                  "x": 195,
-                                  "y": 12,
-                                  "name": "Ahead",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#FFFFFF24",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#FFFFFF24",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#FFFFFF24",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#FFFFFF20",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#FFFFFF00",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 195,
-                                  "height": 2
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": [
-                                    5,
-                                    0,
-                                    0,
-                                    5
-                                  ],
-                                  "id": "DSFs3",
-                                  "x": 69.72,
-                                  "y": 8,
-                                  "name": "Run on",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#F2C275FF",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 125.28,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "m1WqS",
-                                  "x": 55.32,
-                                  "y": 8,
-                                  "name": "Run rest",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#5BC8FAFF",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 12.399999999999999,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "kRYab",
-                                  "x": 28.92,
-                                  "y": 8,
-                                  "name": "Run dim",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#8C745087",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#8C7450A4",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#8C7450C0",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#8C7450DD",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#8C7450F9",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 24.4,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "Vm8mO",
-                                  "x": 9.720000000000002,
-                                  "y": 8,
-                                  "name": "Run rest",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#5BC8FA2D",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#5BC8FA41",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#5BC8FA56",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#5BC8FA6A",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#5BC8FA7E",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 17.2,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "rectangle",
-                                  "cornerRadius": 5,
-                                  "id": "N4Ez5",
-                                  "x": 0,
-                                  "y": 8,
-                                  "name": "Run dim",
-                                  "fill": {
-                                    "type": "gradient",
-                                    "gradientType": "linear",
-                                    "enabled": true,
-                                    "rotation": 270,
-                                    "size": {
-                                      "height": 1
-                                    },
-                                    "colors": [
-                                      {
-                                        "color": "#8C745000",
-                                        "position": 0
-                                      },
-                                      {
-                                        "color": "#8C745009",
-                                        "position": 0.25
-                                      },
-                                      {
-                                        "color": "#8C745012",
-                                        "position": 0.5
-                                      },
-                                      {
-                                        "color": "#8C74501B",
-                                        "position": 0.75
-                                      },
-                                      {
-                                        "color": "#8C745024",
-                                        "position": 1
-                                      }
-                                    ]
-                                  },
-                                  "width": 7.720000000000002,
-                                  "height": 10
-                                },
-                                {
-                                  "type": "ellipse",
-                                  "id": "c8rygV",
-                                  "x": 188,
-                                  "y": 6,
-                                  "name": "Now",
-                                  "fill": "#F2C275",
-                                  "width": 14,
-                                  "height": 14,
-                                  "stroke": "#2B2D3F",
-                                  "strokeWidth": 3,
-                                  "strokeAlignment": "inner"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
                               "id": "xe3Jy",
                               "x": 0,
                               "y": 112,
@@ -74815,7 +74003,7 @@
                               "type": "text",
                               "id": "g5yElb",
                               "x": 20,
-                              "y": 272,
+                              "y": 236,
                               "name": "Moment",
                               "fill": "#FFFFFFC9",
                               "textGrowth": "fixed-width",
@@ -74831,7 +74019,7 @@
                               "ref": "j12Kn",
                               "name": "Pause",
                               "x": 337,
-                              "y": 263
+                              "y": 227
                             },
                             {
                               "type": "frame",
@@ -76036,7 +75224,7 @@
                               "name": "Hero",
                               "clip": true,
                               "width": "fill_container",
-                              "height": 970,
+                              "height": 928,
                               "fill": "#1B1625",
                               "layout": "none",
                               "children": [
@@ -76058,7 +75246,7 @@
                                   "name": "Screen",
                                   "clip": true,
                                   "width": 1440,
-                                  "height": 960,
+                                  "height": 918,
                                   "fill": {
                                     "type": "gradient",
                                     "gradientType": "linear",
@@ -76074,47 +75262,47 @@
                                       },
                                       {
                                         "color": "#242A3B",
-                                        "position": 0.1562
+                                        "position": 0.1633
                                       },
                                       {
                                         "color": "#343653",
-                                        "position": 0.3954
+                                        "position": 0.3677
                                       },
                                       {
                                         "color": "#4E3F5E",
-                                        "position": 0.6037
+                                        "position": 0.5856
                                       },
                                       {
                                         "color": "#8A5660",
-                                        "position": 0.8024
+                                        "position": 0.7934
                                       },
                                       {
                                         "color": "#704752",
-                                        "position": 0.827
+                                        "position": 0.8191
                                       },
                                       {
                                         "color": "#593A46",
-                                        "position": 0.8518
+                                        "position": 0.845
                                       },
                                       {
                                         "color": "#462F3C",
-                                        "position": 0.8764
+                                        "position": 0.8707
                                       },
                                       {
                                         "color": "#372634",
-                                        "position": 0.9012
+                                        "position": 0.8967
                                       },
                                       {
                                         "color": "#2B1F2D",
-                                        "position": 0.9259
+                                        "position": 0.9225
                                       },
                                       {
                                         "color": "#221A29",
-                                        "position": 0.9506
+                                        "position": 0.9483
                                       },
                                       {
                                         "color": "#1D1726",
-                                        "position": 0.9754
+                                        "position": 0.9743
                                       },
                                       {
                                         "color": "#1B1625",
@@ -76142,7 +75330,7 @@
                                       "type": "frame",
                                       "id": "uytIq",
                                       "x": 0,
-                                      "y": 354,
+                                      "y": 312,
                                       "name": "Hero copy",
                                       "width": 1440,
                                       "layout": "vertical",
@@ -78702,7 +77890,7 @@
                               "name": "Hero",
                               "clip": true,
                               "width": "fill_container",
-                              "height": 880,
+                              "height": 844,
                               "fill": {
                                 "type": "gradient",
                                 "gradientType": "linear",
@@ -78718,47 +77906,47 @@
                                   },
                                   {
                                     "color": "#242A3B",
-                                    "position": 0.17
+                                    "position": 0.1773
                                   },
                                   {
                                     "color": "#343653",
-                                    "position": 0.5
+                                    "position": 0.4787
                                   },
                                   {
                                     "color": "#4E3F5E",
-                                    "position": 0.727
+                                    "position": 0.7154
                                   },
                                   {
                                     "color": "#8A5660",
-                                    "position": 0.864
+                                    "position": 0.8582
                                   },
                                   {
                                     "color": "#704752",
-                                    "position": 0.881
+                                    "position": 0.8759
                                   },
                                   {
                                     "color": "#593A46",
-                                    "position": 0.898
+                                    "position": 0.8936
                                   },
                                   {
                                     "color": "#462F3C",
-                                    "position": 0.915
+                                    "position": 0.9114
                                   },
                                   {
                                     "color": "#372634",
-                                    "position": 0.932
+                                    "position": 0.9291
                                   },
                                   {
                                     "color": "#2B1F2D",
-                                    "position": 0.949
+                                    "position": 0.9468
                                   },
                                   {
                                     "color": "#221A29",
-                                    "position": 0.966
+                                    "position": 0.9645
                                   },
                                   {
                                     "color": "#1D1726",
-                                    "position": 0.983
+                                    "position": 0.9823
                                   },
                                   {
                                     "color": "#1B1625",
@@ -78780,7 +77968,7 @@
                                   "type": "frame",
                                   "id": "T0cDr",
                                   "x": 0,
-                                  "y": 330,
+                                  "y": 294,
                                   "name": "Hero copy",
                                   "width": 390,
                                   "layout": "vertical",
@@ -81161,7 +80349,7 @@
                                       "name": "View",
                                       "clip": true,
                                       "width": 1440,
-                                      "height": 372,
+                                      "height": 330,
                                       "fill": "#000000",
                                       "layout": "none",
                                       "children": [
@@ -81173,7 +80361,7 @@
                                           "name": "Screen",
                                           "clip": true,
                                           "width": 1440,
-                                          "height": 362,
+                                          "height": 320,
                                           "fill": {
                                             "type": "gradient",
                                             "gradientType": "linear",
@@ -81244,7 +80432,7 @@
                                           "id": "ZFnOQ",
                                           "name": "Moment body",
                                           "fill": "#FFFFFFA6",
-                                          "content": "The digits run and the tape slides left under the pill; the dot stays put.",
+                                          "content": "The digits run; amber light behind the pill.",
                                           "fontFamily": "$ui",
                                           "fontSize": 15,
                                           "fontWeight": "normal"
@@ -81266,7 +80454,7 @@
                                       "name": "View",
                                       "clip": true,
                                       "width": 1440,
-                                      "height": 372,
+                                      "height": 330,
                                       "fill": "#000000",
                                       "layout": "none",
                                       "children": [
@@ -81278,7 +80466,7 @@
                                           "name": "Screen",
                                           "clip": true,
                                           "width": 1440,
-                                          "height": 362,
+                                          "height": 320,
                                           "fill": {
                                             "type": "gradient",
                                             "gradientType": "linear",
@@ -81348,445 +80536,6 @@
                                                     ]
                                                   }
                                                 },
-                                                "bxHLg": {
-                                                  "type": "frame",
-                                                  "id": "MWQcc",
-                                                  "x": 0,
-                                                  "y": 274,
-                                                  "name": "Tape",
-                                                  "width": 1440,
-                                                  "height": 26,
-                                                  "layout": "none",
-                                                  "children": [
-                                                    {
-                                                      "type": "rectangle",
-                                                      "id": "X1m0o",
-                                                      "x": 720,
-                                                      "y": 12,
-                                                      "name": "Ahead",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#FFFFFF24",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF24",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF24",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF20",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF00",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 720,
-                                                      "height": 2
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": [
-                                                        5,
-                                                        0,
-                                                        0,
-                                                        5
-                                                      ],
-                                                      "id": "eeAV1",
-                                                      "x": 714.2433,
-                                                      "y": 8,
-                                                      "name": "Run pause",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 5.7567000000000235,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "AP5Lk",
-                                                      "x": 365.74629999999996,
-                                                      "y": 8,
-                                                      "name": "Run on",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 346.497,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "U4yLMY",
-                                                      "x": 328.6063,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 35.139999999999986,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "PuPsm",
-                                                      "x": 260.5163,
-                                                      "y": 8,
-                                                      "name": "Run dim",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 66.08999999999997,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "XLBW8",
-                                                      "x": 210.9963,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 47.52000000000001,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "Jvrrq",
-                                                      "x": 74.81629999999998,
-                                                      "y": 8,
-                                                      "name": "Run dim",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#8C74505F",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#8C745089",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#8C7450B3",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#8C7450DE",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 134.18,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "L9C0pj",
-                                                      "x": 27.77229999999998,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FA23",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA31",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA40",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA4E",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA5C",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 45.044000000000004,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "vGFVP",
-                                                      "x": 9.20229999999998,
-                                                      "y": 8,
-                                                      "name": "Run pause",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#9A9AA00C",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA011",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA016",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA01B",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA021",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 16.57,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "AX756",
-                                                      "x": 0,
-                                                      "y": 8,
-                                                      "name": "Run on",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#F2C27500",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#F2C27502",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#F2C27505",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#F2C27507",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#F2C27509",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 7.20229999999998,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "ellipse",
-                                                      "id": "LEhTD",
-                                                      "x": 713,
-                                                      "y": 6,
-                                                      "name": "Now",
-                                                      "fill": "#9A9AA0",
-                                                      "width": 14,
-                                                      "height": 14,
-                                                      "stroke": "#2B2D3F",
-                                                      "strokeWidth": 3,
-                                                      "strokeAlignment": "inner"
-                                                    }
-                                                  ]
-                                                },
                                                 "COYJp": {
                                                   "id": "btEYY",
                                                   "type": "ref",
@@ -81824,7 +80573,7 @@
                                           "id": "qk2YK",
                                           "name": "Moment body",
                                           "fill": "#FFFFFFA6",
-                                          "content": "The pill widens evenly to both sides as the tile and WORK come in; the tape runs grey.",
+                                          "content": "The pill widens evenly to both sides as the tile and WORK come in; the light turns grey.",
                                           "fontFamily": "$ui",
                                           "fontSize": 15,
                                           "fontWeight": "normal"
@@ -81854,7 +80603,7 @@
                                       "name": "View",
                                       "clip": true,
                                       "width": 1440,
-                                      "height": 372,
+                                      "height": 330,
                                       "fill": "#000000",
                                       "layout": "none",
                                       "children": [
@@ -81866,7 +80615,7 @@
                                           "name": "Screen",
                                           "clip": true,
                                           "width": 1440,
-                                          "height": 362,
+                                          "height": 320,
                                           "fill": {
                                             "type": "gradient",
                                             "gradientType": "linear",
@@ -81936,486 +80685,6 @@
                                                     ]
                                                   }
                                                 },
-                                                "bxHLg": {
-                                                  "type": "frame",
-                                                  "id": "l5XhAE",
-                                                  "x": 0,
-                                                  "y": 274,
-                                                  "name": "Tape",
-                                                  "width": 1440,
-                                                  "height": 26,
-                                                  "layout": "none",
-                                                  "children": [
-                                                    {
-                                                      "type": "rectangle",
-                                                      "id": "XUVP3",
-                                                      "x": 720,
-                                                      "y": 12,
-                                                      "name": "Ahead",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#FFFFFF24",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF24",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF24",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF20",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF00",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 720,
-                                                      "height": 2
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": [
-                                                        5,
-                                                        0,
-                                                        0,
-                                                        5
-                                                      ],
-                                                      "id": "z06YY",
-                                                      "x": 696.478,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 23.522000000000048,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "w5L0R",
-                                                      "x": 677.9079999999999,
-                                                      "y": 8,
-                                                      "name": "Run pause",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 16.57000000000005,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "LOpHj",
-                                                      "x": 658.9046999999999,
-                                                      "y": 8,
-                                                      "name": "Run on",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 17.003299999999967,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "Kszck",
-                                                      "x": 649.1244999999999,
-                                                      "y": 8,
-                                                      "name": "Run pause",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 7.780200000000036,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "jtSkn",
-                                                      "x": 300.6274999999999,
-                                                      "y": 8,
-                                                      "name": "Run on",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 346.497,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "gmWGT",
-                                                      "x": 263.4874999999999,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 35.139999999999986,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "z4tno",
-                                                      "x": 195.3974999999999,
-                                                      "y": 8,
-                                                      "name": "Run dim",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#8C7450F7",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 66.09,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "ow20w",
-                                                      "x": 145.87749999999988,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FAB9",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAC8",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAD7",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAE6",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAF5",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 47.52000000000001,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "Q1Wxq",
-                                                      "x": 9.697499999999877,
-                                                      "y": 8,
-                                                      "name": "Run dim",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#8C74500C",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#8C745037",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#8C745061",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#8C74508C",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#8C7450B6",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 134.18,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "Vu8IH",
-                                                      "x": 0,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FA00",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA02",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA05",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA07",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA0A",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 7.697499999999877,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "ellipse",
-                                                      "id": "p0Vhin",
-                                                      "x": 713,
-                                                      "y": 6,
-                                                      "name": "Now",
-                                                      "fill": "#5BC8FA",
-                                                      "width": 14,
-                                                      "height": 14,
-                                                      "stroke": "#2B2D3F",
-                                                      "strokeWidth": 3,
-                                                      "strokeAlignment": "inner"
-                                                    }
-                                                  ]
-                                                },
                                                 "COYJp": {
                                                   "id": "eirU0",
                                                   "type": "ref",
@@ -82453,7 +80722,7 @@
                                           "id": "ROtKW",
                                           "name": "Moment body",
                                           "fill": "#FFFFFFA6",
-                                          "content": "Five minutes away: the tile turns blue with the cup and the tape runs blue.",
+                                          "content": "Five minutes away: the tile and the light turn blue.",
                                           "fontFamily": "$ui",
                                           "fontSize": 15,
                                           "fontWeight": "normal"
@@ -82475,7 +80744,7 @@
                                       "name": "View",
                                       "clip": true,
                                       "width": 1440,
-                                      "height": 372,
+                                      "height": 330,
                                       "fill": "#000000",
                                       "layout": "none",
                                       "children": [
@@ -82487,7 +80756,7 @@
                                           "name": "Screen",
                                           "clip": true,
                                           "width": 1440,
-                                          "height": 362,
+                                          "height": 320,
                                           "fill": {
                                             "type": "gradient",
                                             "gradientType": "linear",
@@ -82539,468 +80808,29 @@
                                                     },
                                                     "colors": [
                                                       {
-                                                        "color": "#8A86C814",
+                                                        "color": "#F2C2751A",
                                                         "position": 0
                                                       },
                                                       {
-                                                        "color": "#8A86C80C",
+                                                        "color": "#F2C27510",
                                                         "position": 0.35
                                                       },
                                                       {
-                                                        "color": "#8A86C804",
+                                                        "color": "#F2C27505",
                                                         "position": 0.65
                                                       },
                                                       {
-                                                        "color": "#8A86C800",
+                                                        "color": "#F2C27500",
                                                         "position": 1
                                                       }
                                                     ]
                                                   }
                                                 },
-                                                "bxHLg": {
-                                                  "type": "frame",
-                                                  "id": "rGR1U",
-                                                  "x": 0,
-                                                  "y": 274,
-                                                  "name": "Tape",
-                                                  "width": 1440,
-                                                  "height": 26,
-                                                  "layout": "none",
-                                                  "children": [
-                                                    {
-                                                      "type": "rectangle",
-                                                      "id": "C7pozW",
-                                                      "x": 720,
-                                                      "y": 12,
-                                                      "name": "Ahead",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#FFFFFF24",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF24",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF24",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF20",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#FFFFFF00",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 720,
-                                                      "height": 2
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": [
-                                                        5,
-                                                        0,
-                                                        0,
-                                                        5
-                                                      ],
-                                                      "id": "mJ3Pm",
-                                                      "x": 651.91,
-                                                      "y": 8,
-                                                      "name": "Run dim",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 68.09000000000003,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "DwG4C",
-                                                      "x": 602.39,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 47.51999999999998,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "El28b",
-                                                      "x": 466.21,
-                                                      "y": 8,
-                                                      "name": "Run dim",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#8C7450FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 134.18,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "CiWNZ",
-                                                      "x": 419.166,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FAFF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 45.04399999999998,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "qOqys",
-                                                      "x": 400.596,
-                                                      "y": 8,
-                                                      "name": "Run pause",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 16.569999999999993,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "HQEet",
-                                                      "x": 381.5927,
-                                                      "y": 8,
-                                                      "name": "Run on",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 17.003300000000024,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "vHLtj",
-                                                      "x": 371.8125,
-                                                      "y": 8,
-                                                      "name": "Run pause",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#9A9AA0FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 7.780199999999979,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "dQML0",
-                                                      "x": 23.315499999999986,
-                                                      "y": 8,
-                                                      "name": "Run on",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#F2C2751D",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#F2C2758B",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#F2C275F9",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#F2C275FF",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 346.497,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "rectangle",
-                                                      "cornerRadius": 5,
-                                                      "id": "Iu18A",
-                                                      "x": 0,
-                                                      "y": 8,
-                                                      "name": "Run rest",
-                                                      "fill": {
-                                                        "type": "gradient",
-                                                        "gradientType": "linear",
-                                                        "enabled": true,
-                                                        "rotation": 270,
-                                                        "size": {
-                                                          "height": 1
-                                                        },
-                                                        "colors": [
-                                                          {
-                                                            "color": "#5BC8FA00",
-                                                            "position": 0
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA07",
-                                                            "position": 0.25
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA0D",
-                                                            "position": 0.5
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA14",
-                                                            "position": 0.75
-                                                          },
-                                                          {
-                                                            "color": "#5BC8FA1B",
-                                                            "position": 1
-                                                          }
-                                                        ]
-                                                      },
-                                                      "width": 21.315499999999986,
-                                                      "height": 10
-                                                    },
-                                                    {
-                                                      "type": "ellipse",
-                                                      "id": "Gk5zk",
-                                                      "x": 713,
-                                                      "y": 6,
-                                                      "name": "Now",
-                                                      "fill": "#8C7450",
-                                                      "width": 14,
-                                                      "height": 14,
-                                                      "stroke": "#2B2D3F",
-                                                      "strokeWidth": 3,
-                                                      "strokeAlignment": "inner"
-                                                    }
-                                                  ]
-                                                },
                                                 "COYJp": {
                                                   "enabled": false
                                                 },
                                                 "tHkS8": {
-                                                  "content": "Short sessions. Nothing to show."
+                                                  "content": "You’re back. It counts, out of sight."
                                                 }
                                               }
                                             }
@@ -83020,7 +80850,7 @@
                                           "id": "Xk19X",
                                           "name": "Moment title",
                                           "fill": "#FFFFFF",
-                                          "content": "4 · Short sessions. Nothing to show.",
+                                          "content": "4 · You’re back. It counts, out of sight.",
                                           "fontFamily": "$ui",
                                           "fontSize": 18,
                                           "fontWeight": "600"
@@ -83030,7 +80860,7 @@
                                           "id": "OnQQ3",
                                           "name": "Moment body",
                                           "fill": "#FFFFFFA6",
-                                          "content": "The pill slips up under the notch and fades; it comes back at 45:00.",
+                                          "content": "The pill slips up under the notch for about two seconds while the light warms from nothing to amber; at 45:00 it comes back.",
                                           "fontFamily": "$ui",
                                           "fontSize": 15,
                                           "fontWeight": "normal"
@@ -83060,7 +80890,7 @@
                                       "name": "View",
                                       "clip": true,
                                       "width": 390,
-                                      "height": 300,
+                                      "height": 264,
                                       "fill": {
                                         "type": "gradient",
                                         "gradientType": "linear",
@@ -83123,281 +80953,6 @@
                                                   }
                                                 ]
                                               }
-                                            },
-                                            "oIQPo": {
-                                              "type": "frame",
-                                              "id": "m5Wkk",
-                                              "x": 0,
-                                              "y": 238,
-                                              "name": "Tape",
-                                              "width": 390,
-                                              "height": 26,
-                                              "layout": "none",
-                                              "children": [
-                                                {
-                                                  "type": "rectangle",
-                                                  "id": "P9tjf",
-                                                  "x": 195,
-                                                  "y": 12,
-                                                  "name": "Ahead",
-                                                  "fill": {
-                                                    "type": "gradient",
-                                                    "gradientType": "linear",
-                                                    "enabled": true,
-                                                    "rotation": 270,
-                                                    "size": {
-                                                      "height": 1
-                                                    },
-                                                    "colors": [
-                                                      {
-                                                        "color": "#FFFFFF24",
-                                                        "position": 0
-                                                      },
-                                                      {
-                                                        "color": "#FFFFFF24",
-                                                        "position": 0.25
-                                                      },
-                                                      {
-                                                        "color": "#FFFFFF24",
-                                                        "position": 0.5
-                                                      },
-                                                      {
-                                                        "color": "#FFFFFF20",
-                                                        "position": 0.75
-                                                      },
-                                                      {
-                                                        "color": "#FFFFFF00",
-                                                        "position": 1
-                                                      }
-                                                    ]
-                                                  },
-                                                  "width": 195,
-                                                  "height": 2
-                                                },
-                                                {
-                                                  "type": "rectangle",
-                                                  "cornerRadius": [
-                                                    5,
-                                                    0,
-                                                    0,
-                                                    5
-                                                  ],
-                                                  "id": "Ry37s",
-                                                  "x": 192.768,
-                                                  "y": 8,
-                                                  "name": "Run pause",
-                                                  "fill": {
-                                                    "type": "gradient",
-                                                    "gradientType": "linear",
-                                                    "enabled": true,
-                                                    "rotation": 270,
-                                                    "size": {
-                                                      "height": 1
-                                                    },
-                                                    "colors": [
-                                                      {
-                                                        "color": "#9A9AA0FF",
-                                                        "position": 0
-                                                      },
-                                                      {
-                                                        "color": "#9A9AA0FF",
-                                                        "position": 0.25
-                                                      },
-                                                      {
-                                                        "color": "#9A9AA0FF",
-                                                        "position": 0.5
-                                                      },
-                                                      {
-                                                        "color": "#9A9AA0FF",
-                                                        "position": 0.75
-                                                      },
-                                                      {
-                                                        "color": "#9A9AA0FF",
-                                                        "position": 1
-                                                      }
-                                                    ]
-                                                  },
-                                                  "width": 2.2319999999999993,
-                                                  "height": 10
-                                                },
-                                                {
-                                                  "type": "rectangle",
-                                                  "cornerRadius": 5,
-                                                  "id": "DCYV3",
-                                                  "x": 57.648000000000025,
-                                                  "y": 8,
-                                                  "name": "Run on",
-                                                  "fill": {
-                                                    "type": "gradient",
-                                                    "gradientType": "linear",
-                                                    "enabled": true,
-                                                    "rotation": 270,
-                                                    "size": {
-                                                      "height": 1
-                                                    },
-                                                    "colors": [
-                                                      {
-                                                        "color": "#F2C275FF",
-                                                        "position": 0
-                                                      },
-                                                      {
-                                                        "color": "#F2C275FF",
-                                                        "position": 0.25
-                                                      },
-                                                      {
-                                                        "color": "#F2C275FF",
-                                                        "position": 0.5
-                                                      },
-                                                      {
-                                                        "color": "#F2C275FF",
-                                                        "position": 0.75
-                                                      },
-                                                      {
-                                                        "color": "#F2C275FF",
-                                                        "position": 1
-                                                      }
-                                                    ]
-                                                  },
-                                                  "width": 133.11999999999998,
-                                                  "height": 10
-                                                },
-                                                {
-                                                  "type": "rectangle",
-                                                  "cornerRadius": 5,
-                                                  "id": "LmEyC",
-                                                  "x": 43.248000000000026,
-                                                  "y": 8,
-                                                  "name": "Run rest",
-                                                  "fill": {
-                                                    "type": "gradient",
-                                                    "gradientType": "linear",
-                                                    "enabled": true,
-                                                    "rotation": 270,
-                                                    "size": {
-                                                      "height": 1
-                                                    },
-                                                    "colors": [
-                                                      {
-                                                        "color": "#5BC8FACA",
-                                                        "position": 0
-                                                      },
-                                                      {
-                                                        "color": "#5BC8FAD8",
-                                                        "position": 0.25
-                                                      },
-                                                      {
-                                                        "color": "#5BC8FAE7",
-                                                        "position": 0.5
-                                                      },
-                                                      {
-                                                        "color": "#5BC8FAF5",
-                                                        "position": 0.75
-                                                      },
-                                                      {
-                                                        "color": "#5BC8FAFF",
-                                                        "position": 1
-                                                      }
-                                                    ]
-                                                  },
-                                                  "width": 12.399999999999999,
-                                                  "height": 10
-                                                },
-                                                {
-                                                  "type": "rectangle",
-                                                  "cornerRadius": 5,
-                                                  "id": "JIFYJ",
-                                                  "x": 16.848000000000027,
-                                                  "y": 8,
-                                                  "name": "Run dim",
-                                                  "fill": {
-                                                    "type": "gradient",
-                                                    "gradientType": "linear",
-                                                    "enabled": true,
-                                                    "rotation": 270,
-                                                    "size": {
-                                                      "height": 1
-                                                    },
-                                                    "colors": [
-                                                      {
-                                                        "color": "#8C74504F",
-                                                        "position": 0
-                                                      },
-                                                      {
-                                                        "color": "#8C74506B",
-                                                        "position": 0.25
-                                                      },
-                                                      {
-                                                        "color": "#8C745088",
-                                                        "position": 0.5
-                                                      },
-                                                      {
-                                                        "color": "#8C7450A4",
-                                                        "position": 0.75
-                                                      },
-                                                      {
-                                                        "color": "#8C7450C1",
-                                                        "position": 1
-                                                      }
-                                                    ]
-                                                  },
-                                                  "width": 24.4,
-                                                  "height": 10
-                                                },
-                                                {
-                                                  "type": "rectangle",
-                                                  "cornerRadius": 5,
-                                                  "id": "lTqxS",
-                                                  "x": 0,
-                                                  "y": 8,
-                                                  "name": "Run rest",
-                                                  "fill": {
-                                                    "type": "gradient",
-                                                    "gradientType": "linear",
-                                                    "enabled": true,
-                                                    "rotation": 270,
-                                                    "size": {
-                                                      "height": 1
-                                                    },
-                                                    "colors": [
-                                                      {
-                                                        "color": "#5BC8FA00",
-                                                        "position": 0
-                                                      },
-                                                      {
-                                                        "color": "#5BC8FA11",
-                                                        "position": 0.25
-                                                      },
-                                                      {
-                                                        "color": "#5BC8FA23",
-                                                        "position": 0.5
-                                                      },
-                                                      {
-                                                        "color": "#5BC8FA34",
-                                                        "position": 0.75
-                                                      },
-                                                      {
-                                                        "color": "#5BC8FA45",
-                                                        "position": 1
-                                                      }
-                                                    ]
-                                                  },
-                                                  "width": 14.848000000000027,
-                                                  "height": 10
-                                                },
-                                                {
-                                                  "type": "ellipse",
-                                                  "id": "l1jZ7",
-                                                  "x": 188,
-                                                  "y": 6,
-                                                  "name": "Now",
-                                                  "fill": "#9A9AA0",
-                                                  "width": 14,
-                                                  "height": 14,
-                                                  "stroke": "#2B2D3F",
-                                                  "strokeWidth": 3,
-                                                  "strokeAlignment": "inner"
-                                                }
-                                              ]
                                             },
                                             "Hk6vY": {
                                               "id": "g2YjDi",
@@ -83476,7 +81031,7 @@
                               "fill": "$ink-soft",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "The frames of the hero’s animation at 1440. Only the pill, the tape, the glow and the line of text change; the menu bar, the notch and the dusk stay put.",
+                              "content": "The frames of the hero’s animation at 1440. Only the pill, the glow and the line of text change; the menu bar, the notch and the dusk stay put.",
                               "lineHeight": 1.5,
                               "fontFamily": "$ui",
                               "fontSize": 12.5,
@@ -84333,7 +81888,7 @@
                                   "id": "yJxeB",
                                   "name": "Group label",
                                   "fill": "#FFFFFF8C",
-                                  "content": "CONTROLS · IDLE, HOVERED, FOCUSED · PAUSE AND PLAY SHOW LABEL (DESKTOP) AND ICON (PHONE)",
+                                  "content": "CONTROLS · IDLE, HOVERED, FOCUSED · PAUSE AND PLAY ARE A ROUND ICON",
                                   "fontFamily": "$ui",
                                   "fontSize": 12,
                                   "fontWeight": "700",
@@ -84823,16 +82378,10 @@
                                           "alignItems": "center",
                                           "children": [
                                             {
-                                              "id": "su2zb",
-                                              "type": "ref",
-                                              "ref": "L1MKGe",
-                                              "name": "Pause control"
-                                            },
-                                            {
                                               "id": "XgZNm",
                                               "type": "ref",
                                               "ref": "j12Kn",
-                                              "name": "Pause control · phone"
+                                              "name": "Pause control"
                                             }
                                           ]
                                         },
@@ -84845,26 +82394,10 @@
                                           "alignItems": "center",
                                           "children": [
                                             {
-                                              "id": "z5lhV",
-                                              "type": "ref",
-                                              "ref": "L1MKGe",
-                                              "name": "Pause control",
-                                              "fill": "#FFFFFF1F",
-                                              "stroke": "#FFFFFF3D",
-                                              "descendants": {
-                                                "Fh3Y0": {
-                                                  "fill": "#FFFFFF"
-                                                },
-                                                "NGcTi": {
-                                                  "fill": "#FFFFFF"
-                                                }
-                                              }
-                                            },
-                                            {
                                               "id": "O9P0o",
                                               "type": "ref",
                                               "ref": "j12Kn",
-                                              "name": "Pause control · phone",
+                                              "name": "Pause control",
                                               "fill": "#FFFFFF1F",
                                               "stroke": "#FFFFFF3D",
                                               "descendants": {
@@ -84885,24 +82418,6 @@
                                           "children": [
                                             {
                                               "type": "frame",
-                                              "id": "FqlyP",
-                                              "name": "Focus ring",
-                                              "cornerRadius": 99,
-                                              "stroke": "#FFFFFF",
-                                              "strokeWidth": 2,
-                                              "strokeAlignment": "inner",
-                                              "padding": 3,
-                                              "children": [
-                                                {
-                                                  "id": "LHGLT",
-                                                  "type": "ref",
-                                                  "ref": "L1MKGe",
-                                                  "name": "Pause control"
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
                                               "id": "u5vlw",
                                               "name": "Focus ring",
                                               "cornerRadius": 99,
@@ -84915,7 +82430,7 @@
                                                   "id": "zvJp6",
                                                   "type": "ref",
                                                   "ref": "j12Kn",
-                                                  "name": "Pause control · phone"
+                                                  "name": "Pause control"
                                                 }
                                               ]
                                             }
@@ -84952,24 +82467,10 @@
                                           "alignItems": "center",
                                           "children": [
                                             {
-                                              "id": "dJk8C",
-                                              "type": "ref",
-                                              "ref": "L1MKGe",
-                                              "name": "Pause control",
-                                              "descendants": {
-                                                "Fh3Y0": {
-                                                  "geometry": "M6 3l15 9-15 9z"
-                                                },
-                                                "NGcTi": {
-                                                  "content": "Play"
-                                                }
-                                              }
-                                            },
-                                            {
                                               "id": "ChghS",
                                               "type": "ref",
                                               "ref": "j12Kn",
-                                              "name": "Pause control · phone",
+                                              "name": "Pause control",
                                               "descendants": {
                                                 "bcPu9": {
                                                   "geometry": "M6 3l15 9-15 9z"
@@ -84987,28 +82488,10 @@
                                           "alignItems": "center",
                                           "children": [
                                             {
-                                              "id": "l0aD4l",
-                                              "type": "ref",
-                                              "ref": "L1MKGe",
-                                              "name": "Pause control",
-                                              "fill": "#FFFFFF1F",
-                                              "stroke": "#FFFFFF3D",
-                                              "descendants": {
-                                                "Fh3Y0": {
-                                                  "geometry": "M6 3l15 9-15 9z",
-                                                  "fill": "#FFFFFF"
-                                                },
-                                                "NGcTi": {
-                                                  "content": "Play",
-                                                  "fill": "#FFFFFF"
-                                                }
-                                              }
-                                            },
-                                            {
                                               "id": "baMqG",
                                               "type": "ref",
                                               "ref": "j12Kn",
-                                              "name": "Pause control · phone",
+                                              "name": "Pause control",
                                               "fill": "#FFFFFF1F",
                                               "stroke": "#FFFFFF3D",
                                               "descendants": {
@@ -85030,32 +82513,6 @@
                                           "children": [
                                             {
                                               "type": "frame",
-                                              "id": "t9PoF",
-                                              "name": "Focus ring",
-                                              "cornerRadius": 99,
-                                              "stroke": "#FFFFFF",
-                                              "strokeWidth": 2,
-                                              "strokeAlignment": "inner",
-                                              "padding": 3,
-                                              "children": [
-                                                {
-                                                  "id": "W98LUt",
-                                                  "type": "ref",
-                                                  "ref": "L1MKGe",
-                                                  "name": "Pause control",
-                                                  "descendants": {
-                                                    "Fh3Y0": {
-                                                      "geometry": "M6 3l15 9-15 9z"
-                                                    },
-                                                    "NGcTi": {
-                                                      "content": "Play"
-                                                    }
-                                                  }
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "type": "frame",
                                               "id": "tIBU8",
                                               "name": "Focus ring",
                                               "cornerRadius": 99,
@@ -85068,7 +82525,7 @@
                                                   "id": "QYeQI",
                                                   "type": "ref",
                                                   "ref": "j12Kn",
-                                                  "name": "Pause control · phone",
+                                                  "name": "Pause control",
                                                   "descendants": {
                                                     "bcPu9": {
                                                       "geometry": "M6 3l15 9-15 9z"
