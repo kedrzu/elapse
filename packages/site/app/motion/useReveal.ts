@@ -26,7 +26,8 @@ export function useReveal(element: MaybeRefOrGetter<HTMLElement | null>, after =
         state.value = 'waiting';
         observer = new IntersectionObserver(
             entries => {
-                // Scrolled past in one jump (an anchor link, the End key) counts as seen too.
+                // Already above the viewport counts as seen. Only the first report can find it there: a later jump from
+                // below to above reports nothing, and the element waits until it is scrolled back to.
                 if (entries.some(entry => entry.isIntersecting || entry.boundingClientRect.top < 0)) {
                     state.value = 'revealed';
                     observer?.disconnect();
