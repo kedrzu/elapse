@@ -81,3 +81,15 @@ test('is never on screen together with the hero’s pill', async ({ page }) => {
         await expect(page.getByRole('timer')).toHaveCount(0, { timeout: 50 });
     }).toPass();
 });
+
+test('counts on out of sight while the hero is on screen, and shows once it is gone', async ({ page }) => {
+    await openStopped(page);
+    for (let seconds = 0; seconds < 60; seconds += 20) {
+        await page.mouse.move(200 + seconds, 200);
+        await page.clock.runFor(20_000);
+    }
+    await expect(page.getByRole('timer')).toHaveCount(0);
+
+    await scrollTo(page, 2000);
+    await expect(page.getByRole('timer')).toHaveText(/THIS PAGE\s*1:0\d/);
+});

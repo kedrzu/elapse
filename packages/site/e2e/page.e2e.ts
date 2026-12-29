@@ -69,13 +69,32 @@ test('downloads the latest release and links to GitHub', async ({ page }) => {
     for (const link of await downloads.all()) {
         await expect(link).toHaveAttribute('href', download.url);
     }
-    expect(download.url).toMatch(new RegExp(`^${repository}/releases/`));
+    // The zip itself: the releases page, which `readDownload` falls back to, must not reach a built site.
+    expect(download.url.startsWith(`${repository}/releases/download/`)).toBe(true);
+    expect(download.url).toMatch(/\/v(\d+\.\d+\.\d+)\/Elapse-\1\.zip$/);
 
     const stars = page.getByRole('link', { name: 'Star on GitHub' });
     await expect(stars).toHaveCount(2);
     for (const link of await stars.all()) {
         await expect(link).toHaveAttribute('href', repository);
     }
+});
+
+test('ends with the footer and its links', async ({ page }) => {
+    await open(page);
+
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toBeVisible();
+    const links = await footer
+        .getByRole('link')
+        .evaluateAll(all => all.map(link => [link.textContent, link.getAttribute('href')]));
+    expect(links).toEqual([
+        ['GitHub', repository],
+        ['Releases', `${repository}/releases`],
+        ['How Elapse works', `${repository}/blob/main/docs/how-it-works.md`],
+        ['Issues', `${repository}/issues`],
+        ['MIT License', `${repository}/blob/main/LICENSE`],
+    ]);
 });
 
 test('every link within the page leads somewhere', async ({ page }) => {
