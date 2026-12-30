@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  <a href="https://kedrzu.github.io/elapse/">kedrzu.github.io/elapse</a>
+</p>
+
+<p align="center">
   <img src="docs/images/hero.png" width="800" alt="A Mac desktop with a code editor open and a small dark pill in the top-right corner under the menu bar: WORK 52:13, TODAY 1h 40m">
 </p>
 
@@ -70,11 +74,11 @@ Elapse needs macOS 26 (Tahoe) or later.
 **Download:** get [Elapse.dmg](https://github.com/kedrzu/elapse/releases/latest/download/Elapse.dmg), open it and
 drag Elapse to Applications.
 
-**Homebrew:**
+**Homebrew** (the second command is there because Homebrew 7 loads casks from other taps only once you trust them):
 
 ```sh
 brew tap kedrzu/tap
-brew trust --cask kedrzu/tap/elapse   # Homebrew 7 loads casks from other taps only once trusted
+brew trust --cask kedrzu/tap/elapse
 brew install --cask kedrzu/tap/elapse
 ```
 

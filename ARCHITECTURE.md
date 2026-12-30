@@ -10,8 +10,11 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 - **App:** Swift 6 with complete strict concurrency, AppKit and SwiftUI, macOS 26. One Swift package, Sparkle 2, in `project.yml`; only `Sources/Elapse/System/Updates/AppUpdater.swift` imports it.
 - **Project:** XcodeGen; `project.yml` is the source of truth and `Elapse.xcodeproj` is generated.
 - **Build and tests:** `make`, driving `xcodebuild` with a pinned `DEVELOPER_DIR`; XCTest hosted by the app.
-- **Tooling:** Bun, with Bun workspaces, for the design tooling only. The `@nzyme/*` packages come from the `nzyme/`
-  git submodule and run from TypeScript source, with no build step.
+- **Site:** the landing page, one page prerendered with Nuxt 4 and published to GitHub Pages at
+  `https://kedrzu.github.io/elapse/`. Playwright and axe test the generated page.
+- **Tooling:** Bun, with Bun workspaces, for the design tooling and the site. The `@nzyme/*` packages come from the
+  `nzyme/` git submodule and run from TypeScript source; only the site needs three of them compiled, which its
+  `dev`, `generate` and `typecheck` scripts do first (`packages/site/build-nzyme.sh`).
 - **Design:** Pen, in `design.pen` at the repo root.
 - **Distribution:** a notarized disk image on GitHub Releases, the cask `kedrzu/tap/elapse`, and Sparkle updates from the
   release's `appcast.xml`; not the Mac App Store. `make install` still puts a locally signed build into
@@ -25,9 +28,10 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 |`Tests/ElapseTests`|The unit tests.|
 |`Tools`|Swift programs that render the app icon, the menu-bar glyph and previews of the real views to `Tools/out/` (`make hud-preview`, `make settings-preview`, `make history-preview`, `make menubar-preview`).|
 |`packages/cli`|`@elapse/cli`, the `elapse` binary: the `pen` commands for `design.pen` (`bun pen …`), `release plan` (the next version from commit subjects) and `secrets` (Bitwarden).|
+|`packages/site`|`@elapse/site`, the landing page: `app` (the page; `hero` and `visitor` hold the two pills' logic as pure functions of time), `e2e` (browser tests). Its images come from `docs/images` and `icon.png`.|
 |`scripts`, `packaging`|The release build (`release-build.sh`: sign, notarize, zip), `appcast.sh`, `cask.sh` with the cask template, and `dmg.sh` with the disk image's window (its picture: `make dmg-background`).|
-|`.github/workflows`|`checks.yml` (every PR), `pr-title.yml`, `release.yml` (push to `main`).|
-|`docs`|`how-it-works.md` (the product's behaviour), `spec.md` (design decisions by section), `images/` (the README's images and the GitHub social preview, rendered from `design.pen` by `bun run readme:images`), `design/<feature>/` (feature designs and their Pen logs), `decisions/` (ADRs).|
+|`.github/workflows`|`checks.yml` (every PR), `pr-title.yml`, `release.yml` (push to `main`), `site.yml` (every PR; publishes the site on push to `main`).|
+|`docs`|`how-it-works.md` (the product's behaviour), `spec.md` (design decisions by section), `images/` (the images of the README and the site and the GitHub social preview, rendered from `design.pen` by `bun run readme:images`), `design/<feature>/` (feature designs and their Pen logs), `decisions/` (ADRs).|
 
 `Sources/Elapse/Core/` imports **only Foundation** — no AppKit, no CoreGraphics. All access to the system goes
 through four injected protocols (`MonotonicClock`, `IdleTimeSource`, `SessionStateSource`, `WallClock`), which
@@ -103,6 +107,9 @@ removed so they would not mislead.
   the Claude Code plugins. Paseo runs it for every worktree (`paseo.json`).
 - **Checks:** `make test` and `make build`, plus `bun run lint:check` (`bun pen check`); the `verify` skill is the
   protocol. CI runs them on every PR (`checks.yml`).
+- **Site:** `bun run site dev` to work on it, `bun run site check` for everything CI checks (once per machine:
+  `bun run --cwd packages/site playwright install chromium`). It has a workflow of its own, so a broken page cannot stop
+  a release. How it is published: `docs/releasing.md`; why it lives here: `docs/decisions/landing-page-from-this-repository.md`.
 - **Releases:** every push to `main` is planned from its Conventional Commit subjects and, when releasable, built,
   signed, notarized, published and pushed to the tap. Version comes from tags only. `docs/releasing.md`; secrets in
   `docs/secrets.md`.
@@ -119,12 +126,11 @@ removed so they would not mislead.
 
 ## Decisions
 
-- **Bun and nzyme are tooling, not part of the app.** The app's only dependency is Sparkle; the submodule and
-  `packages/cli` exist for the Pen design flow and the agent tooling.
-- **No Nx, TypeScript checks, oxlint or oxfmt.** The only TypeScript is the few lines of `packages/cli`, which Bun
-  runs from source; `lint` runs only `bun pen check`.
-- **No `setup.build.sh`.** With no CI and nothing to compile beyond what `make` builds, `bun install` is the whole
-  tooling build, done in `setup.sh`.
+- **Bun and nzyme are not part of the app.** The app's only dependency is Sparkle; the submodule and `packages/cli`
+  exist for the Pen design flow and the agent tooling, `packages/site` for the landing page.
+- **No Nx, oxlint or oxfmt.** The TypeScript is `packages/cli`, which Bun runs from source, and `packages/site`, the one
+  package that is type-checked (`bun run site typecheck`); `lint` runs only `bun pen check`.
+- **No `setup.build.sh`.** `setup.sh` stops at `bun install`; the site's scripts compile what they load.
 - **No nzyme practice skills besides design.** nzyme's practice documents (code conventions, IoC, logging, testing)
   are about TypeScript; the Swift code follows `docs/spec.md` and `CLAUDE.md`.
-- **No weekly package updates.** Sparkle is pinned in `project.yml` and moved by hand, and so are the versions and hashes in `packaging/dmg-requirements.txt`; the Bun tooling moves with the nzyme pin.
+- **No weekly package updates.** Sparkle is pinned in `project.yml` and moved by hand, and so are the versions and hashes in `packaging/dmg-requirements.txt`; the site's own packages are pinned in `packages/site/package.json` and moved by hand too; the rest of the Bun tooling moves with the nzyme pin.

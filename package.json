@@ -14,6 +14,7 @@
         "test": "bun --conditions=source test ./packages/cli",
         "release": "elapse release",
         "secrets": "elapse secrets",
+        "site": "bun run --cwd packages/site",
         "lint": "bun pen check",
         "lint:check": "bun pen check"
     },

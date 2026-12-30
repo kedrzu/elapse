@@ -10,7 +10,7 @@ GitHub Release holding `Elapse.dmg`, `Elapse-<version>.zip` and `appcast.xml`, p
 
 The same app is in both files. `Elapse.dmg` is for people: opened, it shows where to drag Elapse. Its name has no
 version, so `https://github.com/kedrzu/elapse/releases/latest/download/Elapse.dmg` is always the newest one; the README
-links to it. The zip is for Sparkle and Homebrew.
+and the landing page link to it. The zip is for Sparkle and Homebrew.
 
 ## What releases
 
@@ -24,6 +24,9 @@ are not Conventional Commits.
 | `!` (breaking)         | minor while the major is 0    |
 | `docs:`, `chore:`, ... | nothing                       |
 
+**A change to the site only** (`packages/site`) takes a type that releases nothing: `docs:` for its content, `chore:`,
+`build:` or `refactor:` for the rest. `feat:` or `fix:` would ship an app release with nothing new in it.
+
 The first release is `v0.1.0`. The version lives only in tags; nothing is committed back.
 
 To see what the next release will be:
@@ -33,6 +36,15 @@ bun elapse release plan --notes /tmp/n.md
 ```
 
 It prints the next tag (nothing when no release is due) and writes the release notes to the file.
+
+## The site
+
+A push to `main` builds, tests and publishes `https://kedrzu.github.io/elapse/` with the `Site` workflow
+(`.github/workflows/site.yml`), apart from any release. A PR builds and tests it without publishing. A failed run leaves
+the last good page up. A release does not touch the page: its Download is the fixed link to `Elapse.dmg`.
+
+To publish again (a failed run, a page out of date): `gh workflow run site.yml --ref main`. Do not re-run an old run
+instead: it would publish the page of its own commit, or fail on a second upload.
 
 ## Dry run on a PR
 

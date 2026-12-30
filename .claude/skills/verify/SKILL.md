@@ -36,6 +36,21 @@ the real model and write no state:
 
 If the change touched `design.pen`, run `bun pen check`.
 
+If the change touched the site or what it is built from (`packages/site/`, `docs/images/`, `icon.png`, the README's
+Homebrew block, the `nzyme` pin, `bun.lock`), run its quick checks; for a change to the site alone they replace
+`make test`:
+
+```bash
+bun nzyme quiet-run bun run site typecheck
+bun nzyme quiet-run bun run site test
+```
+
+The site also holds a hand-made copy of the pill, which these checks cannot compare with the app: after a change to the
+pill's look or time format in Swift, update it (`ui-design` skill) and run them.
+
+For a change to how the page looks or moves, also `bun run site generate` and look at it in a browser at 1440, 1024 and
+390 px: `bun packages/site/e2e/serve.ts` serves it at `http://localhost:4173/elapse/`.
+
 The previews compile explicit file lists from the `Makefile` (`hud-preview`, `WINDOW_SOURCES`): a
 new source file a previewed view depends on has to be added there, or the preview fails to build.
 
@@ -51,6 +66,9 @@ In order, all must pass:
    its PNGs; look at the ones for surfaces the change touched.
 4. `bun run lint:check` — `bun pen check` on `design.pen`: conflict markers, duplicate ids,
    instances of missing components, undefined variables.
+5. `bun run site check`, when the change touched the site or what it is built from (listed above): compiles the nzyme
+   packages, type-checks, runs the unit tests, generates the page and runs the browser tests on it. It needs
+   Chromium (`bun run --cwd packages/site playwright install chromium`, once).
 
 Not part of verification: `make install`. It replaces the app the owner is running all day (see
 `CLAUDE.md`, "Elapse runs live here") and is done only on green, as `CLAUDE.md` describes —

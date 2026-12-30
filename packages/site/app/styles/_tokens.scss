@@ -1,0 +1,88 @@
+// The palette and type of the `Landing` frame in design.pen; `$session`, `$paused` and `$rest` are the app's own
+// (`HUDPalette.swift`). Every component's styles get these through `additionalData` in nuxt.config.ts.
+$ink: #0b0b0c;
+$night: #08080a;
+$glass: #1c1c1e;
+$light: #f4f4f1;
+$hairline: #ffffff1f;
+$control: #ffffff0d;
+$control-stroke: #ffffff1a;
+
+// Colours of state: work, pause, break. `$short` is a session too short for the pill to have shown.
+$session: #f2c275;
+$paused: #9a9aa0;
+$rest: #5bc8fa;
+$short: #8c7450;
+
+$text: #fff;
+$text-body: #ffffffb8;
+$text-note: #ffffffa6;
+$text-faint: #ffffff9e;
+
+$font-ui: 'Inter Variable', system-ui, sans-serif;
+$font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+// The three layouts: the phone's (`L2`), the desktop's (`L1`), and between them the desktop's with less room.
+@mixin phone {
+    @media (max-width: 720px) {
+        @content;
+    }
+}
+
+@mixin compact {
+    @media (max-width: 1023px) {
+        @content;
+    }
+}
+
+@mixin motion {
+    @media (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}
+
+// The space at the page's sides; the content between them is at most 1200 px wide.
+$gutter: max(calc((100vw - 1200px) / 2), 48px);
+$gutter-phone: 20px;
+
+@mixin gutter {
+    padding-inline: $gutter;
+
+    @include phone {
+        padding-inline: $gutter-phone;
+    }
+}
+
+// Fades a part of a section in as `useReveal` finds the section in view. Without JavaScript and with reduced motion
+// there is no `data-reveal`, so the part is simply there.
+@mixin reveal($delay: 0ms) {
+    @include motion {
+        [data-reveal='waiting'] & {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        [data-reveal='revealed'] & {
+            transition:
+                opacity 380ms ease $delay,
+                transform 380ms ease $delay;
+        }
+    }
+}
+
+@mixin focus-ring {
+    &:focus-visible {
+        outline: 2px solid $text;
+        outline-offset: 3px;
+    }
+}
+
+// There for a screen reader only.
+@mixin visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

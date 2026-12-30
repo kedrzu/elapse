@@ -49,6 +49,9 @@ a brief: `README.md`; how it behaves: `docs/how-it-works.md`.
   design. Look at both before calling a screen built.
 - **A colour changed in Swift** to pass contrast (`HUDPalette.increasedContrast` included) is changed in the file's
   variable in the same PR.
+- **The landing page has its own copy of the pill,** made by hand: `packages/site/app/pill/` (proportions, opacities, time
+  format) and the state colours in `packages/site/app/styles/_tokens.scss`. A change to the pill's colours, metrics or
+  time format in Swift is made there in the same PR; no check notices the difference.
 
 If the practice document isn't inlined below, read `nzyme/docs/practice/design.md` before changing the design.
 

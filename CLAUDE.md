@@ -7,6 +7,8 @@ SwiftUI, XcodeGen, one external dependency (Sparkle, for updates). What the prod
 
 - **Bun is tooling only:** the `nzyme/` git submodule and `packages/cli` give the `bun pen` commands for
   `design.pen` and `bun nzyme quiet-run`. The app never depends on them.
+- **`packages/site`** is the landing page (Nuxt, GitHub Pages), published on merge. Which PR title a change to it
+  takes: `docs/releasing.md`.
 - **Work inside `nzyme/`** follows `nzyme/CLAUDE.md`. A change there is a pull request to `kedrzu/nzyme`; this repo
   then pins the merged commit.
 - **Releases happen on merge:** a PR with a releasable Conventional Commit title becomes a release, which Elapse
@@ -71,6 +73,7 @@ Run from the repo root:
 - `make gen` — regenerates `Elapse.xcodeproj` from `project.yml`.
 - `make uninstall` — removes the app; the login item has to be removed by hand in System Settings.
 - `bun run lint:check` — `bun pen check` on `design.pen`. `bun pen diff`, `bun pen render`: the `ui-design` skill.
+- `bun run site check` — builds and tests the landing page; `bun run site dev` serves it while you work.
 - Design rounds run pen.dev's own CLI (`bunx pen`), which needs `bunx pen login` once per machine.
 
 ## Keep command output out of context

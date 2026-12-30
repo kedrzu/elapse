@@ -10,6 +10,15 @@ Tools/out/
 # Bun dependencies (the pen tooling)
 node_modules/
 
+# The site (packages/site)
+.nuxt/
+.output/
+.cache/
+test-results/
+playwright-report/
+# A symlink `nuxt generate` leaves; no slash, or git would not see it as one.
+packages/site/dist
+
 # Local, per-person and pipeline scratch
 CLAUDE.local.md
 .context/

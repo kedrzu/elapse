@@ -82,7 +82,8 @@ private repository was not confirmed):
 gh pr create --base main --title "<type>: <summary>" --body-file <description-file>
 ```
 
-The title follows the commit convention, since it becomes the squash commit. The description is
+The title follows the commit convention, since it becomes the squash commit; a change to the site only takes a type
+that releases nothing (`docs/releasing.md`, "What releases"). The description is
 written in English: what changed and why. If the PR already exists, replace its description with
 `gh pr edit <number> --body-file <description-file>`. There is no tracker to comment on.
 

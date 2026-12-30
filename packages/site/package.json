@@ -1,0 +1,31 @@
+{
+    "name": "@elapse/site",
+    "private": true,
+    "description": "The Elapse landing page, prerendered with Nuxt and published to GitHub Pages at /elapse/",
+    "type": "module",
+    "scripts": {
+        "build:nzyme": "./build-nzyme.sh",
+        "dev": "bun run build:nzyme && bun --bun nuxt dev",
+        "generate": "bun run build:nzyme && bun --bun nuxt generate",
+        "typecheck": "bun run build:nzyme && nuxt typecheck",
+        "test": "bun test ./app",
+        "e2e": "playwright test",
+        "check": "bun run typecheck && bun run test && bun run generate && bun run e2e"
+    },
+    "dependencies": {
+        "@fontsource-variable/inter": "6.0.1",
+        "@fontsource-variable/jetbrains-mono": "6.0.1",
+        "@nzyme/vite-img": "workspace:*",
+        "nuxt": "4.7.1",
+        "sharp": "0.35.6",
+        "vue": "3.5.47"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "4.14.1",
+        "@playwright/test": "1.66.0",
+        "@types/bun": "1.4.5",
+        "sass": "1.109.0",
+        "typescript": "6.0.3",
+        "vue-tsc": "3.4.5"
+    }
+}
