@@ -71,9 +71,8 @@ downloading updates from GitHub.
 
 Elapse needs macOS 26 (Tahoe) or later.
 
-**Download:** get the latest `Elapse-<version>.zip` from
-[GitHub Releases](https://github.com/kedrzu/elapse/releases/latest), unzip it, and move `Elapse.app` to
-Applications before you open it.
+**Download:** get [Elapse.dmg](https://github.com/kedrzu/elapse/releases/latest/download/Elapse.dmg), open it and
+drag Elapse to Applications.
 
 **Homebrew** (the second command is there because Homebrew 7 loads casks from other taps only once you trust them):
 

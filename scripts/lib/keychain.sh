@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# A temporary keychain holding the Developer ID certificate, for scripts/release-build.sh. Adapted
-# from kedrzu/leukocyte's scripts/lib/keychain.sh. Source it, then:
+# A temporary keychain holding the Developer ID certificate, for scripts/release-build.sh and
+# scripts/dmg.sh. Adapted from kedrzu/leukocyte's scripts/lib/keychain.sh. Source it, then:
 #
 #   trap keychain_cleanup EXIT
 #   keychain_import_certificate   # reads APPLE_CERTIFICATE (base64 .p12) and APPLE_CERTIFICATE_PASSWORD

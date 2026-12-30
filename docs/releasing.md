@@ -3,10 +3,14 @@
 There is no manual step. A push to `main` runs the `Release` workflow (`.github/workflows/release.yml`): checks,
 then `bun elapse release plan` reads the Conventional Commit subjects since the last `v*` tag and picks the
 version. If one is due, the workflow builds, signs and notarizes `Elapse.app`, creates the tag `v<version>` and a
-GitHub Release holding `Elapse-<version>.zip` and `appcast.xml`, pushes the cask to `kedrzu/homebrew-tap` and
-installs it from there on a clean runner. Installed copies find the release through the appcast
+GitHub Release holding `Elapse.dmg`, `Elapse-<version>.zip` and `appcast.xml`, pushes the cask to
+`kedrzu/homebrew-tap` and installs it from there on a clean runner. Installed copies find the release through the appcast
 (`https://github.com/kedrzu/elapse/releases/latest/download/appcast.xml`) and install it during a break. Design:
 `decisions/a-release-per-conventional-commit-on-main.md`, `decisions/sparkle-updates-installed-on-a-break.md`.
+
+The same app is in both files. `Elapse.dmg` is for people: opened, it shows where to drag Elapse. Its name has no
+version, so `https://github.com/kedrzu/elapse/releases/latest/download/Elapse.dmg` is always the newest one; the README
+links to it. The zip is for Sparkle and Homebrew.
 
 ## What releases
 
@@ -47,7 +51,7 @@ Download button moves to the new `Elapse-<version>.zip`. A PR builds and tests t
 ## Dry run on a PR
 
 A PR that touches the release machinery (`scripts/`, `packaging/`, `Tools/VerifyAppcast.swift`, `release.yml`,
-`project.yml`, `Makefile`, `Info.plist`) runs the same checks, build, notarization, appcast and cask under version
+`project.yml`, `Makefile`, `Info.plist`) runs the same checks, build, notarization, appcast, cask and disk image under version
 `0.0.<run number>` and uploads them as the run's artifacts. It creates no tag, no release and no tap commit. It
 rides on `pull_request` because `workflow_dispatch` works only for a workflow already on the default branch.
 
