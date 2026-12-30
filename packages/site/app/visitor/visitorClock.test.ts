@@ -66,6 +66,20 @@ test('leaving again while the break shows starts a new absence', () => {
     expect(play([25, 'input'], [50, 'hide'], [250, 'show'], [252, 'hide'], [352, 'show'])?.main).toBe(100);
 });
 
+test('leaving again for a moment while the break shows does not bring the old count back', () => {
+    const back: [number, VisitorEvent][] = [
+        [25, 'input'],
+        [50, 'hide'],
+        [250, 'show'],
+        [253, 'hide'],
+        [256, 'show'],
+    ];
+    expect(play(...back, [257, 'tick'])).toBeUndefined();
+    expect(play(...back, [280, 'input'], [301, 'tick'])).toEqual({ state: 'work', main: 45, counted: 45 });
+    // The new session is an ordinary one: a short absence resumes it.
+    expect(play(...back, [280, 'input'], [301, 'hide'], [311, 'show'])).toEqual({ state: 'work', main: 45, counted: 45 });
+});
+
 test('a page opened in a background tab starts counting when it is first seen', () => {
     let clock = startVisitorClock(0, true);
     clock = nextVisitorClock(clock, 'show', 30_000);

@@ -21,7 +21,7 @@ export interface VisitorClock {
     counted: number;
     since: number;
     lastInput: number;
-    /** The break that has just ended. Only in the phase `back`. */
+    /** The break that has just ended, from the return until the next count starts; otherwise 0. */
     away: number;
     /** The latest time seen, so a system clock set back cannot take time away. */
     now: number;
@@ -97,11 +97,12 @@ function comeBack(clock: VisitorClock): VisitorClock {
 
     return away > breakAfter
         ? { ...clock, phase: 'back', since: clock.now, lastInput: clock.now, away }
-        : count(clock, clock.counted);
+        : // Gone again while the break was showing: it still ended the session.
+          count(clock, clock.away > 0 ? 0 : clock.counted);
 }
 
 function count(clock: VisitorClock, counted: number): VisitorClock {
-    return { ...clock, phase: 'counting', counted, since: clock.now, lastInput: clock.now };
+    return { ...clock, phase: 'counting', counted, since: clock.now, lastInput: clock.now, away: 0 };
 }
 
 function countedAt(clock: VisitorClock): number {
