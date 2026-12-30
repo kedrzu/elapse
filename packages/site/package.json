@@ -5,12 +5,12 @@
     "type": "module",
     "scripts": {
         "build:nzyme": "./build-nzyme.sh",
-        "dev": "bun --bun nuxt dev",
-        "generate": "bun release/fetchLatest.ts && bun --bun nuxt generate",
-        "typecheck": "nuxt typecheck",
+        "dev": "bun run build:nzyme && bun --bun nuxt dev",
+        "generate": "bun run build:nzyme && bun release/fetchLatest.ts && bun --bun nuxt generate",
+        "typecheck": "bun run build:nzyme && nuxt typecheck",
         "test": "bun test ./app ./release",
         "e2e": "playwright test",
-        "check": "bun run build:nzyme && bun run typecheck && bun run test && bun run generate && bun run e2e"
+        "check": "bun run typecheck && bun run test && bun run generate && bun run e2e"
     },
     "dependencies": {
         "@fontsource-variable/inter": "6.0.1",

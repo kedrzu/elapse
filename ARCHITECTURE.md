@@ -13,8 +13,8 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 - **Site:** the landing page, one page prerendered with Nuxt 4 and published to GitHub Pages at
   `https://kedrzu.github.io/elapse/`. Playwright and axe test the generated page.
 - **Tooling:** Bun, with Bun workspaces, for the design tooling and the site. The `@nzyme/*` packages come from the
-  `nzyme/` git submodule and run from TypeScript source; only the site's build needs three of them compiled
-  (`packages/site/build-nzyme.sh`).
+  `nzyme/` git submodule and run from TypeScript source; only the site needs three of them compiled, which its
+  `dev`, `generate` and `typecheck` scripts do first (`packages/site/build-nzyme.sh`).
 - **Design:** Pen, in `design.pen` at the repo root.
 - **Distribution:** a notarized zip on GitHub Releases, the cask `kedrzu/tap/elapse`, and Sparkle updates from the
   release's `appcast.xml`; not the Mac App Store. `make install` still puts a locally signed build into
@@ -130,8 +130,7 @@ removed so they would not mislead.
   exist for the Pen design flow and the agent tooling, `packages/site` for the landing page.
 - **No Nx, oxlint or oxfmt.** The TypeScript is `packages/cli`, which Bun runs from source, and `packages/site`, the one
   package that is type-checked (`bun run site typecheck`); `lint` runs only `bun pen check`.
-- **No `setup.build.sh`.** With no CI and nothing to compile beyond what `make` builds, `bun install` is the whole
-  tooling build, done in `setup.sh`.
+- **No `setup.build.sh`.** `setup.sh` stops at `bun install`; the site's scripts compile what they load.
 - **No nzyme practice skills besides design.** nzyme's practice documents (code conventions, IoC, logging, testing)
   are about TypeScript; the Swift code follows `docs/spec.md` and `CLAUDE.md`.
 - **No weekly package updates.** Sparkle is pinned in `project.yml` and moved by hand; the Bun tooling moves with the nzyme pin.
