@@ -10,7 +10,7 @@ GitHub Release holding `Elapse.dmg`, `Elapse-<version>.zip` and `appcast.xml`, p
 
 The same app is in both files. `Elapse.dmg` is for people: opened, it shows where to drag Elapse. Its name has no
 version, so `https://github.com/kedrzu/elapse/releases/latest/download/Elapse.dmg` is always the newest one; the README
-and the landing page link to it. The zip is for Sparkle and Homebrew.
+links to it. The zip is for Sparkle and Homebrew.
 
 ## What releases
 

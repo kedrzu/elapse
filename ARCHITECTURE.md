@@ -127,4 +127,4 @@ removed so they would not mislead.
   tooling build, done in `setup.sh`.
 - **No nzyme practice skills besides design.** nzyme's practice documents (code conventions, IoC, logging, testing)
   are about TypeScript; the Swift code follows `docs/spec.md` and `CLAUDE.md`.
-- **No weekly package updates.** Sparkle is pinned in `project.yml` and moved by hand; the Bun tooling moves with the nzyme pin.
+- **No weekly package updates.** Sparkle is pinned in `project.yml` and moved by hand, and so are the versions and hashes in `packaging/dmg-requirements.txt`; the Bun tooling moves with the nzyme pin.

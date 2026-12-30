@@ -77,9 +77,7 @@ icon-palettes:
 
 # Draws the picture behind the icons in Elapse.dmg's window, for scripts/dmg.sh.
 dmg-background:
-	@mkdir -p $(ICON_BIN)
-	$(SWIFTC) -O -parse-as-library Tools/IconKit.swift Tools/RenderDMGBackground.swift -o $(ICON_BIN)/RenderDMGBackground
-	./$(ICON_BIN)/RenderDMGBackground
+	$(call build_icon_tool,RenderDMGBackground)
 
 # Renders the app's own menu-bar glyphs — the real functions, not copies of them.
 menubar-preview:

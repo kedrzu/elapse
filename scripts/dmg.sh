@@ -7,8 +7,12 @@
 # The name has no version, so releases/latest/download/Elapse.dmg is always the newest one.
 #
 # Needs python3 (3.11+) and the environment scripts/release-build.sh needs. The layout is dmgbuild's
-# (packaging/dmg.py), installed into build/ from packaging/dmg-requirements.txt; its pinned hashes
-# are what keeps foreign code out of a job that holds the signing secrets.
+# (packaging/dmg.py), installed into build/ from packaging/dmg-requirements.txt. That is foreign code
+# in a job that holds the signing secrets: the pinned hashes keep it from changing, and it runs
+# without the secrets in its environment.
+#
+# The app inside is stapled on its own, though Apple would notarize it along with the image: dragged
+# out of an image, it takes only its own ticket along, and needs it to open with no network.
 #
 # Nothing counts as built until Gatekeeper accepts the image and the app inside it passes the checks
 # of the app in the zip. Never run under `set -x`. Touches nothing outside build/.
@@ -51,13 +55,18 @@ trap 'exit 143' TERM
 }
 check_notarized_app "$app" "$version"
 
+without_secrets() {
+  env -u APPLE_CERTIFICATE -u APPLE_CERTIFICATE_PASSWORD -u APPLE_SIGNING_IDENTITY \
+    -u APPLE_ID -u APPLE_TEAM_ID -u APPLE_PASSWORD "$@"
+}
+
 echo "▶ laying out $dmg"
 rm -rf "$venv" "$dmg"
-python3 -m venv "$venv"
-"$venv/bin/pip" install --quiet --disable-pip-version-check --only-binary :all: --require-hashes \
-  -r packaging/dmg-requirements.txt
-"$venv/bin/dmgbuild" -s packaging/dmg.py -D app="$app" -D background=packaging/dmg-background.tiff \
-  Elapse "$dmg"
+without_secrets python3 -m venv "$venv"
+without_secrets "$venv/bin/pip" install --quiet --disable-pip-version-check --only-binary :all: \
+  --require-hashes -r packaging/dmg-requirements.txt
+without_secrets "$venv/bin/dmgbuild" -s packaging/dmg.py -D app="$app" \
+  -D background=packaging/dmg-background.tiff Elapse "$dmg"
 
 echo "▶ signing with Developer ID (temporary keychain)"
 keychain_import_certificate
@@ -69,7 +78,7 @@ xcrun stapler staple "$dmg"
 # Without the context spctl rejects every disk image, whatever its signature.
 check_notarized "$dmg" --type open --context context:primary-signature
 mounted="$(mktemp -d)"
-hdiutil attach "$dmg" -readonly -nobrowse -noautoopen -mountpoint "$mounted" -quiet
+hdiutil attach "$dmg" -readonly -nobrowse -noautoopen -mountpoint "$mounted" >/dev/null
 check_notarized_app "$mounted/Elapse.app" "$version"
 if [[ "$(readlink "$mounted/Applications")" != /Applications ]]; then
   echo "$dmg has no link to /Applications" >&2

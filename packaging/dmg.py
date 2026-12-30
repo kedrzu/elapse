@@ -1,7 +1,8 @@
 # The disk image's window, for dmgbuild (scripts/dmg.sh). It writes the layout itself, without
 # Finder, so it works on a CI runner with nobody logged in.
 #
-# The positions match the picture Tools/RenderDMGBackground.swift draws. Never set hide_extensions:
+# The picture is drawn to fit the window, the icon positions and the sizes of icons and text below.
+# After changing one, change Tools/RenderDMGBackground.swift and run `make dmg-background`. Never set hide_extensions:
 # it puts com.apple.FinderInfo on the app, and an app with it fails its signature check.
 
 files = [defines["app"]]  # noqa: F821 (dmgbuild provides `defines`)
