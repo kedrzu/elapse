@@ -92,6 +92,17 @@ test('ends with the footer and its links', async ({ page }) => {
     ]);
 });
 
+test('publishes the licences of its fonts and icons', async ({ request }) => {
+    const published = await (await request.get('licenses.txt')).text();
+    for (const source of [
+        '../node_modules/@fontsource-variable/inter/LICENSE',
+        '../node_modules/@fontsource-variable/jetbrains-mono/LICENSE',
+        '../../../Sources/Elapse/Resources/Icons/LICENSE.lucide.txt',
+    ]) {
+        expect(published).toContain((await readFile(new URL(source, import.meta.url), 'utf8')).trim());
+    }
+});
+
 test('every link within the page leads somewhere', async ({ page }) => {
     await open(page);
 
