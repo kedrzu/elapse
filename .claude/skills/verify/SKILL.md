@@ -45,6 +45,9 @@ bun nzyme quiet-run bun run site typecheck
 bun nzyme quiet-run bun run site test
 ```
 
+The site also holds a hand-made copy of the pill, which these checks cannot compare with the app: after a change to the
+pill's look or time format in Swift, update it (`ui-design` skill) and run them.
+
 For a change to how the page looks or moves, also `bun run site generate` and look at it in a browser at 1440, 1024 and
 390 px: `bun packages/site/e2e/serve.ts` serves it at `http://localhost:4173/elapse/`.
 

@@ -133,4 +133,4 @@ removed so they would not mislead.
 - **No `setup.build.sh`.** `setup.sh` stops at `bun install`; the site's scripts compile what they load.
 - **No nzyme practice skills besides design.** nzyme's practice documents (code conventions, IoC, logging, testing)
   are about TypeScript; the Swift code follows `docs/spec.md` and `CLAUDE.md`.
-- **No weekly package updates.** Sparkle is pinned in `project.yml` and moved by hand, and so are the versions and hashes in `packaging/dmg-requirements.txt`; the Bun tooling moves with the nzyme pin.
+- **No weekly package updates.** Sparkle is pinned in `project.yml` and moved by hand, and so are the versions and hashes in `packaging/dmg-requirements.txt`; the site's own packages are pinned in `packages/site/package.json` and moved by hand too; the rest of the Bun tooling moves with the nzyme pin.
