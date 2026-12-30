@@ -21,7 +21,7 @@ VERSION_FLAGS := MARKETING_VERSION=$(VERSION) CURRENT_PROJECT_VERSION=$(VERSION)
 # itself; CI tests pass CODE_SIGNING_ALLOWED=NO, having no signing identity.
 XCODEBUILD_FLAGS ?=
 
-.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes menubar-preview hud-preview settings-preview history-preview window-preview-tool clean
+.PHONY: gen build debug test run install uninstall icon icon-concepts icon-palettes dmg-background menubar-preview hud-preview settings-preview history-preview window-preview-tool clean
 
 gen:
 	xcodegen generate
@@ -74,6 +74,12 @@ icon-concepts:
 # Renders the chosen shape across candidate palettes.
 icon-palettes:
 	$(call build_icon_tool,RenderIconPalettes)
+
+# Draws the picture behind the icons in Elapse.dmg's window, for scripts/dmg.sh.
+dmg-background:
+	@mkdir -p $(ICON_BIN)
+	$(SWIFTC) -O -parse-as-library Tools/IconKit.swift Tools/RenderDMGBackground.swift -o $(ICON_BIN)/RenderDMGBackground
+	./$(ICON_BIN)/RenderDMGBackground
 
 # Renders the app's own menu-bar glyphs — the real functions, not copies of them.
 menubar-preview:
