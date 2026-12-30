@@ -6,9 +6,9 @@
     "scripts": {
         "build:nzyme": "./build-nzyme.sh",
         "dev": "bun run build:nzyme && bun --bun nuxt dev",
-        "generate": "bun run build:nzyme && bun release/fetchLatest.ts && bun --bun nuxt generate",
+        "generate": "bun run build:nzyme && bun --bun nuxt generate",
         "typecheck": "bun run build:nzyme && nuxt typecheck",
-        "test": "bun test ./app ./release",
+        "test": "bun test ./app",
         "e2e": "playwright test",
         "check": "bun run typecheck && bun run test && bun run generate && bun run e2e"
     },

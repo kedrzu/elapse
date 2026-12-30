@@ -1,7 +1,6 @@
 import { defineNuxtConfig } from 'nuxt/config';
 
 import { pageTitle } from './app/content/page';
-import { readDownload } from './release/readDownload';
 
 export default defineNuxtConfig({
     compatibilityDate: '2025-12-29',
@@ -21,10 +20,6 @@ export default defineNuxtConfig({
 
     css: ['~/styles/global.scss'],
 
-    runtimeConfig: {
-        public: { download: readDownload() },
-    },
-
     // One prerendered page: nothing to check for a newer build of, and no payload another page would fetch.
     experimental: { appManifest: false, payloadExtraction: false },
 
@@ -37,7 +32,7 @@ export default defineNuxtConfig({
         strict: true,
         nodeTsConfig: {
             compilerOptions: { types: ['bun'] },
-            include: ['../release/**/*', '../e2e/**/*', '../playwright.config.ts'],
+            include: ['../e2e/**/*', '../playwright.config.ts'],
         },
     },
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue';
 
-import { useHead, useRuntimeConfig } from '#imports';
+import { useHead } from '#imports';
 
 import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import textFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
@@ -21,8 +21,6 @@ import SiteFooter from './sections/SiteFooter.vue';
 import SiteNav from './sections/SiteNav.vue';
 import ThresholdSection from './sections/ThresholdSection.vue';
 import VisitorPill from './visitor/VisitorPill.vue';
-
-const downloadUrl = useRuntimeConfig().public.download.url;
 
 const hero = useTemplateRef<HTMLElement>('hero');
 const heroInView = useInView(hero);
@@ -67,10 +65,10 @@ if (import.meta.server) {
 
 <template>
     <div>
-        <SiteNav :download-url :past-hero="!heroInView" />
+        <SiteNav :past-hero="!heroInView" />
         <main>
             <div ref="hero">
-                <HeroSection :download-url @scene-in-view="sceneInView = $event" />
+                <HeroSection @scene-in-view="sceneInView = $event" />
             </div>
             <PomodoroSection />
             <ThresholdSection />
@@ -78,7 +76,7 @@ if (import.meta.server) {
             <HistorySection />
             <SettingsSection />
             <PrivateSection />
-            <InstallSection :download-url />
+            <InstallSection />
         </main>
         <SiteFooter />
         <VisitorPill :scene-in-view />

@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { downloadUrl } from '../content/links';
 import HeroScene from '../hero/HeroScene.vue';
 import ActionLink from '../ui/ActionLink.vue';
 
-defineProps<{ downloadUrl: string }>();
 defineEmits<{ sceneInView: [inView: boolean] }>();
 </script>
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { repositoryUrl } from '../content/links';
+import { downloadUrl, repositoryUrl } from '../content/links';
 import BrandMark from '../ui/BrandMark.vue';
 import LineIcon from '../ui/LineIcon.vue';
 
 /** The Mac's menu bar while the hero is on screen; a plain bar held to the top once it is not. */
-defineProps<{ downloadUrl: string; pastHero: boolean }>();
+defineProps<{ pastHero: boolean }>();
 
 const sections = [
     { href: '#how-it-works', label: 'How it works' },

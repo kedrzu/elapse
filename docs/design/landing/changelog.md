@@ -226,3 +226,11 @@ two lines on both pages.
 - [x] `L1` Fact body (`X6wq9`): "Like a video player: time in them isn’t work." → "Like a video player: while one is
       open, nothing counts as work."
 - [x] `L2` Fact body (`RPbzO`): the same change.
+
+## Round 11 · agent brief
+
+Asked: releases now hold a disk image, `Elapse.dmg`, and the page's Download leads to it, so the install text no longer
+says to unzip.
+
+- [x] `L1` (`fZyWY`), `L2` (`PVdEf`) install note: "Unzip it and move Elapse.app to Applications before you open it." →
+      "Open it and drag Elapse to Applications."

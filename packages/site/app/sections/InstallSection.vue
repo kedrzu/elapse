@@ -2,12 +2,10 @@
 import { useTemplateRef } from 'vue';
 
 import { homebrewCommands } from '../content/homebrew';
-import { releasesUrl } from '../content/links';
+import { downloadUrl, releasesUrl } from '../content/links';
 import { useReveal } from '../motion/useReveal';
 import ActionLink from '../ui/ActionLink.vue';
 import CopyButton from '../ui/CopyButton.vue';
-
-defineProps<{ downloadUrl: string }>();
 
 const section = useTemplateRef<HTMLElement>('section');
 const reveal = useReveal(section);
@@ -25,7 +23,7 @@ const reveal = useReveal(section);
                 <ActionLink kind="primary" icon="download" :href="downloadUrl" :class="css.download">
                     Download for Mac
                 </ActionLink>
-                <p :class="css.note">Unzip it and move Elapse.app to Applications before you open it.</p>
+                <p :class="css.note">Open it and drag Elapse to Applications.</p>
                 <ActionLink kind="quiet" :href="releasesUrl" :class="css.releases">All releases</ActionLink>
             </div>
             <div id="homebrew" :class="css.way">

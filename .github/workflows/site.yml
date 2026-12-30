@@ -1,29 +1,21 @@
-# The landing page (packages/site): checked on every pull request, published to GitHub Pages at
-# https://kedrzu.github.io/elapse/ from `main`.
-#
-# Publishing follows the `Release` workflow, which runs on every push to main, so one trigger covers
-# both reasons to publish: a merge that changed the page, and a release, whose version the Download
-# link names. It does not wait for a green release: one can fail after it has already published, and a
-# broken release is no reason to hold the page back. (A `release` event would never come: GitHub sends none
-# for a release created with GITHUB_TOKEN.) `Release` also runs on pull requests, a fork's branch
-# named `main` among them, hence the condition on the event that started it.
+# The landing page (packages/site): checked on every pull request and every push to main, which then
+# publishes it to GitHub Pages at https://kedrzu.github.io/elapse/. "Run workflow" on main publishes it
+# again. A new release needs neither: the Download link always leads to the newest one.
 #
 # On its own, not a job in checks.yml: release.yml calls that one, and a broken page must not stop a
 # release of the app. A failure here leaves the last good page published.
 #
-# No secrets: the default token reads the latest release, and only `publish` may touch Pages.
-# Actions are pinned by commit.
+# No secrets, and only `publish` may touch Pages. Actions are pinned by commit.
 name: Site
 
 on:
   pull_request:
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
+  push:
     branches: [main]
+  workflow_dispatch:
 
 # A pull request's run is superseded by its next push. Publishing runs wait for each other and are
-# never cancelled half-way; each builds the newest main, so a skipped one loses nothing.
+# never cancelled half-way; GitHub keeps only the newest waiting one, which holds every push before it.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('site-pr-{0}', github.event.number) || 'site-publish' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -34,21 +26,11 @@ permissions:
 jobs:
   check:
     name: Site
-    if: github.event_name == 'pull_request' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      # One per attempt: a re-run adds to the run's artifacts, and deploy-pages refuses two of a name.
-      PAGE_ARTIFACT: github-pages-${{ github.run_attempt }}
-    outputs:
-      # Set here so that re-running only `publish` gets the name from the attempt that uploaded.
-      page_artifact: ${{ env.PAGE_ARTIFACT }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Publish the newest main, also from a run that waited or was re-run later. Empty is the
-          # default: the pull request's merge commit.
-          ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
           # The images go through @nzyme/vite-img, from the submodule.
           submodules: recursive
 
@@ -64,21 +46,17 @@ jobs:
 
       - name: Build and test
         run: bun run site check
-        env:
-          # Only to look up the latest release within the API's limits.
-          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Upload the page
-        if: github.event_name == 'workflow_run'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          name: ${{ env.PAGE_ARTIFACT }}
           path: packages/site/.output/public
 
   publish:
     name: Publish
     needs: check
-    if: github.event_name == 'workflow_run'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -91,5 +69,3 @@ jobs:
       - name: Deploy
         id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-        with:
-          artifact_name: ${{ needs.check.outputs.page_artifact }}

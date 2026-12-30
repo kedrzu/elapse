@@ -31,4 +31,6 @@ Accepted
 - The page lives under `/elapse/`: every asset and link carries that base path, and the browser tests serve the site the
   same way.
 - Merging to `main` publishes the page (`releasing.md`), and a change to the page alone must not release the app.
+- An app release does not rebuild the page. Download is a fixed link to the newest `Elapse.dmg`, so every release has to
+  hold a file of that name.
 - The root `bun.lock` now holds the site's dependencies as well as the release tooling's.

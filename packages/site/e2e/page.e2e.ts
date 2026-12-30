@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 
 import { expect, test } from '@playwright/test';
 
-import { readDownload } from '../release/readDownload';
 import { open, scrollThrough } from './helpers';
 
 const repository = 'https://github.com/kedrzu/elapse';
@@ -60,18 +59,14 @@ test('never scrolls sideways', async ({ page }) => {
     }
 });
 
-test('downloads the latest release and links to GitHub', async ({ page }) => {
-    const download = readDownload();
+test('downloads the newest disk image and links to GitHub', async ({ page }) => {
     await open(page);
 
     const downloads = page.getByRole('link', { name: /^Download/ });
     await expect(downloads).toHaveCount(3);
     for (const link of await downloads.all()) {
-        await expect(link).toHaveAttribute('href', download.url);
+        await expect(link).toHaveAttribute('href', `${repository}/releases/latest/download/Elapse.dmg`);
     }
-    // The zip itself: the releases page, which `readDownload` falls back to, must not reach a built site.
-    expect(download.url.startsWith(`${repository}/releases/download/`)).toBe(true);
-    expect(download.url).toMatch(/\/v(\d+\.\d+\.\d+)\/Elapse-\1\.zip$/);
 
     const stars = page.getByRole('link', { name: 'Star on GitHub' });
     await expect(stars).toHaveCount(2);

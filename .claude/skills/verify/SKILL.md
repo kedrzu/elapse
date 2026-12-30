@@ -64,8 +64,8 @@ In order, all must pass:
 4. `bun run lint:check` — `bun pen check` on `design.pen`: conflict markers, duplicate ids,
    instances of missing components, undefined variables.
 5. `bun run site check`, when the change touched the site or what it is built from (listed above): compiles the nzyme
-   packages, type-checks, runs the unit tests, generates the page and runs the browser tests on it. It needs the
-   network (the latest release) and Chromium (`bun run --cwd packages/site playwright install chromium`, once).
+   packages, type-checks, runs the unit tests, generates the page and runs the browser tests on it. It needs
+   Chromium (`bun run --cwd packages/site playwright install chromium`, once).
 
 Not part of verification: `make install`. It replaces the app the owner is running all day (see
 `CLAUDE.md`, "Elapse runs live here") and is done only on green, as `CLAUDE.md` describes —

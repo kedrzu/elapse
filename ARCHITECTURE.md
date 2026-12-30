@@ -28,9 +28,9 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 |`Tests/ElapseTests`|The unit tests.|
 |`Tools`|Swift programs that render the app icon, the menu-bar glyph and previews of the real views to `Tools/out/` (`make hud-preview`, `make settings-preview`, `make history-preview`, `make menubar-preview`).|
 |`packages/cli`|`@elapse/cli`, the `elapse` binary: the `pen` commands for `design.pen` (`bun pen …`), `release plan` (the next version from commit subjects) and `secrets` (Bitwarden).|
-|`packages/site`|`@elapse/site`, the landing page: `app` (the page; `hero` and `visitor` hold the two pills' logic as pure functions of time), `release` (finds the Download link while the site is built), `e2e` (browser tests). Its images come from `docs/images` and `icon.png`.|
+|`packages/site`|`@elapse/site`, the landing page: `app` (the page; `hero` and `visitor` hold the two pills' logic as pure functions of time), `e2e` (browser tests). Its images come from `docs/images` and `icon.png`.|
 |`scripts`, `packaging`|The release build (`release-build.sh`: sign, notarize, zip), `appcast.sh`, `cask.sh` with the cask template, and `dmg.sh` with the disk image's window (its picture: `make dmg-background`).|
-|`.github/workflows`|`checks.yml` (every PR), `pr-title.yml`, `release.yml` (push to `main`), `site.yml` (every PR; publishes the site after each `Release` run on `main`).|
+|`.github/workflows`|`checks.yml` (every PR), `pr-title.yml`, `release.yml` (push to `main`), `site.yml` (every PR; publishes the site on push to `main`).|
 |`docs`|`how-it-works.md` (the product's behaviour), `spec.md` (design decisions by section), `images/` (the images of the README and the site and the GitHub social preview, rendered from `design.pen` by `bun run readme:images`), `design/<feature>/` (feature designs and their Pen logs), `decisions/` (ADRs).|
 
 `Sources/Elapse/Core/` imports **only Foundation** — no AppKit, no CoreGraphics. All access to the system goes
