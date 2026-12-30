@@ -13,7 +13,7 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 - **Tooling:** Bun, with Bun workspaces, for the design tooling only. The `@nzyme/*` packages come from the `nzyme/`
   git submodule and run from TypeScript source, with no build step.
 - **Design:** Pen, in `design.pen` at the repo root.
-- **Distribution:** a notarized zip on GitHub Releases, the cask `kedrzu/tap/elapse`, and Sparkle updates from the
+- **Distribution:** a notarized disk image on GitHub Releases, the cask `kedrzu/tap/elapse`, and Sparkle updates from the
   release's `appcast.xml`; not the Mac App Store. `make install` still puts a locally signed build into
   `/Applications`.
 
@@ -25,7 +25,7 @@ external dependency (Sparkle, for updates); what it does is in `docs/how-it-work
 |`Tests/ElapseTests`|The unit tests.|
 |`Tools`|Swift programs that render the app icon, the menu-bar glyph and previews of the real views to `Tools/out/` (`make hud-preview`, `make settings-preview`, `make history-preview`, `make menubar-preview`).|
 |`packages/cli`|`@elapse/cli`, the `elapse` binary: the `pen` commands for `design.pen` (`bun pen …`), `release plan` (the next version from commit subjects) and `secrets` (Bitwarden).|
-|`scripts`, `packaging`|The release build (`release-build.sh`: sign, notarize, zip), `appcast.sh`, `cask.sh` and the cask template.|
+|`scripts`, `packaging`|The release build (`release-build.sh`: sign, notarize, zip), `appcast.sh`, `cask.sh` with the cask template, and `dmg.sh` with the disk image's window (its picture: `make dmg-background`).|
 |`.github/workflows`|`checks.yml` (every PR), `pr-title.yml`, `release.yml` (push to `main`).|
 |`docs`|`how-it-works.md` (the product's behaviour), `spec.md` (design decisions by section), `images/` (the README's images and the GitHub social preview, rendered from `design.pen` by `bun run readme:images`), `design/<feature>/` (feature designs and their Pen logs), `decisions/` (ADRs).|
 
@@ -127,4 +127,4 @@ removed so they would not mislead.
   tooling build, done in `setup.sh`.
 - **No nzyme practice skills besides design.** nzyme's practice documents (code conventions, IoC, logging, testing)
   are about TypeScript; the Swift code follows `docs/spec.md` and `CLAUDE.md`.
-- **No weekly package updates.** Sparkle is pinned in `project.yml` and moved by hand; the Bun tooling moves with the nzyme pin.
+- **No weekly package updates.** Sparkle is pinned in `project.yml` and moved by hand, and so are the versions and hashes in `packaging/dmg-requirements.txt`; the Bun tooling moves with the nzyme pin.

@@ -1,8 +1,9 @@
 # Releases Elapse on every push to main that brings a feature, a fix, a performance change or a
 # breaking change since the last `vX.Y.Z` tag (`bun elapse release plan`); any other push ends after
 # `plan` with nothing released. A release runs the checks, builds a universal app signed with
-# Developer ID, notarizes and staples it, signs its Sparkle appcast and renders the Homebrew cask,
-# verifying each (scripts/release-build.sh, scripts/appcast.sh, scripts/cask.sh). Only then does
+# Developer ID, notarizes and staples it, signs its Sparkle appcast, renders the Homebrew cask and
+# makes the disk image people download by hand, verifying each (scripts/release-build.sh,
+# scripts/appcast.sh, scripts/cask.sh, scripts/dmg.sh). Only then does
 # `publish` create the GitHub Release, and the tag with it, on the exact commit; `tap` pushes the
 # cask to kedrzu/homebrew-tap and `brew-verify` installs it from there on a clean runner. The app
 # finds the update at releases/latest/download/appcast.xml, so a release reaches users once it is
@@ -13,11 +14,11 @@
 # "Re-run failed jobs", never "Re-run all jobs" (`plan` refuses a commit that already has a tag).
 #
 # A pull request that touches the release machinery gets a dry run: the same checks, build,
-# notarization, appcast and cask with version 0.0.<run number>, uploaded as the run's artifacts. It
+# notarization, appcast, cask and disk image with version 0.0.<run number>, uploaded as the run's artifacts. It
 # creates no tag, no release and no tap commit. (It rides on pull_request because GitHub offers
 # workflow_dispatch only for workflows already on the default branch.)
 #
-# Secrets, each in the one step that needs it:
+# Secrets, each only in the steps that need it:
 #   build: APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
 #          APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID, SPARKLE_PRIVATE_KEY;
 #   tap:   HOMEBREW_TAP_DEPLOY_KEY (an SSH deploy key with write access to kedrzu/homebrew-tap).
@@ -120,7 +121,8 @@ jobs:
     needs: [checks, plan]
     if: needs.plan.outputs.version != ''
     runs-on: macos-26
-    timeout-minutes: 60
+    # Two waits for Apple, up to 30 minutes each, on top of the build.
+    timeout-minutes: 90
     env:
       VERSION: ${{ needs.plan.outputs.version }}
     steps:
@@ -159,12 +161,24 @@ jobs:
           sha256="$(shasum -a 256 "build/release/Elapse-$VERSION.zip" | cut -d' ' -f1)"
           scripts/cask.sh "$VERSION" "$sha256"
 
+      # What people download by hand. It installs dmgbuild, pinned by hash.
+      - name: Build, sign and notarize the disk image
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: scripts/dmg.sh "$VERSION"
+
       - name: Upload the release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
           path: |
             build/release/Elapse-${{ env.VERSION }}.zip
+            build/release/Elapse.dmg
             build/release/appcast.xml
             build/release/elapse.rb
           if-no-files-found: error
@@ -206,7 +220,7 @@ jobs:
       # app's feed is releases/latest/download/appcast.xml.
       - name: Create the tag and the GitHub Release
         run: |
-          gh release create "v$VERSION" "release/Elapse-$VERSION.zip" release/appcast.xml \
+          gh release create "v$VERSION" "release/Elapse-$VERSION.zip" release/Elapse.dmg release/appcast.xml \
             --target "$GITHUB_SHA" --title "Elapse $VERSION" --notes-file notes/notes.md --latest
 
   # Runs on its own after "Re-run failed jobs": it needs only the artifact and the deploy key, and
