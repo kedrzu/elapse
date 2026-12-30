@@ -12,7 +12,7 @@ const facts = [
     { title: 'When the pill appears', body: 'After 45 minutes by default, or as long as you choose.' },
     { title: 'When a break starts', body: 'After five minutes away by default.' },
     { title: 'How big the pill is', body: 'The pill’s size, from Settings, with a live preview.' },
-    { title: 'Which apps don’t count', body: 'Like a video player: time in them isn’t work.' },
+    { title: 'Which apps don’t count', body: 'Like a video player: while one is open, nothing counts as work.' },
 ];
 
 /** Text sizes the app's own pill can be set to, in pixels. */

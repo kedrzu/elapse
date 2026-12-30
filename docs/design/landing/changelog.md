@@ -216,3 +216,13 @@ built from the state this round leaves; entries above that a later round replace
 - [x] `L4` Hovered or focused (`AEn82`, `X8cWu`, `ip82D`): the privacy note below the pill → to its left, 12 px away. The
       pill sits 24 px from the window's edge, where a note below would have to push it up.
 - [x] `L2` footer (`A0NID`, `K02mnY`): "How Elapse works" before "Issues", as on `L1`.
+
+## Round 10 · agent brief
+
+Asked: the Settings fact on excluded apps said only the time spent in one is left out; Elapse counts no work for as
+long as one is running (`docs/how-it-works.md`, "Excluded apps"). The owner approved the wording. The sentence takes
+two lines on both pages.
+
+- [x] `L1` Fact body (`X6wq9`): "Like a video player: time in them isn’t work." → "Like a video player: while one is
+      open, nothing counts as work."
+- [x] `L2` Fact body (`RPbzO`): the same change.
